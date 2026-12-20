@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="herdade_surface">#FF0E1512</color>
+    <color name="herdade_sunken">#FF090E0C</color>
+    <color name="herdade_gold">#FFCDAE68</color>
+</resources>
