@@ -1,10 +1,12 @@
 package com.herdade.app.ui.theme
 
+import com.herdade.app.R
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.em
@@ -38,13 +40,19 @@ object H {
     )
 
     /*
-     * Tipografia. O design usa Cormorant Garamond (títulos e saldos) e Inter (interface).
-     * Para usá-las, copie os arquivos .ttf para app/src/main/res/font/ e troque as famílias abaixo:
-     *   val Display = FontFamily(Font(R.font.cormorant_garamond_medium, FontWeight.Medium))
-     *   val Sans = FontFamily(Font(R.font.inter_regular), Font(R.font.inter_medium, FontWeight.Medium), Font(R.font.inter_semibold, FontWeight.SemiBold))
+     * Tipografia: Cormorant Garamond (títulos e saldos) e Inter (interface), ambas com licença OFL
+     * (textos em /licenses). Os arquivos em res/font são instâncias fixas dos pesos usados,
+     * recortadas para os caracteres do português.
      */
-    val Display: FontFamily = FontFamily.Serif
-    val Sans: FontFamily = FontFamily.SansSerif
+    val Display: FontFamily = FontFamily(
+        Font(R.font.cormorant_garamond_medium, FontWeight.Medium),
+        Font(R.font.cormorant_garamond_semibold, FontWeight.SemiBold),
+    )
+    val Sans: FontFamily = FontFamily(
+        Font(R.font.inter_regular, FontWeight.Normal),
+        Font(R.font.inter_medium, FontWeight.Medium),
+        Font(R.font.inter_semibold, FontWeight.SemiBold),
+    )
 
     val DisplayXl = TextStyle(fontFamily = Display, fontWeight = FontWeight.Medium, fontSize = 56.sp, lineHeight = 60.sp, color = Ink)
     val BalanceStyle = TextStyle(fontFamily = Display, fontWeight = FontWeight.Medium, fontSize = 44.sp, lineHeight = 48.sp, color = Ink)

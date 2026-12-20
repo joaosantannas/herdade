@@ -48,7 +48,6 @@ O NFC só identifica as duas pontas: nenhum valor passa por ele. Sem NFC, quem c
 
 ## Pendências conhecidas
 
-- **Fontes:** o app usa as fontes do sistema. Para usar Cormorant Garamond e Inter, copie os `.ttf` para `res/font/` e troque as duas linhas indicadas em `ui/theme/Theme.kt`.
 - **Cartas do Monopoly:** não estão cadastradas. Registre o valor em "Pagar ou receber outro valor".
 - **Tema claro (Marfim):** ainda não implementado.
 - **Ícone do app:** provisório, só o monograma.
