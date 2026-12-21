@@ -129,7 +129,7 @@ export function ChargeScreen() {
 
       <div className="center" style={{ marginTop: 32 }}>
         <div className="overline">Valor a receber</div>
-        {reason === 'other' || manual != null && !charge ? (
+        {(reason === 'other' || manual != null) && !charge?.payerId ? (
           <div style={{ marginTop: 8, textAlign: 'left' }}><MoneyInput label="Valor" value={amount} onChange={setManual} autoFocus /></div>
         ) : (
           <>
@@ -197,7 +197,12 @@ export function ChargeScreen() {
 function ChargeQr({ charge, onOpen, amount }: { charge: Charge | null; onOpen: () => void; amount: number }) {
   const app = useStore()
   const [svg, setSvg] = useState('')
-  useEffect(() => { if (!charge && amount > 0) onOpen() }, [charge?.id, amount])
+  // Espera a pessoa parar de digitar antes de gerar a cobrança.
+  useEffect(() => {
+    if (charge || amount <= 0) return
+    const t = setTimeout(onOpen, 700)
+    return () => clearTimeout(t)
+  }, [charge?.id, amount])
   useEffect(() => { if (charge) qrSvg(chargeUrl(app.state!.tableCode, charge.id)).then(setSvg) }, [charge?.id])
   return (
     <>

@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../app/store'
 import { enrollCard, nfcSupported } from '../device/nfc'
-import { qrSvg, tableUrl } from '../device/qr'
+import { parseLink, qrSvg, scanQr, tableUrl } from '../device/qr'
 import { boards } from '../game/data/boards'
 import { type GameConfig, type StockPreset, withStock } from '../game/model'
 import { boardById } from '../game/data/boards'
-import { NfcCardArt } from '../ui/icons'
+import { IQr, NfcCardArt } from '../ui/icons'
 import { Dot, MoneyInput, Monogram, Switch, TextInput, TopBar, money, playerColor } from '../ui/kit'
 
 /** Abertura: nome e escolha entre abrir ou entrar numa mesa. (Tela nova, não existe no design.) */
@@ -115,6 +115,18 @@ export function JoinScreen({ code: initial }: { code?: string }) {
   const [code, setCode] = useState(initial ?? '')
   const [name, setName] = useState(app.myName)
   const digits = code.replace(/\D/g, '').slice(0, 6)
+  const [scanning, setScanning] = useState(false)
+  const video = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    if (!scanning || !video.current) return
+    return scanQr(video.current, (text) => {
+      const { mesa } = parseLink(text)
+      const found = mesa ?? (/^\d{6}$/.test(text.replace(/\D/g, '')) ? text.replace(/\D/g, '') : null)
+      if (!found) return app.say('Este QR code não é de uma mesa do Herdade')
+      setCode(found); setScanning(false)
+      if (name.trim()) { app.setName(name); app.join(found) } else app.say('Mesa encontrada. Agora digite seu nome.')
+    }, (m) => { app.say(m); setScanning(false) })
+  }, [scanning])
   const join = () => {
     if (!name.trim()) return app.say('Digite seu nome')
     if (digits.length !== 6) return app.say('O número da mesa tem 6 dígitos')
@@ -130,6 +142,19 @@ export function JoinScreen({ code: initial }: { code?: string }) {
         <TextInput label="Seu nome na mesa" value={name} onChange={(v) => setName(v.slice(0, 16))} />
         <TextInput label="Número da mesa" inputMode="numeric" value={digits.length > 3 ? digits.slice(0, 3) + ' ' + digits.slice(3) : digits} onChange={setCode} placeholder="000 000" maxLength={7} />
       </div>
+      {scanning ? (
+        <div style={{ marginTop: 16 }}>
+          <div className="sunken-box" style={{ aspectRatio: '1 / 1', overflow: 'hidden', position: 'relative' }}>
+            <video ref={video} muted playsInline style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+            <div aria-hidden="true" style={{ position: 'absolute', inset: '15%', border: '1px solid var(--hairline-gold)', borderRadius: 6 }} />
+          </div>
+          <button className="link" style={{ marginTop: 10 }} onClick={() => setScanning(false)}>Cancelar leitura</button>
+        </div>
+      ) : (
+        <button className="btn-secondary" style={{ marginTop: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }} onClick={() => setScanning(true)}>
+          <IQr size={20} color="#CDAE68" />Ler QR code da mesa
+        </button>
+      )}
       <div className="grow" />
       <button className="btn-primary" onClick={join}>Entrar na mesa</button>
     </div>
