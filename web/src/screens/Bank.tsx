@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { useStore } from '../app/store'
 import { type BankOp, type GameState, type Ownership, activePlayers, nameOf, ownership, ownedBy } from '../game/model'
 import * as R from '../game/rules'
-import { IBuild, ICheck, IChevron, IDoc, IDown, IEstate, IGavel, IStatement, ISwap, IUp, IBank } from '../ui/icons'
-import { Bar, Dot, KeyValue, MoneyInput, TextInput, TopBar, money, signed } from '../ui/kit'
+import { IBuild, ICheck, IChevron, IClose, IDoc, IDown, IEstate, IGavel, IStatement, ISwap, IUp, IBank } from '../ui/icons'
+import { Bar, Dot, HoldButton, KeyValue, MoneyInput, TextInput, TopBar, money, signed } from '../ui/kit'
 import { pendingApprovalsFor } from './Panel'
 
 const kindName = { SORTE: 'Sorte', REVES: 'Revés', SORTE_OU_REVES: 'Sorte ou Revés' } as const
@@ -77,7 +77,7 @@ export function BankScreen() {
         {cards.length > 0 && <OpRow icon={<IDoc color="#CDAE68" />} title="Carta de Sorte ou Revés" sub="Escolha a carta que você tirou" expanded={open === 'card'} onClick={() => toggle('card')} />}
         {open === 'card' && <CardPicker onPick={request} />}
         <OpRow icon={<IEstate color="#CDAE68" />} title="Comprar propriedade" sub="Terrenos e companhias livres" expanded={open === 'buy'} onClick={() => toggle('buy')} />
-        {open === 'buy' && <BuyPicker onPick={(id, free) => request({ t: 'buy', deedId: id, viaFreeBuySpace: free })} />}
+        {open === 'buy' && <BuyPicker onPick={(id, free) => { setOpen(null); app.go({ name: 'buyConfirm', deedId: id, free }) }} />}
         <OpRow icon={<IBuild color="#CDAE68" />} title="Construir" sub="Casa, hotel ou shopping" onClick={() => app.go({ name: 'build' })} />
         {owned.some((o) => o.level > 0) && <OpRow icon={<IUp color="#CDAE68" />} title="Vender construção" sub={`O banco paga ${s.config.buildingBuybackPct}% do custo`} expanded={open === 'sell'} onClick={() => toggle('sell')} />}
         {open === 'sell' && <DeedPicker options={owned.filter((o) => o.level > 0)} onPick={(id) => request({ t: 'sellBuilding', deedId: id })} />}
@@ -347,6 +347,73 @@ export function BuildScreen({ deedId }: { deedId?: string }) {
           <p className="caption center" style={{ marginTop: 8 }}>O banqueiro aprova antes de a obra valer.</p>
         </>
       ) : <p className="caption" style={{ marginTop: 20 }}>Nível máximo.</p>}
+    </div>
+  )
+}
+
+/** Confirmação de compra (no molde da tela 4 · Pagar). */
+export function BuyConfirmScreen({ deedId, free }: { deedId: string; free: boolean }) {
+  const app = useStore()
+  const s = app.state!
+  const me = s.players.find((p) => p.id === app.myId)!
+  const d = R.deed(s, deedId)
+  const g = R.group(s, d.groupId)
+  const inGroup = R.deedsInGroup(s, g.id)
+  const mineInGroup = inGroup.filter((x) => ownership(s, x.id)?.ownerId === app.myId).length
+  const taken = ownership(s, deedId)
+  const after = me.balance - d.price
+  const completes = d.kind === 'PROPERTY' && mineInGroup + 1 === inGroup.length
+  const rentLine = d.kind === 'COMPANY' ? `dados × ${money(d.diceMultipliers![Math.min(mineInGroup + 1, d.diceMultipliers!.length) - 1])}` : money(d.levels![0].rent)
+  const confirm = () => {
+    app.dispatch({ t: 'requestBank', op: { t: 'buy', deedId, viaFreeBuySpace: free } })
+    app.back()
+    app.say(me.isBanker ? 'Pedido enviado para outro jogador aprovar' : 'Pedido enviado ao banqueiro')
+  }
+  return (
+    <div className="screen">
+      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div className="overline">Compra de propriedade</div>
+        <button className="iconbtn" aria-label="Fechar" onClick={() => app.back()}><IClose size={18} /></button>
+      </header>
+
+      <div style={{ marginTop: 24, height: 212, background: 'var(--emerald)', borderRadius: 14, border: '1px solid var(--hairline-gold)', position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ height: 8, background: g.color }} />
+        <div style={{ flex: 1, padding: '16px 22px 22px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span className="overline" style={{ color: 'var(--on-emerald)', opacity: 0.85 }}>Título de propriedade</span>
+            <div className="monogram" style={{ width: 30, height: 30, fontSize: 17, borderColor: 'var(--gold)' }}>H</div>
+          </div>
+          <div>
+            <div style={{ fontFamily: 'var(--display)', fontSize: 34, lineHeight: '38px', color: 'var(--ink)' }}>{d.name}</div>
+            <div style={{ marginTop: 4, fontSize: 13, color: 'var(--on-emerald)', opacity: 0.85 }}>{d.kind === 'COMPANY' ? 'Companhia' : `Grupo ${g.name.toLowerCase()} · ${inGroup.length} propriedades`}</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="panel" style={{ marginTop: 28, padding: '18px 16px' }}>
+        <div className="caption">Pagamento ao <span style={{ color: 'var(--ink)', fontWeight: 600 }}>Banco</span></div>
+        <div className="balance-md" style={{ marginTop: 4 }}>{money(d.price)}</div>
+        <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--line)', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <KeyValue k={d.kind === 'COMPANY' ? 'Aluguel' : 'Aluguel sem construção'} v={rentLine} />
+          {free && <KeyValue k="Motivo" v="Casa Compra livre" />}
+          <KeyValue k="Saldo atual" v={money(me.balance)} />
+          <KeyValue k="Saldo após comprar" v={after >= 0 ? money(after) : 'insuficiente'} strong />
+        </div>
+      </div>
+      {completes && <p className="caption" style={{ marginTop: 12, color: 'var(--gold)' }}>Com esta compra você completa o grupo {g.name.toLowerCase()} e pode construir.</p>}
+      {after < 0 && <p className="caption neg" style={{ marginTop: 12 }}>Seu saldo não cobre o preço. Hipoteque ou negocie antes de comprar.</p>}
+      {taken && <p className="caption neg" style={{ marginTop: 12 }}>Esta propriedade já tem dono: {nameOf(s, taken.ownerId)}.</p>}
+
+      <div className="grow" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, minHeight: 160 }}>
+        {after >= 0 && !taken ? (
+          <>
+            <HoldButton label={`Segure para confirmar a compra de ${d.name} por ${money(d.price)}`} onConfirm={confirm} />
+            <div className="body" style={{ fontWeight: 500 }}>Segure para confirmar</div>
+            <div className="caption">{me.isBanker ? 'Outro jogador aprova' : 'O banqueiro aprova'} antes de a compra valer.</div>
+          </>
+        ) : null}
+      </div>
+      <button className="btn-secondary" onClick={() => app.back()}>Cancelar</button>
     </div>
   )
 }

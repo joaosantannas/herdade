@@ -15,7 +15,7 @@ const NAV: [NavId, string, (p: { size?: number }) => JSX.Element][] = [
 const SECTION: Partial<Record<Screen['name'], NavId>> = {
   panel: 'panel', charge: 'panel', pay: 'panel', scan: 'panel', receipt: 'panel', recovery: 'panel',
   statement: 'statement', estate: 'estate', build: 'estate', deals: 'deals', newDeal: 'deals',
-  bank: 'bank', approvals: 'bank', settings: 'settings', board: 'settings',
+  bank: 'bank', approvals: 'bank', buyConfirm: 'bank', settings: 'settings', board: 'settings',
 }
 
 /** Versão para computador: menu lateral, tela no meio e, em telas largas, Mesa e avisos à direita. */

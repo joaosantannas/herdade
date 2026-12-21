@@ -25,6 +25,7 @@ export type Screen =
   | { name: 'recovery' }
   | { name: 'settings' }
   | { name: 'board' }
+  | { name: 'buyConfirm'; deedId: string; free: boolean }
 
 const LS = { id: 'herdade.playerId', name: 'herdade.name', client: 'herdade.client' }
 
