@@ -225,7 +225,7 @@ a.btn-primary { color: var(--on-gold); }
     min-height: 100vh; min-height: 100dvh; display: flex; align-items: center;
     background:
       linear-gradient(90deg, #000 0%, rgba(0,0,0,0.94) 30%, rgba(0,0,0,0.6) 52%, rgba(0,0,0,0.2) 75%, rgba(0,0,0,0.1) 100%),
-      url('/herdade/home-bg.webp') center right / cover no-repeat, #000;
+      url('/herdade/home-noite.webp') center right / cover no-repeat, #000;
   }
   .home-panel { margin: 0 0 0 clamp(48px, 8vw, 128px); max-width: 440px; min-height: auto; padding: 48px 0; background: transparent; }
   .home-panel .grow { flex: none; height: 40px; }
