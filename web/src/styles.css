@@ -6,7 +6,7 @@
 @font-face { font-family: 'Inter'; font-weight: 600; font-display: swap; src: url('/herdade/fonts/inter_semibold.woff2') format('woff2'); }
 
 :root {
-  --surface: #0E1512;
+  --surface: #000000;
   --surface-raised: #17211D;
   --surface-sunken: #090E0C;
   --ink: #F2EDE3;
