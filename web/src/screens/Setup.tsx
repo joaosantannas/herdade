@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useDesk } from '../app/media'
 import { useStore } from '../app/store'
 import { enrollCard, nfcSupported } from '../device/nfc'
 import { parseLink, qrSvg, scanQr, tableUrl } from '../device/qr'
@@ -177,22 +178,22 @@ export function LobbyScreen() {
   const code = s.tableCode.slice(0, 3) + ' ' + s.tableCode.slice(3)
   const board = boardById(s.config.boardId)
   const me = s.players.find((p) => p.id === app.myId)
+  const desk = useDesk()
 
-  return (
-    <div className="screen">
-      <TopBar title="Nova partida" onBack={() => { if (confirm(isHost ? 'Fechar a mesa? Os jogadores serão desconectados.' : 'Sair da mesa?')) app.leave() }} />
-      <h1 className="h1" style={{ marginTop: 28 }}>{isHost ? 'A mesa está aberta' : 'Você está na mesa'}</h1>
-      <p className="lead">Cada jogador aponta a câmera para o código ou digita o número da mesa no próprio celular.</p>
-
-      <div className="panel gold" style={{ marginTop: 24, borderRadius: 'var(--radius-lg)', padding: 24, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
-        <div style={{ width: 168, height: 168, background: '#F2EDE3', borderRadius: 6, padding: 14 }} role="img" aria-label="QR code da mesa"
-          dangerouslySetInnerHTML={{ __html: svg.replace('<svg', '<svg width="140" height="140"') }} />
-        <div className="center">
-          <div className="overline">Número da mesa</div>
-          <div style={{ marginTop: 4, fontFamily: 'var(--display)', fontSize: 34, lineHeight: '38px', letterSpacing: '0.12em', color: 'var(--gold)' }}>{code}</div>
-        </div>
+  const leave = () => { if (confirm(isHost ? 'Fechar a mesa? Os jogadores serão desconectados.' : 'Sair da mesa?')) app.leave() }
+  const qrCard = (big: boolean) => (
+    <div className="panel gold" style={{ marginTop: big ? 0 : 24, borderRadius: 'var(--radius-lg)', padding: big ? 32 : 24, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: big ? 20 : 16 }}>
+      <div style={{ width: big ? 236 : 168, height: big ? 236 : 168, background: '#F2EDE3', borderRadius: 6, padding: 14 }} role="img" aria-label="QR code da mesa"
+        dangerouslySetInnerHTML={{ __html: svg.replace('<svg', big ? '<svg width="208" height="208"' : '<svg width="140" height="140"') }} />
+      <div className="center">
+        <div className="overline">Número da mesa</div>
+        <div style={{ marginTop: 4, fontFamily: 'var(--display)', fontSize: big ? 44 : 34, lineHeight: big ? '48px' : '38px', letterSpacing: '0.12em', color: 'var(--gold)' }}>{code}</div>
       </div>
-
+      {big && <p className="caption" style={{ margin: 0, textAlign: 'center' }}>Aponte a câmera do celular para o código ou digite o número em “Entrar numa mesa”.</p>}
+    </div>
+  )
+  const players = (
+    <>
       <div style={{ marginTop: 28, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
         <div className="overline">À mesa · {s.players.length} de {s.config.maxPlayers}</div>
         <div className="caption">Saldo inicial {money(s.config.startMoney)}</div>
@@ -209,19 +210,46 @@ export function LobbyScreen() {
         ))}
       </div>
       <div className="caption" style={{ marginTop: 8 }}>{board.name}</div>
+    </>
+  )
+  const actions = me?.isBanker ? (
+    <>
+      <button className="btn-primary" disabled={s.players.length < 2} onClick={() => app.dispatch({ t: 'start' })}>Começar partida</button>
+      <div style={{ marginTop: 14, display: 'flex', justifyContent: desk ? 'flex-start' : 'center', gap: 32, fontSize: 13 }}>
+        <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'cards' }) }}>Gravar cartões</a>
+        <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'configure' }) }}>Regras</a>
+      </div>
+    </>
+  ) : (
+    <p className={'caption' + (desk ? '' : ' center')}>Aguardando o banqueiro começar a partida…</p>
+  )
 
-      <div className="grow" style={{ minHeight: 24 }} />
-      {me?.isBanker ? (
-        <>
-          <button className="btn-primary" disabled={s.players.length < 2} onClick={() => app.dispatch({ t: 'start' })}>Começar partida</button>
-          <div style={{ marginTop: 14, display: 'flex', justifyContent: 'center', gap: 32, fontSize: 13 }}>
-            <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'cards' }) }}>Gravar cartões</a>
-            <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'configure' }) }}>Regras</a>
+  if (desk) return (
+    <div className="home-hero side-hero">
+      <div className="screen home-panel lobby-panel">
+        <TopBar title="Nova partida" onBack={leave} />
+        <h1 className="h1" style={{ marginTop: 28 }}>{isHost ? 'A mesa está aberta' : 'Você está na mesa'}</h1>
+        <p className="lead" style={{ maxWidth: 560 }}>Cada jogador entra pelo próprio celular ou computador. Quando todos estiverem na lista, {me?.isBanker ? 'comece a partida' : 'o banqueiro começa a partida'}.</p>
+        <div className="lobby-grid">
+          <div>
+            {players}
+            <div style={{ marginTop: 28 }}>{actions}</div>
           </div>
-        </>
-      ) : (
-        <p className="caption center">Aguardando o banqueiro começar a partida…</p>
-      )}
+          <div style={{ paddingTop: 28 }}>{qrCard(true)}</div>
+        </div>
+      </div>
+    </div>
+  )
+
+  return (
+    <div className="screen">
+      <TopBar title="Nova partida" onBack={leave} />
+      <h1 className="h1" style={{ marginTop: 28 }}>{isHost ? 'A mesa está aberta' : 'Você está na mesa'}</h1>
+      <p className="lead">Cada jogador aponta a câmera para o código ou digita o número da mesa no próprio celular.</p>
+      {qrCard(false)}
+      {players}
+      <div className="grow" style={{ minHeight: 24 }} />
+      {actions}
     </div>
   )
 }

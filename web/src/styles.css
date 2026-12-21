@@ -233,4 +233,6 @@ a.btn-primary { color: var(--on-gold); }
   /* Telas longas (Regras da mesa): o texto rola e a foto fica parada ao fundo. */
   .side-hero { align-items: flex-start; background-attachment: fixed; }
   .config-panel { max-width: 480px; padding: 40px 0 56px; }
+  .lobby-panel { max-width: 840px; padding: 40px 0 56px; }
+  .lobby-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; align-items: start; }
 }
