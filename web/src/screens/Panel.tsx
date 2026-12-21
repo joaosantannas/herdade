@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useDesk } from '../app/media'
 import { store, useStore } from '../app/store'
 import { nfcSupported, scanCards } from '../device/nfc'
 import { type GameState, type Proposal, nameOf, ownedBy, recoveryTotal } from '../game/model'
@@ -33,6 +34,7 @@ export function pendingApprovalsFor(s: GameState, me: string) {
 /** 2 · Painel (e 13 · Detenção, que é um estado do painel). */
 export function PanelScreen() {
   const app = useStore()
+  const desk = useDesk()
   const s = app.state!
   const me = s.players.find((p) => p.id === app.myId)!
   const b = R.board(s)
@@ -40,7 +42,7 @@ export function PanelScreen() {
   const toClose = s.proposals.filter((p) => p.status === 'AWAITING_TAP' && p.fromId === app.myId)
   const pending = pendingApprovalsFor(s, app.myId)
   const notifications = pending.length + incomingDeals.length + toClose.length
-  const myTxns = s.txns.filter((t) => (t.fromId === app.myId || t.toId === app.myId) && t.amount > 0).slice(-3).reverse()
+  const myTxns = s.txns.filter((t) => (t.fromId === app.myId || t.toId === app.myId) && t.amount > 0).slice(desk ? -5 : -3).reverse()
   const others = s.players.filter((p) => p.id !== app.myId)
   const openForMe = s.charges.filter((c) => c.status === 'OPEN' && c.payerId === app.myId)
 
@@ -48,7 +50,7 @@ export function PanelScreen() {
     <div className="screen with-tabs" style={{ paddingLeft: 0, paddingRight: 0 }}>
       <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Monogram />
+          <span className="panel-monogram"><Monogram /></span>
           <div>
             <div style={{ fontSize: 13, lineHeight: '18px', fontWeight: 600 }}>Partida de {s.players.find((p) => p.isBanker)?.name}</div>
             <div style={{ fontSize: 12, lineHeight: '16px', color: 'var(--ink-muted)' }}>Rodada {s.round} · {b.name}</div>
@@ -104,7 +106,7 @@ export function PanelScreen() {
         <button onClick={() => app.go({ name: 'bank' })}><IBank size={22} color="#CDAE68" />Banco{pending.length > 0 && <span className="badge-dot" />}</button>
       </nav>
 
-      <section style={{ padding: '24px 24px 0' }}>
+      <section className="panel-mesa" style={{ padding: '24px 24px 0' }}>
         <div className="overline" style={{ marginBottom: 8 }}>Mesa</div>
         <div className="panel">
           {others.map((p) => (
@@ -132,9 +134,9 @@ export function PanelScreen() {
         {myTxns.length === 0 ? <p className="caption">Nenhuma operação ainda.</p> : myTxns.map((t) => <TxnLine key={t.id} s={s} t={t} me={app.myId} />)}
       </section>
 
-      <div style={{ padding: '20px 24px 0' }}>
+      <div className="end-turn" style={{ padding: '20px 24px 0' }}>
         {s.turnPlayerId === app.myId ? (
-          <button className="btn-gold" onClick={() => app.dispatch({ t: 'endTurn' })}>Encerrar minha vez</button>
+          <button className={desk ? 'btn-primary' : 'btn-gold'} onClick={() => app.dispatch({ t: 'endTurn' })}>Encerrar minha vez</button>
         ) : me.isBanker && s.turnPlayerId ? (
           <button className="link" onClick={() => app.dispatch({ t: 'endTurn' })}>Encerrar a vez de {nameOf(s, s.turnPlayerId)}</button>
         ) : null}

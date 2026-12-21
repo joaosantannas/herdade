@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useDesk } from '../app/media'
 import { useStore } from '../app/store'
 import { nfcSupported } from '../device/nfc'
 import { type GameState, type MortgageChoice, type Offer, activePlayers, nameOf, offerIsEmpty, ownership, ownedBy } from '../game/model'
@@ -110,7 +111,7 @@ export function DealsScreen() {
   )
 }
 
-function Incoming({ id }: { id: string }) {
+export function Incoming({ id }: { id: string }) {
   const app = useStore()
   const s = app.state!
   const p = s.proposals.find((x) => x.id === id)!
@@ -134,6 +135,7 @@ function Incoming({ id }: { id: string }) {
 /** 7 · Mesa de negociação (nova proposta / contraproposta) */
 export function NewDealScreen({ toId: initialTo, counterOf }: { toId?: string; counterOf?: string }) {
   const app = useStore()
+  const desk = useDesk()
   const s = app.state!
   const me = s.players.find((p) => p.id === app.myId)!
   const original = counterOf ? s.proposals.find((p) => p.id === counterOf) : undefined
@@ -186,26 +188,47 @@ export function NewDealScreen({ toId: initialTo, counterOf }: { toId?: string; c
   const after = me.balance - give.cash + take.cash
   const mortgagedIn = take.deedIds.filter((d) => ownership(s, d)?.mortgaged)
   const canSend = !(offerIsEmpty(give) && offerIsEmpty(take))
+  const send = () => {
+    app.dispatch({ t: 'propose', toId: other.id, give, take, counterOf, mortgageChoices: choices })
+    app.back(); app.say(`Proposta enviada a ${other.name}`)
+  }
   return (
-    <div className="screen">
+    <div className={"screen" + (desk ? " wide" : "")}>
       <TopBar title="Mesa de negociação" />
       <div className="overline" style={{ marginTop: 24 }}>Mesa de negociação</div>
       <h1 className="h1" style={{ marginTop: 4 }}>{original ? 'Contraproposta' : 'Proposta'} para {other.name}</h1>
 
-      <div className="overline" style={{ marginTop: 24 }}>Você oferece</div>
-      {side('give')}
-      <div style={{ display: 'flex', justifyContent: 'center', padding: '12px 0' }}><ISwap color="#CDAE68" /></div>
-      <div className="overline">Você recebe</div>
-      {side('take')}
+      <div className={desk ? 'deal-sides' : 'contents'}>
+        <div>
+          <div className="overline" style={{ marginTop: 24 }}>Você oferece</div>
+          {side('give')}
+          {desk && <div className="caption" style={{ marginTop: 8 }}>Seu saldo {money(me.balance)}</div>}
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '12px 0', alignSelf: desk ? 'center' : undefined }}><ISwap color="#CDAE68" /></div>
+        <div>
+          <div className={'overline'} style={desk ? { marginTop: 24 } : undefined}>Você recebe</div>
+          {side('take')}
+          {desk && <div className="caption" style={{ marginTop: 8 }}>Saldo de {other.name} {money(other.balance)}</div>}
+        </div>
+      </div>
       {mortgagedIn.map((d) => <MortgageChoiceRow key={d} s={s} deedId={d} choice={choices[d] ?? 'KEEP'} dealCash={give.cash + take.cash} onChange={(c) => setChoices({ ...choices, [d]: c })} />)}
 
+      {desk ? (
+        <div className="deal-foot">
+          <div>
+            <div className="body muted">Seu saldo após o negócio <span className="num" style={{ color: 'var(--ink)', fontWeight: 600 }}>{money(after)}</span></div>
+            <div className="caption" style={{ marginTop: 4 }}>Se {other.name} aceitar, {nfcSupported() ? `vocês fecham o negócio encostando o cartão de ${other.name} no seu celular.` : 'a resposta chega aqui e você fecha o negócio nesta tela.'}</div>
+          </div>
+          <button className="btn-primary" style={{ width: 'auto', padding: '0 32px', whiteSpace: 'nowrap' }} disabled={!canSend} onClick={send}>Enviar proposta a {other.name}</button>
+        </div>
+      ) : (
+        <>
       <div style={{ marginTop: 20 }}><KeyValue k="Seu saldo após o negócio" v={money(after)} strong /></div>
       <div className="grow" style={{ minHeight: 24 }} />
-      <button className="btn-primary" disabled={!canSend} onClick={() => {
-        app.dispatch({ t: 'propose', toId: other.id, give, take, counterOf, mortgageChoices: choices })
-        app.back(); app.say(`Proposta enviada a ${other.name}`)
-      }}>Enviar proposta a {other.name}</button>
+      <button className="btn-primary" disabled={!canSend} onClick={send}>Enviar proposta a {other.name}</button>
       <p className="caption center" style={{ marginTop: 10 }}>Se {other.name} aceitar, vocês fecham o negócio<br />encostando o cartão de {other.name} no seu celular.</p>
+        </>
+      )}
     </div>
   )
 }

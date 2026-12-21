@@ -1,10 +1,12 @@
 import { useEffect } from 'react'
+import { useDesk, useWide } from './app/media'
 import { store, useStore } from './app/store'
 import { parseLink } from './device/qr'
 import { ApprovalsScreen, BankScreen, BuildScreen } from './screens/Bank'
 import { DealsScreen, NewDealScreen } from './screens/Deals'
 import { EndScreen, EstateScreen, RecoveryScreen } from './screens/Estate'
 import { ChargeScreen, PayScreen, ReceiptScreen, ScanScreen, StatementScreen } from './screens/Money'
+import { DeskShell } from './screens/Desk'
 import { BoardScreen, PanelScreen, SettingsScreen } from './screens/Panel'
 import { CardsScreen, ConfigureScreen, HomeScreen, JoinScreen, LobbyScreen } from './screens/Setup'
 
@@ -30,6 +32,8 @@ function readLink() {
 
 export function App() {
   const app = useStore()
+  const desk = useDesk()
+  const wide = useWide()
   const s = app.state
   const screen = app.screen
 
@@ -93,7 +97,9 @@ export function App() {
 
   return (
     <>
-      <main key={screen.name + app.stack.length}>{view}</main>
+      {desk && s?.phase === 'PLAYING' && inGame.has(screen.name)
+        ? <DeskShell wide={wide}><main key={screen.name + app.stack.length}>{view}</main></DeskShell>
+        : <main key={screen.name + app.stack.length}>{view}</main>}
       {app.toast && <div className="toast" role="status" aria-live="polite">{app.toast}</div>}
     </>
   )

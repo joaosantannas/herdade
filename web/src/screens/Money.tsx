@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useDesk } from '../app/media'
 import { store, useStore } from '../app/store'
 import { nfcSupported, scanCards } from '../device/nfc'
 import { chargeUrl, parseLink, qrSvg, scanQr } from '../device/qr'
@@ -13,6 +14,7 @@ type Reason = 'rent' | 'company' | 'other'
 /** 3 · Cobrar (maquininha) */
 export function ChargeScreen() {
   const app = useStore()
+  const desk = useDesk()
   const s = app.state!
   const mine = ownedBy(s, app.myId).map((o) => R.deed(s, o.deedId)).sort((a, b) => a.position - b.position)
   const [reason, setReason] = useState<Reason>('rent')
@@ -92,9 +94,10 @@ export function ChargeScreen() {
   const level = selected && selected.kind === 'PROPERTY' ? selected.levels![s.ownerships.find((o) => o.deedId === selected.id)!.level].name : null
 
   return (
-    <div className="screen">
+    <div className={'screen' + (desk ? ' wide' : '')}>
       <TopBar title="Cobrar" onBack={cancelAndBack} />
-
+      <div className={desk ? 'charge-desk' : 'contents'}>
+      <div className={desk ? '' : 'contents'}>
       <div role="group" aria-label="Motivo" style={{ marginTop: 24, display: 'flex', gap: 8 }}>
         {([['rent', 'Aluguel'], ['company', 'Companhia'], ['other', 'Outro valor']] as const).map(([k, l]) => (
           <button key={k} aria-pressed={reason === k} className={'chip' + (reason === k ? ' sel' : '')} disabled={!!charge?.payerId}
@@ -103,7 +106,29 @@ export function ChargeScreen() {
       </div>
 
       {reason !== 'other' && (
-        selected ? (
+        selected && desk ? (
+          <div style={{ marginTop: 20 }}>
+            <div className="overline" style={{ marginBottom: 8 }}>Qual propriedade?</div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
+              {choices.map((d) => {
+                const o = s.ownerships.find((x) => x.deedId === d.id)!
+                const g = R.group(s, d.groupId)
+                const on = d.id === selected.id
+                return (
+                  <button key={d.id} aria-pressed={on} disabled={!!charge?.payerId} onClick={() => { setDeedId(d.id); setManual(null) }}
+                    style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', background: on ? 'var(--gold-soft)' : 'var(--surface-raised)', border: `1px solid ${on ? 'var(--gold)' : 'var(--line)'}`, borderRadius: 6, color: 'var(--ink)', textAlign: 'left' }}>
+                    <Bar color={g.color} stretch />
+                    <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      <span className="body" style={{ fontWeight: 500 }}>{d.name}</span>
+                      <span className="caption">{g.name}{d.kind === 'PROPERTY' ? ` · ${o.level === 0 ? 'terreno' : 'com ' + d.levels![o.level].name.toLowerCase()}` : ''}{o.mortgaged ? ' · hipotecada' : ''}</span>
+                    </span>
+                    {on && <ICheck size={18} color="#CDAE68" />}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        ) : selected ? (
           <button className="panel" onClick={() => setPicking(true)} disabled={!!charge?.payerId}
             style={{ marginTop: 16, display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', color: 'var(--ink)', textAlign: 'left', width: '100%' }}>
             <Bar color={group!.color} stretch />
@@ -127,18 +152,20 @@ export function ChargeScreen() {
         </div>
       )}
 
-      <div className="center" style={{ marginTop: 32 }}>
+      <div className={desk ? '' : 'center'} style={{ marginTop: 32 }}>
         <div className="overline">Valor a receber</div>
         {(reason === 'other' || manual != null) && !charge?.payerId ? (
           <div style={{ marginTop: 8, textAlign: 'left' }}><MoneyInput label="Valor" value={amount} onChange={setManual} autoFocus /></div>
         ) : (
           <>
             <div className="display-xl" style={{ marginTop: 6 }}>{money(amount)}</div>
-            {!charge && <button className="link" style={{ marginTop: 6 }} onClick={() => setManual(suggested)}>Editar valor</button>}
+            {!charge?.payerId && <button className="link" style={{ marginTop: 6 }} onClick={() => setManual(suggested)}>Editar valor</button>}
           </>
         )}
       </div>
 
+      </div>
+      <div className={desk ? 'charge-pay' : 'contents'}>
       <div className="sunken-box grow" style={{ marginTop: 32, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 18, padding: 24, minHeight: 240 }}>
         {charge?.payerId ? (
           <div className="center">
@@ -166,10 +193,17 @@ export function ChargeScreen() {
       {!charge?.payerId && (
         <div style={{ marginTop: 18, display: 'flex', justifyContent: 'center', gap: 24 }}>
           {mode !== 'qr' && <button className="link" onClick={() => setMode('qr')}>{mode === 'nfc' ? 'Sem NFC? Mostrar QR code de cobrança' : 'Mostrar QR code'}</button>}
-          {mode === 'qr' && <button className="link" onClick={() => setMode('list')}>Escolher quem paga na lista</button>}
+          {mode === 'qr' && !desk && <button className="link" onClick={() => setMode('list')}>Escolher quem paga na lista</button>}
           {mode !== 'nfc' && nfcSupported() && <button className="link" onClick={() => setMode('nfc')}>Usar cartão</button>}
         </div>
       )}
+      {desk && mode === 'qr' && !charge?.payerId && (
+        <div style={{ marginTop: 24 }}>
+          <PayerList title="Ou escolha quem paga" onPick={(pid) => (charge ? app.dispatch({ t: 'assignChargePayer', chargeId: charge.id, payerId: pid, via: 'mesa' }) : open(pid, 'mesa'))} />
+        </div>
+      )}
+      </div>
+      </div>
 
       {picking && (
         <Sheet onClose={() => setPicking(false)}>
@@ -216,13 +250,13 @@ function ChargeQr({ charge, onOpen, amount }: { charge: Charge | null; onOpen: (
   )
 }
 
-function PayerList({ onPick }: { onPick: (id: string) => void }) {
+function PayerList({ onPick, title = 'Quem vai pagar?' }: { onPick: (id: string) => void; title?: string }) {
   const app = useStore()
   const s = app.state!
   const others = s.players.filter((p) => p.id !== app.myId && !p.bankrupt)
   return (
     <div style={{ width: '100%' }}>
-      <div className="overline" style={{ marginBottom: 8 }}>Quem vai pagar?</div>
+      <div className="overline" style={{ marginBottom: 8 }}>{title}</div>
       <div className="panel">
         {others.map((p) => (
           <button key={p.id} className="row" onClick={() => onPick(p.id)}>

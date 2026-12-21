@@ -187,3 +187,31 @@ a.btn-primary { color: var(--on-gold); }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Versão para computador ---------- */
+.contents { display: contents; }
+.desk-shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
+.desk-shell.has-aside { grid-template-columns: 248px minmax(0, 1fr) 360px; }
+.desk-side { position: sticky; top: 0; height: 100vh; height: 100dvh; background: var(--surface-sunken); border-right: 1px solid var(--line); padding: 28px 20px; display: flex; flex-direction: column; gap: 32px; overflow-y: auto; }
+.desk-nav { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; border-radius: var(--radius); border: 1px solid transparent; background: none; color: var(--ink-muted); font-size: 15px; font-weight: 500; text-align: left; }
+.desk-nav:hover { color: var(--ink); }
+.desk-nav.on { color: var(--gold); background: var(--surface-raised); border-color: var(--line); font-weight: 600; }
+.desk-main { min-width: 0; }
+.desk-main > main { min-height: 100%; }
+.desk-right { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow-y: auto; border-left: 1px solid var(--line); padding: 28px 24px; display: flex; flex-direction: column; gap: 24px; }
+.desk-shell .screen { max-width: 832px; margin: 0; padding: 28px 48px 40px; min-height: 100vh; min-height: 100dvh; }
+.desk-shell .screen.wide { max-width: 1200px; }
+.desk-shell .screen.with-tabs { padding-bottom: 40px; }
+.desk-shell .tabs { display: none; }
+.desk-shell .panel-monogram { display: none; }
+.desk-shell.has-aside .panel-mesa { display: none; }
+.desk-shell .balance { font-size: 72px; line-height: 76px; }
+.desk-shell .quick button { flex-direction: row; justify-content: center; gap: 10px; height: 56px; padding: 0; font-size: 15px; }
+.desk-shell .end-turn { display: flex; justify-content: flex-end; }
+.desk-shell .end-turn .btn-gold { width: auto; padding: 0 32px; }
+.charge-desk { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 48px; flex: 1; align-items: stretch; }
+.charge-pay { display: flex; flex-direction: column; padding-top: 24px; }
+.charge-pay .sunken-box { margin-top: 0 !important; }
+.deal-sides { display: grid; grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr); align-items: start; }
+.deal-foot { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.desk-shell .end-turn .btn-primary { width: auto; padding: 0 32px; }
