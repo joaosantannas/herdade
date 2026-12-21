@@ -222,6 +222,7 @@ export function CloseDealBox({ s, p }: { s: GameState; p: Proposal }) {
 /** Ajustes (aba do design; esta tela não existe no design). */
 export function SettingsScreen() {
   const app = useStore()
+  const desk = useDesk()
   const s = app.state!
   const me = s.players.find((p) => p.id === app.myId)!
   const isHost = app.session?.isHost
@@ -232,7 +233,7 @@ export function SettingsScreen() {
       <p className="lead">{me.name}{me.isBanker ? ' · banqueiro' : ''} · {app.session?.status === 'online' ? 'conectado' : 'reconectando…'}</p>
       <div className="panel" style={{ marginTop: 20 }}>
         <button className="row" onClick={() => app.go({ name: 'board' })}><span className="fill body">Tabuleiro e donos</span><Chevron /></button>
-        {me.isBanker && <button className="row" onClick={() => app.go({ name: 'cards' })}><span className="fill body">Gravar cartões</span><Chevron /></button>}
+        {me.isBanker && !desk && <button className="row" onClick={() => app.go({ name: 'cards' })}><span className="fill body">Gravar cartões</span><Chevron /></button>}
         {isHost && <button className="row" onClick={() => app.undo()}><span className="fill body">Desfazer última operação</span><Chevron /></button>}
         {isHost && (
           <button className="row" onClick={() => { if (confirm('Encerrar a partida? Vence quem tiver o maior patrimônio agora. Não dá para desfazer.')) app.dispatch({ t: 'endGame' }) }}>

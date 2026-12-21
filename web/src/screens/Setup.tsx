@@ -216,7 +216,7 @@ export function LobbyScreen() {
     <>
       <button className="btn-primary" disabled={s.players.length < 2} onClick={() => app.dispatch({ t: 'start' })}>Começar partida</button>
       <div style={{ marginTop: 14, display: 'flex', justifyContent: desk ? 'flex-start' : 'center', gap: 32, fontSize: 13 }}>
-        <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'cards' }) }}>Gravar cartões</a>
+        {!desk && <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'cards' }) }}>Gravar cartões</a>}
         <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'configure' }) }}>Regras</a>
       </div>
     </>
