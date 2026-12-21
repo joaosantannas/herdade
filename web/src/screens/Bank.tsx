@@ -362,6 +362,7 @@ export function BuyConfirmScreen({ deedId, free }: { deedId: string; free: boole
   const mineInGroup = inGroup.filter((x) => ownership(s, x.id)?.ownerId === app.myId).length
   const taken = ownership(s, deedId)
   const after = me.balance - d.price
+  const ink = inkOn(g.color)
   const completes = d.kind === 'PROPERTY' && mineInGroup + 1 === inGroup.length
   const rentLine = d.kind === 'COMPANY' ? `dados × ${money(d.diceMultipliers![Math.min(mineInGroup + 1, d.diceMultipliers!.length) - 1])}` : money(d.levels![0].rent)
   const confirm = () => {
@@ -376,16 +377,16 @@ export function BuyConfirmScreen({ deedId, free }: { deedId: string; free: boole
         <button className="iconbtn" aria-label="Fechar" onClick={() => app.back()}><IClose size={18} /></button>
       </header>
 
-      <div style={{ marginTop: 24, height: 212, background: 'var(--emerald)', borderRadius: 14, border: '1px solid var(--hairline-gold)', position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-        <div style={{ height: 8, background: g.color }} />
+      <div style={{ marginTop: 24, height: 212, background: g.color, color: ink, borderRadius: 14, border: '1px solid var(--hairline-gold)', position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ height: 8, background: 'var(--gold)' }} />
         <div style={{ flex: 1, padding: '16px 22px 22px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span className="overline" style={{ color: 'var(--on-emerald)', opacity: 0.85 }}>Título de propriedade</span>
-            <div className="monogram" style={{ width: 30, height: 30, fontSize: 17, borderColor: 'var(--gold)' }}>H</div>
+            <span className="overline" style={{ color: ink }}>Título de propriedade</span>
+            <div className="monogram" style={{ width: 30, height: 30, fontSize: 17, borderColor: ink, color: ink }}>H</div>
           </div>
           <div>
-            <div style={{ fontFamily: 'var(--display)', fontSize: 34, lineHeight: '38px', color: 'var(--ink)' }}>{d.name}</div>
-            <div style={{ marginTop: 4, fontSize: 13, color: 'var(--on-emerald)', opacity: 0.85 }}>{d.kind === 'COMPANY' ? 'Companhia' : `Grupo ${g.name.toLowerCase()} · ${inGroup.length} propriedades`}</div>
+            <div style={{ fontFamily: 'var(--display)', fontSize: 34, lineHeight: '38px' }}>{d.name}</div>
+            <div style={{ marginTop: 4, fontSize: 13, fontWeight: 500 }}>{d.kind === 'COMPANY' ? 'Companhia' : `Grupo ${g.name.toLowerCase()} · ${inGroup.length} propriedades`}</div>
           </div>
         </div>
       </div>
@@ -416,4 +417,16 @@ export function BuyConfirmScreen({ deedId, free }: { deedId: string; free: boole
       <button className="btn-secondary" onClick={() => app.back()}>Cancelar</button>
     </div>
   )
+}
+
+/** Texto claro ou escuro, o que tiver mais contraste com a cor do grupo. */
+function inkOn(hex: string) {
+  const lum = (h: string) => {
+    const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+  }
+  const L = lum(hex)
+  const dark = (L + 0.05) / (lum('#0E1512') + 0.05)
+  const light = (lum('#F2EDE3') + 0.05) / (L + 0.05)
+  return dark >= light ? '#0E1512' : '#F2EDE3'
 }
