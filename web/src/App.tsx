@@ -1,0 +1,100 @@
+import { useEffect } from 'react'
+import { store, useStore } from './app/store'
+import { parseLink } from './device/qr'
+import { ApprovalsScreen, BankScreen, BuildScreen } from './screens/Bank'
+import { DealsScreen, NewDealScreen } from './screens/Deals'
+import { EndScreen, EstateScreen, RecoveryScreen } from './screens/Estate'
+import { ChargeScreen, PayScreen, ReceiptScreen, ScanScreen, StatementScreen } from './screens/Money'
+import { BoardScreen, PanelScreen, SettingsScreen } from './screens/Panel'
+import { CardsScreen, ConfigureScreen, HomeScreen, JoinScreen, LobbyScreen } from './screens/Setup'
+
+let booted = false
+const inGame = new Set(['panel', 'charge', 'pay', 'scan', 'receipt', 'bank', 'approvals', 'build', 'deals', 'newDeal', 'statement', 'estate', 'recovery', 'settings', 'board'])
+
+/** Lê ?mesa= e ?cobranca= do endereço (QR da mesa ou de cobrança lido pela câmera do celular). */
+function readLink() {
+  const { mesa, cobranca } = parseLink(location.href)
+  if (!mesa) return
+  history.replaceState(null, '', location.pathname)
+  const s = store.state
+  if (s && s.tableCode === mesa) {
+    if (cobranca) {
+      store.dispatch({ t: 'assignChargePayer', chargeId: cobranca, payerId: store.myId, via: 'qr' })
+      store.seenCharges.add(cobranca)
+      store.go({ name: 'pay', chargeId: cobranca })
+    }
+  } else {
+    store.replace({ name: 'join', code: mesa })
+  }
+}
+
+export function App() {
+  const app = useStore()
+  const s = app.state
+  const screen = app.screen
+
+  // Primeira carga: volta para a partida salva e trata links.
+  useEffect(() => {
+    if (booted) return
+    booted = true
+    app.resume()
+    readLink()
+    // Botão voltar do Android/navegador volta uma tela dentro do app.
+    history.pushState({ herdade: 1 }, '')
+    const onPop = () => {
+      if (store.stack.length > 1) { store.back(); history.pushState({ herdade: 1 }, '') }
+      else history.back()
+    }
+    addEventListener('popstate', onPop)
+  }, [])
+
+  // A partida começou / terminou: leva todo mundo para a tela certa.
+  useEffect(() => {
+    if (!s) return
+    if (s.phase === 'PLAYING' && screen.name === 'lobby') app.replace({ name: 'panel' })
+  }, [s?.phase, screen.name])
+
+  // Cobrança atribuída a mim (cartão lido ou escolhida na lista): abre a tela de pagar.
+  useEffect(() => {
+    if (!s || s.phase !== 'PLAYING') return
+    const c = s.charges.find((x) => x.status === 'OPEN' && x.payerId === app.myId && !app.seenCharges.has(x.id))
+    if (c) {
+      app.seenCharges.add(c.id)
+      if (!(screen.name === 'pay' && screen.chargeId === c.id)) app.go({ name: 'pay', chargeId: c.id })
+    }
+  }, [s?.version])
+
+  let view: JSX.Element
+  if (s?.phase === 'ENDED') view = <EndScreen />
+  else if (!s && (inGame.has(screen.name) || screen.name === 'lobby' || screen.name === 'cards')) view = <HomeScreen />
+  else switch (screen.name) {
+    case 'home': view = <HomeScreen />; break
+    case 'configure': view = <ConfigureScreen />; break
+    case 'join': view = <JoinScreen code={screen.code} />; break
+    case 'lobby': view = <LobbyScreen />; break
+    case 'cards': view = <CardsScreen />; break
+    case 'panel': view = <PanelScreen />; break
+    case 'charge': view = <ChargeScreen />; break
+    case 'pay': view = <PayScreen key={screen.chargeId} chargeId={screen.chargeId} />; break
+    case 'scan': view = <ScanScreen />; break
+    case 'receipt': view = <ReceiptScreen txnId={screen.txnId} />; break
+    case 'bank': view = <BankScreen />; break
+    case 'approvals': view = <ApprovalsScreen />; break
+    case 'build': view = <BuildScreen deedId={screen.deedId} />; break
+    case 'deals': view = <DealsScreen />; break
+    case 'newDeal': view = <NewDealScreen toId={screen.toId} counterOf={screen.counterOf} />; break
+    case 'statement': view = <StatementScreen />; break
+    case 'estate': view = <EstateScreen />; break
+    case 'recovery': view = <RecoveryScreen />; break
+    case 'settings': view = <SettingsScreen />; break
+    case 'board': view = <BoardScreen />; break
+  }
+  if (s && s.phase === 'LOBBY' && inGame.has(screen.name)) view = <LobbyScreen />
+
+  return (
+    <>
+      <main key={screen.name + app.stack.length}>{view}</main>
+      {app.toast && <div className="toast" role="status" aria-live="polite">{app.toast}</div>}
+    </>
+  )
+}

@@ -1,0 +1,643 @@
+// O motor de regras. Função pura: recebe o estado, quem age e a ação; devolve o novo estado
+// ou lança GameError com uma mensagem pronta para mostrar. Só o navegador do banqueiro (o cofre) executa.
+import {
+  BANK_ID, type Auction, type BankOp, type BankRequest, type Charge, type ChargeStatus, type Debt,
+  type GameConfig, type GameState, type LuckCard, type MortgageChoice, type Offer, type Ownership,
+  type PayVia, type Player, type Promissory, type Proposal, type TxnKind,
+  activePlayers, nameOf, offerIsEmpty, ownedBy, ownership, player, playerOrNull, recoveryTotal,
+} from './model'
+import * as R from './rules'
+
+export type Action =
+  | { t: 'join'; name: string }
+  | { t: 'updateConfig'; config: GameConfig }
+  | { t: 'registerCard'; cardId: string; playerId: string }
+  | { t: 'start' }
+  | { t: 'endTurn' }
+  | { t: 'endGame' }
+  | { t: 'createCharge'; amount: number; reason: string; deedId?: string; payerId?: string; via?: PayVia }
+  | { t: 'assignChargePayer'; chargeId: string; payerId: string; via: PayVia }
+  | { t: 'payCharge'; chargeId: string }
+  | { t: 'rejectCharge'; chargeId: string }
+  | { t: 'cancelCharge'; chargeId: string }
+  | { t: 'requestBank'; op: BankOp }
+  | { t: 'decideRequest'; requestId: string; approve: boolean }
+  | { t: 'propose'; toId: string; give: Offer; take: Offer; counterOf?: string; mortgageChoices?: Record<string, MortgageChoice> }
+  | { t: 'respondProposal'; proposalId: string; accept: boolean; mortgageChoices?: Record<string, MortgageChoice> }
+  | { t: 'closeDeal'; proposalId: string; cardPlayerId: string | null }
+  | { t: 'cancelProposal'; proposalId: string }
+  | { t: 'useCompraLivre'; deedId: string }
+  | { t: 'goToJail'; reason: string }
+  | { t: 'leaveJailByDoubles' }
+  | { t: 'jailAttemptFailed' }
+  | { t: 'useHabeasCorpus' }
+  | { t: 'payDebts' }
+  | { t: 'proposePromissory'; creditorId: string; amount: number; dueRound: number }
+  | { t: 'respondPromissory'; promissoryId: string; accept: boolean }
+  | { t: 'payPromissory'; promissoryId: string }
+  | { t: 'startAuction'; deedId: string }
+  | { t: 'bid'; amount: number }
+  | { t: 'closeAuction' }
+
+export class GameError extends Error {}
+const fail = (msg: string): never => { throw new GameError(msg) }
+
+export function newGame(id: string, tableCode: string, config: GameConfig): GameState {
+  return {
+    id, tableCode, config, phase: 'LOBBY', players: [], ownerships: [], cards: {}, round: 1, turnPlayerId: null,
+    txns: [], requests: [], charges: [], proposals: [], promissories: [], auction: null,
+    winnerId: null, endedByBanker: false, version: 0, idSeq: 0,
+  }
+}
+
+export function reduce(state: GameState, actorId: string, a: Action, now: number): GameState {
+  let s: GameState
+  if (a.t === 'join') s = join(state, actorId, a.name)
+  else {
+    const lobbyOk = a.t === 'updateConfig' || a.t === 'start' || a.t === 'registerCard'
+    if (!lobbyOk && state.phase !== 'PLAYING') fail('A partida não está em andamento')
+    const actor = playerOrNull(state, actorId) ?? fail('Jogador fora da mesa')
+    if (actor.bankrupt) fail('Você já saiu da partida')
+    s = new Ctx(state, actorId, now).apply(a)
+  }
+  return { ...s, version: state.version + 1 }
+}
+
+function join(s: GameState, id: string, name: string): GameState {
+  if (playerOrNull(s, id)) return { ...s, players: s.players.map((p) => (p.id === id ? { ...p, connected: true } : p)) }
+  if (s.phase !== 'LOBBY') fail('A partida já começou')
+  if (s.players.length >= s.config.maxPlayers) fail('A mesa está cheia')
+  const clean = (name.trim() || `Jogador ${s.players.length + 1}`).slice(0, 16)
+  const p: Player = {
+    id, name: clean, colorIndex: s.players.length, balance: 0, isBanker: s.players.length === 0,
+    jail: null, recovery: null, bankrupt: false, bankruptRound: null, habeasCorpus: 0, compraLivre: 0, connected: true,
+  }
+  return { ...s, players: [...s.players, p] }
+}
+
+class Ctx {
+  constructor(public s: GameState, readonly actorId: string, readonly now: number) {}
+  get actor() { return player(this.s, this.actorId) }
+
+  apply(a: Action): GameState {
+    switch (a.t) {
+      case 'join': break
+      case 'updateConfig': this.updateConfig(a.config); break
+      case 'registerCard': this.registerCard(a.cardId, a.playerId); break
+      case 'start': this.start(); break
+      case 'endTurn': this.endTurn(); break
+      case 'endGame': this.requireBanker(); this.finish(true); break
+      case 'createCharge': this.createCharge(a); break
+      case 'assignChargePayer': this.assignPayer(a.chargeId, a.payerId, a.via); break
+      case 'payCharge': this.payCharge(a.chargeId); break
+      case 'rejectCharge': this.closeCharge(a.chargeId, 'REJECTED', true); break
+      case 'cancelCharge': this.closeCharge(a.chargeId, 'CANCELLED', false); break
+      case 'requestBank': this.requestBank(a.op); break
+      case 'decideRequest': this.decide(a.requestId, a.approve); break
+      case 'propose': this.propose(a); break
+      case 'respondProposal': this.respond(a.proposalId, a.accept, a.mortgageChoices ?? {}); break
+      case 'closeDeal': this.closeDeal(a.proposalId, a.cardPlayerId); break
+      case 'cancelProposal': this.cancelProposal(a.proposalId); break
+      case 'useCompraLivre': this.useCompraLivre(a.deedId); break
+      case 'goToJail': this.goToJail(this.actorId, a.reason); break
+      case 'leaveJailByDoubles': this.leaveJail('tirou uma dupla'); break
+      case 'jailAttemptFailed': this.jailAttemptFailed(); break
+      case 'useHabeasCorpus': this.useHabeasCorpus(); break
+      case 'payDebts': this.payDebts(this.actorId); break
+      case 'proposePromissory': this.proposePromissory(a.creditorId, a.amount, a.dueRound); break
+      case 'respondPromissory': this.respondPromissory(a.promissoryId, a.accept); break
+      case 'payPromissory': this.payPromissory(a.promissoryId); break
+      case 'startAuction': this.startAuction(a.deedId); break
+      case 'bid': this.bid(a.amount); break
+      case 'closeAuction': this.closeAuction(); break
+    }
+    return this.s
+  }
+
+  // ---------- utilidades ----------
+
+  newId(prefix: string) {
+    const n = this.s.idSeq + 1
+    this.s = { ...this.s, idSeq: n }
+    return prefix + n
+  }
+  requireBanker() { if (!this.actor.isBanker) fail('Só o banqueiro pode fazer isso') }
+  updatePlayer(id: string, f: (p: Player) => Player) {
+    this.s = { ...this.s, players: this.s.players.map((p) => (p.id === id ? f(p) : p)) }
+  }
+  setOwnership(o: Ownership | null, deedId: string) {
+    const rest = this.s.ownerships.filter((x) => x.deedId !== deedId)
+    this.s = { ...this.s, ownerships: o ? [...rest, o] : rest }
+  }
+  log(from: string | null, to: string | null, amount: number, kind: TxnKind, description: string, via?: PayVia) {
+    const t = { id: this.newId('t'), round: this.s.round, at: this.now, fromId: from, toId: to, amount, kind, description, via }
+    this.s = { ...this.s, txns: [...this.s.txns, t].slice(-400) }
+  }
+  credit(id: string, amount: number) {
+    if (id !== BANK_ID) this.updatePlayer(id, (p) => ({ ...p, balance: p.balance + amount }))
+  }
+
+  /**
+   * Move dinheiro. Sem saldo, a dívida inteira vai para a Recuperação judicial em vez de falhar.
+   * Devolve true se pagou na hora.
+   */
+  pay(from: string, to: string, amount: number, kind: TxnKind, desc: string, via?: PayVia): boolean {
+    if (amount <= 0) return true
+    if (from === BANK_ID) { this.credit(to, amount); this.log(from, to, amount, kind, desc, via); return true }
+    if (player(this.s, from).balance >= amount) {
+      this.updatePlayer(from, (p) => ({ ...p, balance: p.balance - amount }))
+      this.credit(to, amount)
+      this.log(from, to, amount, kind, desc, via)
+      return true
+    }
+    this.addDebt(from, { creditorId: to, amount, reason: desc })
+    return false
+  }
+  /** Para o que exige dinheiro em mãos (comprar, construir). */
+  payNow(from: string, to: string, amount: number, kind: TxnKind, desc: string) {
+    if (from !== BANK_ID && player(this.s, from).balance < amount) fail('Saldo insuficiente')
+    this.pay(from, to, amount, kind, desc)
+  }
+  addDebt(playerId: string, debt: Debt) {
+    this.updatePlayer(playerId, (p) => {
+      const turnEnds = this.s.turnPlayerId === playerId ? 2 : 1
+      return { ...p, recovery: p.recovery ? { ...p.recovery, debts: [...p.recovery.debts, debt] } : { debts: [debt], turnEndsLeft: turnEnds } }
+    })
+  }
+  owned(playerId: string, deedId: string): Ownership {
+    const o = ownership(this.s, deedId)
+    return o && o.ownerId === playerId ? o : fail('Esta propriedade não é sua')
+  }
+
+  // ---------- mesa e vez ----------
+
+  updateConfig(c: GameConfig) {
+    this.requireBanker()
+    if (this.s.phase !== 'LOBBY') fail('As regras só mudam antes de começar')
+    this.s = { ...this.s, config: c }
+  }
+
+  registerCard(cardId: string, playerId: string) {
+    this.requireBanker()
+    if (!playerOrNull(this.s, playerId)) fail('Jogador não encontrado')
+    // Um cartão gravado de novo troca de dono; cada jogador fica com um cartão só.
+    const cards = Object.fromEntries(Object.entries(this.s.cards).filter(([id, p]) => id !== cardId && p !== playerId))
+    this.s = { ...this.s, cards: { ...cards, [cardId]: playerId } }
+  }
+
+  start() {
+    this.requireBanker()
+    if (this.s.phase !== 'LOBBY') fail('A partida já começou')
+    if (this.s.players.length < 2) fail('São precisos pelo menos 2 jogadores')
+    const money = this.s.config.startMoney
+    this.s = { ...this.s, phase: 'PLAYING', players: this.s.players.map((p) => ({ ...p, balance: money })), turnPlayerId: this.s.players[0].id }
+    this.s.players.forEach((p) => this.log(BANK_ID, p.id, money, 'OTHER', 'Saldo inicial'))
+  }
+
+  endTurn() {
+    const current = this.s.turnPlayerId
+    if (current !== this.actorId && !this.actor.isBanker) fail('Não é a sua vez')
+    const who = current ?? this.actorId
+    const r = player(this.s, who).recovery
+    if (r) {
+      const left = r.turnEndsLeft - 1
+      if (left <= 0) this.bankrupt(who)
+      else this.updatePlayer(who, (p) => ({ ...p, recovery: { ...r, turnEndsLeft: left } }))
+    }
+    if (this.s.phase !== 'PLAYING') return
+    const order = this.s.players
+    const idx = order.findIndex((p) => p.id === who)
+    let next = idx
+    let wrapped = false
+    do {
+      next = (next + 1) % order.length
+      if (next === 0) wrapped = true
+    } while (order[next].bankrupt && next !== idx)
+    this.s = { ...this.s, turnPlayerId: order[next].id, round: wrapped ? this.s.round + 1 : this.s.round }
+    if (wrapped) this.duePromissories()
+  }
+
+  duePromissories() {
+    for (const p of this.s.promissories.filter((n) => n.status === 'ACTIVE' && n.dueRound < this.s.round)) {
+      this.s = { ...this.s, promissories: this.s.promissories.map((n) => (n.id === p.id ? { ...n, status: 'PAID' } : n)) }
+      if (!player(this.s, p.debtorId).bankrupt) this.pay(p.debtorId, p.creditorId, p.amount, 'PROMISSORY', 'Promissória vencida')
+    }
+  }
+
+  finish(byBanker: boolean) {
+    const w = R.ranking(this.s).find((x) => !x.player.bankrupt)?.player
+    this.s = { ...this.s, phase: 'ENDED', winnerId: w?.id ?? null, endedByBanker: byBanker }
+  }
+
+  bankrupt(playerId: string) {
+    const p = player(this.s, playerId)
+    const first = p.recovery?.debts[0]?.creditorId
+    const creditor = first && first !== BANK_ID && !player(this.s, first).bankrupt ? first : null
+    // Imóveis vão para o credor (sem construções) ou voltam ao banco.
+    for (const o of ownedBy(this.s, playerId)) this.setOwnership(creditor ? { ...o, ownerId: creditor, level: 0 } : null, o.deedId)
+    if (p.balance > 0) {
+      const to = creditor ?? BANK_ID
+      this.credit(to, p.balance)
+      this.log(playerId, to, p.balance, 'BANKRUPTCY', 'Saldo transferido na falência')
+    }
+    this.updatePlayer(playerId, (x) => ({ ...x, balance: 0, bankrupt: true, bankruptRound: this.s.round, recovery: null, jail: null, habeasCorpus: 0, compraLivre: 0 }))
+    this.s = {
+      ...this.s,
+      charges: this.s.charges.map((c) => (c.status === 'OPEN' && (c.payerId === playerId || c.receiverId === playerId) ? { ...c, status: 'CANCELLED' } : c)),
+      proposals: this.s.proposals.map((x) => ((x.status === 'OPEN' || x.status === 'AWAITING_TAP') && (x.fromId === playerId || x.toId === playerId) ? { ...x, status: 'CANCELLED' } : x)),
+    }
+    this.log(playerId, null, 0, 'BANKRUPTCY', 'Falência decretada')
+    if (activePlayers(this.s).length <= 1) this.finish(false)
+  }
+
+  // ---------- cobranças ----------
+
+  createCharge(a: Extract<Action, { t: 'createCharge' }>) {
+    if (!(a.amount > 0)) fail('Informe um valor')
+    if (a.payerId === this.actorId) fail('Você não pode cobrar de si mesmo')
+    if (a.payerId && player(this.s, a.payerId).bankrupt) fail('Jogador fora da partida')
+    const c: Charge = { id: this.newId('c'), receiverId: this.actorId, amount: Math.floor(a.amount), reason: a.reason, deedId: a.deedId, payerId: a.payerId, via: a.payerId ? (a.via ?? 'mesa') : undefined, status: 'OPEN', createdAt: this.now }
+    this.s = { ...this.s, charges: [...this.s.charges, c].slice(-100) }
+  }
+  charge(id: string) { return this.s.charges.find((c) => c.id === id) ?? fail('Cobrança não encontrada') }
+  setCharge(id: string, patch: Partial<Charge>) {
+    this.s = { ...this.s, charges: this.s.charges.map((c) => (c.id === id ? { ...c, ...patch } : c)) }
+  }
+
+  assignPayer(chargeId: string, payerId: string, via: PayVia) {
+    const c = this.charge(chargeId)
+    // Quem cobra lê o cartão ou escolhe da lista; quem paga se identifica lendo o QR.
+    if (c.receiverId !== this.actorId && payerId !== this.actorId) fail('Cobrança de outro jogador')
+    if (payerId === c.receiverId) fail('Você não pode cobrar de si mesmo')
+    if (c.status !== 'OPEN') fail('Cobrança encerrada')
+    if (player(this.s, payerId).bankrupt) fail('Jogador fora da partida')
+    this.setCharge(chargeId, { payerId, via })
+  }
+
+  payCharge(chargeId: string) {
+    const c = this.charge(chargeId)
+    if (c.status !== 'OPEN') fail('Esta cobrança já foi encerrada')
+    if (c.payerId && c.payerId !== this.actorId) fail('Esta cobrança é para outro jogador')
+    if (c.receiverId === this.actorId) fail('Você não pode pagar a si mesmo')
+    this.setCharge(chargeId, { payerId: this.actorId, status: 'PAID' })
+    const desc = c.reason + (c.deedId ? ' · ' + R.deed(this.s, c.deedId).name : '')
+    this.pay(this.actorId, c.receiverId, c.amount, c.deedId ? 'RENT' : 'TRANSFER', desc, c.via ?? 'mesa')
+  }
+
+  closeCharge(chargeId: string, status: ChargeStatus, byPayer: boolean) {
+    const c = this.charge(chargeId)
+    if (c.status !== 'OPEN') fail('Cobrança encerrada')
+    const ok = byPayer ? c.payerId === this.actorId || !c.payerId : c.receiverId === this.actorId
+    if (!ok) fail('Cobrança de outro jogador')
+    this.setCharge(chargeId, { status })
+  }
+
+  // ---------- banco ----------
+
+  requestBank(op: BankOp) {
+    this.validateOp(this.actorId, op)
+    const r: BankRequest = { id: this.newId('r'), playerId: this.actorId, op, createdAt: this.now, status: 'PENDING' }
+    this.s = { ...this.s, requests: [...this.s.requests, r].slice(-200) }
+  }
+
+  decide(requestId: string, approve: boolean) {
+    const r = this.s.requests.find((x) => x.id === requestId) ?? fail('Pedido não encontrado')
+    if (r.status !== 'PENDING') fail('Este pedido já foi decidido')
+    const requester = player(this.s, r.playerId)
+    // Pedidos do banqueiro são aprovados por outro jogador; os demais, pelo banqueiro.
+    const can = requester.isBanker ? this.actorId !== requester.id : this.actor.isBanker
+    if (!can) fail(requester.isBanker ? 'Outro jogador precisa aprovar' : 'Só o banqueiro aprova pedidos')
+    if (approve) {
+      if (requester.bankrupt) fail('Jogador fora da partida')
+      this.validateOp(r.playerId, r.op)
+      this.execute(r.playerId, r.op)
+    }
+    this.s = { ...this.s, requests: this.s.requests.map((x) => (x.id === requestId ? { ...x, status: approve ? 'APPROVED' : 'REJECTED', decidedBy: this.actorId } : x)) }
+  }
+
+  validateOp(playerId: string, op: BankOp) {
+    const p = player(this.s, playerId)
+    const cfg = this.s.config
+    switch (op.t) {
+      case 'salary': return
+      case 'card': {
+        const c = R.card(this.s, op.number) ?? fail('Carta não encontrada')
+        if (c.effect.t === 'evenOdd' && op.evenDice == null) fail('Informe se a soma dos dados foi par ou ímpar')
+        return
+      }
+      case 'buy':
+        if (ownership(this.s, op.deedId)) fail('Esta propriedade já tem dono')
+        if (this.s.auction?.deedId === op.deedId) fail('Esta propriedade está em leilão')
+        if (p.balance < R.deed(this.s, op.deedId).price) fail('Saldo insuficiente')
+        return
+      case 'build': { const why = R.whyCannotBuild(this.s, playerId, op.deedId); if (why) fail(why); return }
+      case 'sellBuilding': if (this.owned(playerId, op.deedId).level === 0) fail('Não há construção para vender'); return
+      case 'mortgage': {
+        if (!cfg.mortgageEnabled) fail('Hipoteca desligada nesta partida')
+        const o = this.owned(playerId, op.deedId)
+        if (o.mortgaged) fail('Já está hipotecada')
+        if (o.level > 0) fail('Venda as construções antes de hipotecar')
+        return
+      }
+      case 'unmortgage': {
+        const o = this.owned(playerId, op.deedId)
+        if (!o.mortgaged) fail('Não está hipotecada')
+        if (p.balance < R.mortgagePayoff(this.s, R.deed(this.s, op.deedId))) fail('Saldo insuficiente')
+        return
+      }
+      case 'bail': {
+        const j = p.jail ?? fail('Você não está na Detenção')
+        if (j.failedAttempts < cfg.maxJailRounds) fail(`A fiança só vale depois da ${cfg.maxJailRounds}ª tentativa`)
+        return
+      }
+      case 'payBank': case 'receiveFromBank': if (!(op.amount > 0)) fail('Informe um valor'); return
+    }
+  }
+
+  execute(playerId: string, op: BankOp) {
+    const cfg = this.s.config
+    switch (op.t) {
+      case 'salary': this.pay(BANK_ID, playerId, cfg.salary, 'SALARY', 'Pró-labore'); return
+      case 'card': this.applyCard(playerId, R.card(this.s, op.number)!, op.evenDice); return
+      case 'buy': {
+        const d = R.deed(this.s, op.deedId)
+        this.payNow(playerId, BANK_ID, d.price, 'BUY', `Adquiriu ${d.name}` + (op.viaFreeBuySpace ? ' · Compra livre' : ''))
+        this.setOwnership({ deedId: d.id, ownerId: playerId, level: 0, mortgaged: false }, d.id)
+        return
+      }
+      case 'build': {
+        const d = R.deed(this.s, op.deedId)
+        const o = ownership(this.s, d.id)!
+        const next = d.levels![o.level + 1]
+        this.payNow(playerId, BANK_ID, next.buildCost, 'BUILD', `${next.name} em ${d.name}` + (op.viaBuilderSpace ? ' · Construtora' : ''))
+        this.setOwnership({ ...o, level: o.level + 1 }, d.id)
+        return
+      }
+      case 'sellBuilding': {
+        const d = R.deed(this.s, op.deedId)
+        const o = ownership(this.s, d.id)!
+        const lvl = d.levels![o.level]
+        this.setOwnership({ ...o, level: o.level - 1 }, d.id)
+        this.pay(BANK_ID, playerId, Math.floor((lvl.buildCost * cfg.buildingBuybackPct) / 100), 'SELL_BUILDING', `Vendeu ${lvl.name} de ${d.name}`)
+        return
+      }
+      case 'mortgage': {
+        const d = R.deed(this.s, op.deedId)
+        this.setOwnership({ ...ownership(this.s, d.id)!, mortgaged: true }, d.id)
+        this.pay(BANK_ID, playerId, R.mortgageReceive(this.s, d), 'MORTGAGE', `Hipoteca de ${d.name}`)
+        return
+      }
+      case 'unmortgage': {
+        const d = R.deed(this.s, op.deedId)
+        this.payNow(playerId, BANK_ID, R.mortgagePayoff(this.s, d), 'UNMORTGAGE', `Quitou a hipoteca de ${d.name}`)
+        this.setOwnership({ ...ownership(this.s, d.id)!, mortgaged: false }, d.id)
+        return
+      }
+      case 'bail':
+        this.pay(playerId, BANK_ID, cfg.bail, 'BAIL', 'Fiança da Detenção')
+        this.updatePlayer(playerId, (p) => ({ ...p, jail: null }))
+        return
+      case 'payBank': this.pay(playerId, BANK_ID, op.amount, 'OTHER', op.reason); return
+      case 'receiveFromBank': this.pay(BANK_ID, playerId, op.amount, 'OTHER', op.reason); return
+    }
+  }
+
+  applyCard(playerId: string, c: LuckCard, evenDice?: boolean) {
+    const label = { SORTE: 'Sorte', REVES: 'Revés', SORTE_OU_REVES: 'Sorte ou Revés' }[c.kind] + ` nº ${c.number}`
+    const e = c.effect
+    switch (e.t) {
+      case 'receive': this.pay(BANK_ID, playerId, e.amount, 'CARD', label); return
+      case 'pay': this.pay(playerId, BANK_ID, e.amount, 'CARD', label); return
+      case 'receiveFromEach':
+        for (const p of activePlayers(this.s).filter((x) => x.id !== playerId)) this.pay(p.id, playerId, e.amount, 'CARD', label)
+        return
+      case 'goToStartAndReceive': this.pay(BANK_ID, playerId, e.amount, 'CARD', `${label} · foi ao Início`); return
+      case 'evenOdd':
+        if (evenDice) this.pay(BANK_ID, playerId, e.amount, 'CARD', `${label} · par`)
+        else this.pay(playerId, BANK_ID, e.amount, 'CARD', `${label} · ímpar`)
+        return
+      case 'goToJail': this.goToJail(playerId, label); return
+      case 'habeasCorpus':
+        this.updatePlayer(playerId, (p) => ({ ...p, habeasCorpus: p.habeasCorpus + 1 }))
+        this.log(BANK_ID, playerId, 0, 'CARD', `${label} · Habeas Corpus`)
+        return
+      case 'compraLivre':
+        this.updatePlayer(playerId, (p) => ({ ...p, compraLivre: p.compraLivre + 1 }))
+        this.log(BANK_ID, playerId, 0, 'CARD', `${label} · Compra livre`)
+        return
+      case 'rollAgain': this.log(null, playerId, 0, 'CARD', `${label} · jogue de novo`); return
+    }
+  }
+
+  // ---------- negociação ----------
+
+  checkOffer(ownerId: string, o: Offer) {
+    const p = player(this.s, ownerId)
+    if (o.cash < 0 || o.habeasCorpus < 0) fail('Valores inválidos')
+    if (o.cash > p.balance) fail(`${p.name} não tem esse saldo`)
+    if (o.habeasCorpus > p.habeasCorpus) fail(`${p.name} não tem esse cartão`)
+    for (const id of o.deedIds) {
+      const own = ownership(this.s, id)
+      if (!own || own.ownerId !== ownerId) fail(`${R.deed(this.s, id).name} não pertence a ${p.name}`)
+      if (own!.level > 0) fail(`Venda as construções de ${R.deed(this.s, id).name} antes de negociar`)
+    }
+  }
+  proposal(id: string) { return this.s.proposals.find((p) => p.id === id) ?? fail('Proposta não encontrada') }
+  setProposal(id: string, patch: Partial<Proposal>) {
+    this.s = { ...this.s, proposals: this.s.proposals.map((p) => (p.id === id ? { ...p, ...patch } : p)) }
+  }
+
+  propose(a: Extract<Action, { t: 'propose' }>) {
+    if (a.toId === this.actorId) fail('Escolha outro jogador')
+    if (player(this.s, a.toId).bankrupt) fail('Jogador fora da partida')
+    if (offerIsEmpty(a.give) && offerIsEmpty(a.take)) fail('A proposta está vazia')
+    this.checkOffer(this.actorId, a.give)
+    this.checkOffer(a.toId, a.take)
+    if (a.counterOf) {
+      const old = this.proposal(a.counterOf)
+      if (old.toId !== this.actorId || old.status !== 'OPEN') fail('Não dá para contrapropor')
+      this.setProposal(old.id, { status: 'REJECTED' })
+    }
+    const p: Proposal = {
+      id: this.newId('p'), fromId: this.actorId, toId: a.toId, give: a.give, take: a.take, status: 'OPEN', createdAt: this.now,
+      counterOf: a.counterOf, proposerMortgageChoices: a.mortgageChoices ?? {}, acceptorMortgageChoices: {},
+    }
+    this.s = { ...this.s, proposals: [...this.s.proposals, p].slice(-100) }
+  }
+
+  respond(id: string, accept: boolean, choices: Record<string, MortgageChoice>) {
+    const p = this.proposal(id)
+    if (p.toId !== this.actorId) fail('Esta proposta não é para você')
+    if (p.status !== 'OPEN') fail('Esta proposta já foi encerrada')
+    if (!accept) { this.setProposal(id, { status: 'REJECTED' }); return }
+    this.checkOffer(p.fromId, p.give)
+    this.checkOffer(p.toId, p.take)
+    // O negócio só vale depois do "aperto de mão": o cartão de quem aceitou no celular de quem propôs.
+    this.setProposal(id, { status: 'AWAITING_TAP', acceptorMortgageChoices: choices })
+  }
+
+  /** Quem propôs fecha o negócio lendo o cartão de quem aceitou (ou sem cartão, se o celular não tem NFC). */
+  closeDeal(id: string, cardPlayerId: string | null) {
+    const p = this.proposal(id)
+    if (p.fromId !== this.actorId) fail('Só quem propôs fecha o negócio')
+    if (p.status !== 'AWAITING_TAP') fail('Este negócio não está aguardando confirmação')
+    if (cardPlayerId != null && cardPlayerId !== p.toId) fail(`Este cartão é de ${nameOf(this.s, cardPlayerId)}, não de ${nameOf(this.s, p.toId)}`)
+    this.checkOffer(p.fromId, p.give)
+    this.checkOffer(p.toId, p.take)
+    const dealCash = p.give.cash + p.take.cash
+    const move = (from: string, to: string, offer: Offer, choices: Record<string, MortgageChoice>) => {
+      if (offer.cash > 0) this.pay(from, to, offer.cash, 'DEAL', `Negócio com ${nameOf(this.s, from === p.fromId ? p.toId : p.fromId)}`)
+      if (offer.habeasCorpus > 0) {
+        this.updatePlayer(from, (x) => ({ ...x, habeasCorpus: x.habeasCorpus - offer.habeasCorpus }))
+        this.updatePlayer(to, (x) => ({ ...x, habeasCorpus: x.habeasCorpus + offer.habeasCorpus }))
+      }
+      for (const deedId of offer.deedIds) {
+        const o = ownership(this.s, deedId)!
+        const d = R.deed(this.s, deedId)
+        this.setOwnership({ ...o, ownerId: to }, deedId)
+        if (o.mortgaged) {
+          if ((choices[deedId] ?? 'KEEP') === 'KEEP') {
+            const base = dealCash > 0 ? dealCash : d.price
+            this.pay(to, BANK_ID, Math.floor((base * this.s.config.keepMortgageFeePermille) / 1000), 'MORTGAGE', `Taxa para manter a hipoteca de ${d.name}`)
+          } else {
+            this.pay(to, BANK_ID, R.mortgagePayoff(this.s, d), 'UNMORTGAGE', `Quitou a hipoteca de ${d.name}`)
+            this.setOwnership({ ...ownership(this.s, deedId)!, mortgaged: false }, deedId)
+          }
+        }
+      }
+    }
+    move(p.fromId, p.toId, p.give, p.acceptorMortgageChoices)
+    move(p.toId, p.fromId, p.take, p.proposerMortgageChoices)
+    this.setProposal(id, { status: 'ACCEPTED' })
+    this.log(p.fromId, p.toId, 0, 'DEAL', `${nameOf(this.s, p.fromId)} e ${nameOf(this.s, p.toId)} fecharam negócio`, cardPlayerId ? 'nfc' : 'mesa')
+  }
+
+  cancelProposal(id: string) {
+    const p = this.proposal(id)
+    if (p.fromId !== this.actorId) fail('Só quem propôs pode cancelar')
+    if (p.status !== 'OPEN' && p.status !== 'AWAITING_TAP') fail('Esta proposta já foi encerrada')
+    this.setProposal(id, { status: 'CANCELLED' })
+  }
+
+  useCompraLivre(deedId: string) {
+    if (this.actor.compraLivre <= 0) fail('Você não tem o cartão Compra livre')
+    const o = ownership(this.s, deedId) ?? fail('Use em uma propriedade com dono; terreno livre se compra no banco')
+    if (o.ownerId === this.actorId) fail('Esta propriedade já é sua')
+    if (o.level > 0) fail('Só vale para propriedade sem construções')
+    const d = R.deed(this.s, deedId)
+    this.payNow(this.actorId, o.ownerId, d.price, 'BUY', `Compra livre de ${d.name}`)
+    this.setOwnership({ ...o, ownerId: this.actorId }, deedId)
+    this.updatePlayer(this.actorId, (p) => ({ ...p, compraLivre: p.compraLivre - 1 }))
+  }
+
+  // ---------- detenção ----------
+
+  goToJail(playerId: string, reason: string) {
+    if (player(this.s, playerId).jail) fail('Já está na Detenção')
+    this.updatePlayer(playerId, (p) => ({ ...p, jail: { failedAttempts: 0 } }))
+    this.log(null, playerId, 0, 'OTHER', `Foi para a Detenção · ${reason}`)
+  }
+  leaveJail(reason: string) {
+    if (!this.actor.jail) fail('Você não está na Detenção')
+    this.updatePlayer(this.actorId, (p) => ({ ...p, jail: null }))
+    this.log(null, this.actorId, 0, 'OTHER', `Saiu da Detenção · ${reason}`)
+  }
+  jailAttemptFailed() {
+    const j = this.actor.jail ?? fail('Você não está na Detenção')
+    const n = Math.min(j.failedAttempts + 1, this.s.config.maxJailRounds)
+    this.updatePlayer(this.actorId, (p) => ({ ...p, jail: { failedAttempts: n } }))
+  }
+  useHabeasCorpus() {
+    if (this.actor.habeasCorpus <= 0) fail('Você não tem Habeas Corpus')
+    if (!this.actor.jail) fail('Você não está na Detenção')
+    this.updatePlayer(this.actorId, (p) => ({ ...p, habeasCorpus: p.habeasCorpus - 1 }))
+    this.leaveJail('Habeas Corpus')
+  }
+
+  // ---------- recuperação judicial ----------
+
+  payDebts(playerId: string) {
+    const r = player(this.s, playerId).recovery ?? fail('Não há dívidas')
+    const remaining: Debt[] = []
+    for (const d of r.debts) {
+      if (remaining.length === 0 && player(this.s, playerId).balance >= d.amount) {
+        this.updatePlayer(playerId, (p) => ({ ...p, balance: p.balance - d.amount }))
+        this.credit(d.creditorId, d.amount)
+        this.log(playerId, d.creditorId, d.amount, 'TRANSFER', `Dívida quitada · ${d.reason}`)
+      } else remaining.push(d)
+    }
+    if (remaining.length === r.debts.length) fail('Saldo insuficiente para a próxima dívida')
+    this.updatePlayer(playerId, (p) => ({ ...p, recovery: remaining.length ? { ...r, debts: remaining } : null }))
+    if (!remaining.length) this.log(null, playerId, 0, 'OTHER', 'Recuperação concluída')
+  }
+
+  proposePromissory(creditorId: string, amount: number, dueRound: number) {
+    const r = this.actor.recovery ?? fail('Promissória só vale na Recuperação judicial')
+    if (creditorId === BANK_ID) fail('O banco não aceita promissória')
+    const owed = r.debts.filter((d) => d.creditorId === creditorId).reduce((a, d) => a + d.amount, 0)
+    if (owed <= 0) fail('Você não deve a este jogador')
+    if (!(amount > 0) || amount > owed) fail(`O valor deve ser de até ${owed}`)
+    if (dueRound <= this.s.round) fail('O prazo deve ser uma rodada futura')
+    const p: Promissory = { id: this.newId('n'), debtorId: this.actorId, creditorId, amount, dueRound, status: 'PROPOSED' }
+    this.s = { ...this.s, promissories: [...this.s.promissories, p] }
+  }
+
+  respondPromissory(id: string, accept: boolean) {
+    const p = this.s.promissories.find((n) => n.id === id) ?? fail('Promissória não encontrada')
+    if (p.creditorId !== this.actorId) fail('Só o credor responde')
+    if (p.status !== 'PROPOSED') fail('Já respondida')
+    const setStatus = (status: Promissory['status']) => {
+      this.s = { ...this.s, promissories: this.s.promissories.map((n) => (n.id === id ? { ...n, status } : n)) }
+    }
+    if (!accept) { setStatus('REJECTED'); return }
+    // A promissória substitui a parte da dívida com este credor.
+    const r = player(this.s, p.debtorId).recovery
+    if (r) {
+      let left = p.amount
+      const debts: Debt[] = []
+      for (const d of r.debts) {
+        if (d.creditorId !== p.creditorId || left === 0) { debts.push(d); continue }
+        const cut = Math.min(left, d.amount); left -= cut
+        if (d.amount - cut > 0) debts.push({ ...d, amount: d.amount - cut })
+      }
+      this.updatePlayer(p.debtorId, (x) => ({ ...x, recovery: debts.length ? { ...r, debts } : null }))
+    }
+    setStatus('ACTIVE')
+    this.log(p.debtorId, p.creditorId, 0, 'PROMISSORY', `Promissória de ${p.amount} aceita, vence na rodada ${p.dueRound}`)
+  }
+
+  payPromissory(id: string) {
+    const p = this.s.promissories.find((n) => n.id === id) ?? fail('Promissória não encontrada')
+    if (p.debtorId !== this.actorId || p.status !== 'ACTIVE') fail('Promissória indisponível')
+    this.payNow(this.actorId, p.creditorId, p.amount, 'PROMISSORY', 'Promissória paga')
+    this.s = { ...this.s, promissories: this.s.promissories.map((n) => (n.id === id ? { ...n, status: 'PAID' } : n)) }
+  }
+
+  // ---------- leilão ----------
+
+  startAuction(deedId: string) {
+    this.requireBanker()
+    if (!this.s.config.auctionEnabled) fail('Leilão desligado nesta partida')
+    if (this.s.auction) fail('Já há um leilão aberto')
+    if (ownership(this.s, deedId)) fail('Esta propriedade já tem dono')
+    const a: Auction = { deedId, highestBid: 0, highestBidderId: null }
+    this.s = { ...this.s, auction: a }
+  }
+  bid(amount: number) {
+    const a = this.s.auction ?? fail('Não há leilão aberto')
+    if (amount <= a.highestBid) fail(`O lance precisa superar ${a.highestBid}`)
+    if (amount > this.actor.balance) fail('Saldo insuficiente')
+    this.s = { ...this.s, auction: { ...a, highestBid: amount, highestBidderId: this.actorId } }
+  }
+  closeAuction() {
+    this.requireBanker()
+    const a = this.s.auction ?? fail('Não há leilão aberto')
+    this.s = { ...this.s, auction: null }
+    if (!a.highestBidderId) return
+    const d = R.deed(this.s, a.deedId)
+    this.payNow(a.highestBidderId, BANK_ID, a.highestBid, 'BUY', `Arrematou ${d.name} em leilão`)
+    this.setOwnership({ deedId: d.id, ownerId: a.highestBidderId, level: 0, mortgaged: false }, d.id)
+  }
+}
+
+export { recoveryTotal }

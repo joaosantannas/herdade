@@ -1,5 +1,18 @@
 # Herdade — banco digital para Banco Imobiliário
 
+## Site (recomendado): https://joaosantannas.github.io/herdade/
+
+Funciona no navegador de Android, iPhone e computador, sem instalar nada (dá para "Adicionar à tela inicial"). Código em `web/` (Vite + React + TypeScript).
+
+- **Mesa:** quem abre a mesa é o banqueiro; o navegador dele guarda a partida (o "cofre central"). Os outros entram pelo QR code ou pelo número da mesa. A conexão entre aparelhos é direta (WebRTC, via PeerJS); só a apresentação inicial passa pelo servidor público do PeerJS, então todos precisam de internet.
+- **Pagamento:** cada jogador tem um **cartão NFC** gravado no app (tela Gravar cartões). Quem cobra encosta o cartão de quem paga no próprio celular (Chrome no Android); quem paga confirma segurando o botão no aparelho dele. Sem NFC, a cobrança vira QR code ou é escolhida na lista.
+- **Rodar localmente:** `cd web && npm install && npm run dev`. Testes do motor de regras: `npm test`.
+- **Publicação:** cada push em `web/` roda `.github/workflows/site.yml`, que testa, gera o site e publica na branch `gh-pages`.
+
+---
+
+## App Android (versão anterior)
+
 App Android (Kotlin + Jetpack Compose) que substitui as notas de papel por contas no celular de cada jogador. O celular de quem abre a mesa é o **banqueiro** e guarda o estado oficial da partida (o "cofre central"); os outros se conectam a ele pela rede local, sem internet.
 
 ## Como abrir

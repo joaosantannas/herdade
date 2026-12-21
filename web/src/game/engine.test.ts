@@ -1,0 +1,158 @@
+import { describe, expect, it } from 'vitest'
+import { type Action, GameError, newGame, reduce } from './engine'
+import { defaultConfig, type GameConfig, type GameState, ownership, player, recoveryTotal, withStock } from './model'
+import * as R from './rules'
+
+let t = 0
+const act = (s: GameState, who: string, a: Action) => reduce(s, who, a, ++t)
+
+/** Marlon (banqueiro), Ana e Bruno, partida começada. */
+function started(config: GameConfig = defaultConfig()): GameState {
+  let s = newGame('g', '482719', config)
+  s = act(s, 'm', { t: 'join', name: 'Marlon' })
+  s = act(s, 'a', { t: 'join', name: 'Ana' })
+  s = act(s, 'b', { t: 'join', name: 'Bruno' })
+  return act(s, 'm', { t: 'start' })
+}
+const approveLast = (s: GameState, by = 'm') => act(s, by, { t: 'decideRequest', requestId: s.requests[s.requests.length - 1].id, approve: true })
+const buy = (s: GameState, who: string, deedId: string) =>
+  approveLast(act(s, who, { t: 'requestBank', op: { t: 'buy', deedId } }), who === 'm' ? 'a' : 'm')
+const last = <T>(xs: T[]) => xs[xs.length - 1]
+
+describe('motor de regras', () => {
+  it('dá o saldo inicial a todos', () => {
+    const s = started()
+    expect(s.phase).toBe('PLAYING')
+    s.players.forEach((p) => expect(p.balance).toBe(2_558_000))
+    expect(player(s, 'm').isBanker).toBe(true)
+  })
+
+  it('pró-labore só vale depois da aprovação', () => {
+    let s = act(started(), 'a', { t: 'requestBank', op: { t: 'salary' } })
+    expect(player(s, 'a').balance).toBe(2_558_000)
+    s = approveLast(s)
+    expect(player(s, 'a').balance).toBe(2_758_000)
+  })
+
+  it('banqueiro não aprova o próprio pedido', () => {
+    const s = act(started(), 'm', { t: 'requestBank', op: { t: 'salary' } })
+    expect(() => approveLast(s, 'm')).toThrow(GameError)
+  })
+
+  it('cobrança paga pelo cartão NFC move o dinheiro', () => {
+    let s = buy(started(), 'm', 'praca-castro-alves')
+    s = act(s, 'm', { t: 'createCharge', amount: 26_000, reason: 'Aluguel', deedId: 'praca-castro-alves' })
+    const c = last(s.charges)
+    s = act(s, 'm', { t: 'assignChargePayer', chargeId: c.id, payerId: 'a', via: 'nfc' })
+    s = act(s, 'a', { t: 'payCharge', chargeId: c.id })
+    expect(player(s, 'a').balance).toBe(2_558_000 - 26_000)
+    expect(last(s.charges).status).toBe('PAID')
+    expect(last(s.txns).via).toBe('nfc')
+  })
+
+  it('quem paga pode se identificar pelo QR', () => {
+    let s = act(started(), 'm', { t: 'createCharge', amount: 10_000, reason: 'Cobrança' })
+    const c = last(s.charges)
+    s = act(s, 'b', { t: 'assignChargePayer', chargeId: c.id, payerId: 'b', via: 'qr' })
+    s = act(s, 'b', { t: 'payCharge', chargeId: c.id })
+    expect(last(s.txns).via).toBe('qr')
+  })
+
+  it('cartão gravado de novo troca de dono', () => {
+    let s = newGame('g', '1', defaultConfig())
+    s = act(s, 'm', { t: 'join', name: 'Marlon' })
+    s = act(s, 'a', { t: 'join', name: 'Ana' })
+    s = act(s, 'm', { t: 'registerCard', cardId: 'X', playerId: 'a' })
+    s = act(s, 'm', { t: 'registerCard', cardId: 'X', playerId: 'm' })
+    expect(s.cards).toEqual({ X: 'm' })
+  })
+
+  it('construção exige grupo completo e segue os níveis', () => {
+    let s = buy(started(), 'a', 'av-sao-joao')
+    expect(R.whyCannotBuild(s, 'a', 'av-sao-joao')).toBe('É preciso ter o grupo de cor completo')
+    s = buy(s, 'a', 'av-ipiranga')
+    expect(R.whyCannotBuild(s, 'a', 'av-ipiranga')).toBeNull()
+    s = approveLast(act(s, 'a', { t: 'requestBank', op: { t: 'build', deedId: 'av-ipiranga' } }))
+    expect(ownership(s, 'av-ipiranga')!.level).toBe(1)
+    expect(R.rent(s, 'av-ipiranga')).toBe(40_000)
+  })
+
+  it('hipoteca recebe 90% e quita com 110%', () => {
+    let s = buy(started(), 'a', 'jardins') // 400.000
+    const before = player(s, 'a').balance
+    s = approveLast(act(s, 'a', { t: 'requestBank', op: { t: 'mortgage', deedId: 'jardins' } }))
+    expect(player(s, 'a').balance).toBe(before + 360_000)
+    expect(R.rent(s, 'jardins')).toBe(0)
+    s = approveLast(act(s, 'a', { t: 'requestBank', op: { t: 'unmortgage', deedId: 'jardins' } }))
+    expect(player(s, 'a').balance).toBe(before + 360_000 - 440_000)
+  })
+
+  it('sem saldo abre recuperação em vez de falhar', () => {
+    const s = approveLast(act(started(), 'b', { t: 'requestBank', op: { t: 'payBank', amount: 3_000_000, reason: 'Teste' } }))
+    expect(recoveryTotal(player(s, 'b').recovery!)).toBe(3_000_000)
+    expect(player(s, 'b').balance).toBe(2_558_000)
+  })
+
+  it('prazo da recuperação termina em falência', () => {
+    let s = approveLast(act(started(), 'b', { t: 'requestBank', op: { t: 'payBank', amount: 3_000_000, reason: 'Teste' } }))
+    s = act(act(s, 'm', { t: 'endTurn' }), 'a', { t: 'endTurn' })
+    expect(s.turnPlayerId).toBe('b')
+    s = act(s, 'b', { t: 'endTurn' })
+    expect(player(s, 'b').bankrupt).toBe(true)
+  })
+
+  it('promissória substitui a dívida', () => {
+    let s = act(started(), 'a', { t: 'createCharge', amount: 3_000_000, reason: 'Aluguel', payerId: 'b' })
+    s = act(s, 'b', { t: 'payCharge', chargeId: last(s.charges).id })
+    s = act(s, 'b', { t: 'proposePromissory', creditorId: 'a', amount: 3_000_000, dueRound: 3 })
+    s = act(s, 'a', { t: 'respondPromissory', promissoryId: last(s.promissories).id, accept: true })
+    expect(player(s, 'b').recovery).toBeNull()
+    expect(last(s.promissories).status).toBe('ACTIVE')
+  })
+
+  it('negócio só fecha com o cartão de quem aceitou', () => {
+    let s = buy(started(), 'm', 'av-beira-mar')
+    s = approveLast(act(s, 'm', { t: 'requestBank', op: { t: 'card', number: 5 } }), 'a') // Habeas Corpus
+    s = buy(s, 'a', 'av-do-contorno')
+    s = act(s, 'm', { t: 'propose', toId: 'a', give: { cash: 50_000, deedIds: ['av-beira-mar'], habeasCorpus: 1 }, take: { cash: 0, deedIds: ['av-do-contorno'], habeasCorpus: 0 } })
+    const id = last(s.proposals).id
+    s = act(s, 'a', { t: 'respondProposal', proposalId: id, accept: true })
+    expect(last(s.proposals).status).toBe('AWAITING_TAP')
+    expect(ownership(s, 'av-beira-mar')!.ownerId).toBe('m')
+    expect(() => act(s, 'm', { t: 'closeDeal', proposalId: id, cardPlayerId: 'b' })).toThrow(GameError)
+    s = act(s, 'm', { t: 'closeDeal', proposalId: id, cardPlayerId: 'a' })
+    expect(ownership(s, 'av-beira-mar')!.ownerId).toBe('a')
+    expect(ownership(s, 'av-do-contorno')!.ownerId).toBe('m')
+    expect(player(s, 'a').habeasCorpus).toBe(1)
+  })
+
+  it('carta que cobra de cada jogador', () => {
+    const s = approveLast(act(started(), 'a', { t: 'requestBank', op: { t: 'card', number: 2 } }))
+    expect(player(s, 'a').balance).toBe(2_558_000 + 100_000)
+    expect(player(s, 'b').balance).toBe(2_558_000 - 50_000)
+  })
+
+  it('fiança só depois da 3ª tentativa', () => {
+    let s = act(started(), 'b', { t: 'goToJail', reason: 'Camburão' })
+    expect(() => act(s, 'b', { t: 'requestBank', op: { t: 'bail' } })).toThrow(GameError)
+    for (let i = 0; i < 3; i++) s = act(s, 'b', { t: 'jailAttemptFailed' })
+    s = approveLast(act(s, 'b', { t: 'requestBank', op: { t: 'bail' } }))
+    expect(player(s, 'b').jail).toBeNull()
+    expect(player(s, 'b').balance).toBe(2_558_000 - 50_000)
+  })
+
+  it('estoque do Monopoly limita casas', () => {
+    const cfg = { ...withStock({ ...defaultConfig(), boardId: 'monopoly', startMoney: 100_000 }, 'MONOPOLY'), houseStock: 1 }
+    let s = buy(buy(started(cfg), 'a', 'mediterranean-avenue'), 'a', 'baltic-avenue')
+    s = approveLast(act(s, 'a', { t: 'requestBank', op: { t: 'build', deedId: 'baltic-avenue' } }))
+    expect(R.whyCannotBuild(s, 'a', 'mediterranean-avenue')).toBe('Estoque de casas esgotado')
+    expect(R.rent(s, 'mediterranean-avenue')).toBe(4)
+  })
+
+  it('banqueiro encerra e vence o maior patrimônio', () => {
+    let s = approveLast(act(started(), 'a', { t: 'requestBank', op: { t: 'salary' } }))
+    s = act(s, 'm', { t: 'endGame' })
+    expect(s.phase).toBe('ENDED')
+    expect(s.winnerId).toBe('a')
+  })
+})

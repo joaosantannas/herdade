@@ -1,0 +1,234 @@
+// Modelo da partida. Valores em unidades do jogo ($), sempre inteiros.
+
+export type Money = number
+
+export type BuildKind = 'NONE' | 'HOUSE' | 'HOTEL' | 'SHOPPING'
+export interface RentLevel { name: string; rent: Money; buildCost: Money; kind: BuildKind }
+
+export type DeedKind = 'PROPERTY' | 'COMPANY' | 'RAILROAD'
+export interface ColorGroup { id: string; name: string; color: string }
+
+export interface Deed {
+  id: string
+  number: number
+  name: string
+  kind: DeedKind
+  price: Money
+  groupId: string
+  position: number
+  levels?: RentLevel[]
+  /** Companhias: aluguel = soma dos dados × multiplicador (índice = quantas do grupo o dono tem − 1). */
+  diceMultipliers?: Money[]
+  railroadRents?: Money[]
+}
+
+export type SpaceKind = 'START' | 'PROPERTY' | 'LUCK' | 'JAIL' | 'GO_TO_JAIL' | 'HOLIDAY' | 'BUILDER' | 'FREE_BUY' | 'TAX' | 'FREE_PARKING'
+export interface BoardSpace { position: number; name: string; kind: SpaceKind; deedId?: string; note?: string }
+
+export type CardKind = 'SORTE' | 'REVES' | 'SORTE_OU_REVES'
+export type CardEffect =
+  | { t: 'receive'; amount: Money }
+  | { t: 'pay'; amount: Money }
+  | { t: 'receiveFromEach'; amount: Money }
+  | { t: 'goToStartAndReceive'; amount: Money }
+  | { t: 'evenOdd'; amount: Money }
+  | { t: 'goToJail' }
+  | { t: 'habeasCorpus' }
+  | { t: 'compraLivre' }
+  | { t: 'rollAgain' }
+export interface LuckCard { number: number; kind: CardKind; text: string; effect: CardEffect }
+
+export interface BoardPreset {
+  id: string
+  name: string
+  groups: ColorGroup[]
+  deeds: Deed[]
+  spaces: BoardSpace[]
+  cards: LuckCard[]
+  startMoney: Money
+  salary: Money
+  bail: Money
+  maxJailRounds: number
+  /** Monopoly cobra o terreno em dobro quando o dono tem o grupo todo. */
+  doubleRentOnFullGroup: boolean
+}
+
+export const BANK_ID = 'bank'
+
+export type StockPreset = 'UNLIMITED' | 'MONOPOLY' | 'CUSTOM'
+
+export interface GameConfig {
+  boardId: string
+  stockPreset: StockPreset
+  /** null = sem limite */
+  houseStock: number | null
+  hotelStock: number | null
+  startMoney: Money
+  salary: Money
+  bail: Money
+  maxJailRounds: number
+  mortgageEnabled: boolean
+  auctionEnabled: boolean
+  mortgageReceivePct: number
+  mortgagePayoffPct: number
+  /** Em milésimos: 5 = 0,5% */
+  keepMortgageFeePermille: number
+  buildingBuybackPct: number
+  requireFullGroupToBuild: boolean
+  maxPlayers: number
+}
+
+export const defaultConfig = (): GameConfig => ({
+  boardId: 'bi-junior',
+  stockPreset: 'UNLIMITED',
+  houseStock: null,
+  hotelStock: null,
+  startMoney: 2_558_000,
+  salary: 200_000,
+  bail: 50_000,
+  maxJailRounds: 3,
+  mortgageEnabled: true,
+  auctionEnabled: false,
+  mortgageReceivePct: 90,
+  mortgagePayoffPct: 110,
+  keepMortgageFeePermille: 5,
+  buildingBuybackPct: 50,
+  requireFullGroupToBuild: true,
+  maxPlayers: 6,
+})
+
+export function withStock(c: GameConfig, preset: StockPreset): GameConfig {
+  if (preset === 'UNLIMITED') return { ...c, stockPreset: preset, houseStock: null, hotelStock: null }
+  if (preset === 'MONOPOLY') return { ...c, stockPreset: preset, houseStock: 32, hotelStock: 12 }
+  return { ...c, stockPreset: preset, houseStock: c.houseStock ?? 32, hotelStock: c.hotelStock ?? 12 }
+}
+
+export interface JailState { failedAttempts: number }
+export interface Debt { creditorId: string; amount: Money; reason: string }
+export interface Recovery { debts: Debt[]; turnEndsLeft: number }
+export const recoveryTotal = (r: Recovery) => r.debts.reduce((a, d) => a + d.amount, 0)
+
+export interface Player {
+  id: string
+  name: string
+  colorIndex: number
+  balance: Money
+  isBanker: boolean
+  jail: JailState | null
+  recovery: Recovery | null
+  bankrupt: boolean
+  bankruptRound: number | null
+  habeasCorpus: number
+  compraLivre: number
+  connected: boolean
+}
+
+export interface Ownership { deedId: string; ownerId: string; level: number; mortgaged: boolean }
+
+export type TxnKind = 'RENT' | 'SALARY' | 'CARD' | 'BUY' | 'BUILD' | 'SELL_BUILDING' | 'MORTGAGE' | 'UNMORTGAGE' | 'BAIL' | 'DEAL' | 'PROMISSORY' | 'TRANSFER' | 'BANKRUPTCY' | 'OTHER'
+export type PayVia = 'nfc' | 'qr' | 'mesa'
+export interface Txn {
+  id: string
+  round: number
+  at: number
+  fromId: string | null
+  toId: string | null
+  amount: Money
+  kind: TxnKind
+  description: string
+  via?: PayVia
+}
+
+export type RequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
+export type BankOp =
+  | { t: 'salary' }
+  | { t: 'card'; number: number; evenDice?: boolean }
+  | { t: 'buy'; deedId: string; viaFreeBuySpace?: boolean }
+  | { t: 'build'; deedId: string; viaBuilderSpace?: boolean }
+  | { t: 'sellBuilding'; deedId: string }
+  | { t: 'mortgage'; deedId: string }
+  | { t: 'unmortgage'; deedId: string }
+  | { t: 'bail' }
+  | { t: 'payBank'; amount: Money; reason: string }
+  | { t: 'receiveFromBank'; amount: Money; reason: string }
+
+export interface BankRequest { id: string; playerId: string; op: BankOp; createdAt: number; status: RequestStatus; decidedBy?: string }
+
+export type ChargeStatus = 'OPEN' | 'PAID' | 'REJECTED' | 'CANCELLED'
+export interface Charge {
+  id: string
+  receiverId: string
+  amount: Money
+  reason: string
+  deedId?: string
+  /** Preenchido quando quem cobra lê o cartão, quando quem paga lê o QR ou quando quem cobra escolhe da lista. */
+  payerId?: string
+  via?: PayVia
+  status: ChargeStatus
+  createdAt: number
+}
+
+export interface Offer { cash: Money; deedIds: string[]; habeasCorpus: number }
+export const emptyOffer = (): Offer => ({ cash: 0, deedIds: [], habeasCorpus: 0 })
+export const offerIsEmpty = (o: Offer) => o.cash === 0 && o.deedIds.length === 0 && o.habeasCorpus === 0
+
+/** OPEN → (quem recebe aceita) → AWAITING_TAP → (encosta o cartão) → ACCEPTED */
+export type ProposalStatus = 'OPEN' | 'AWAITING_TAP' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED'
+export type MortgageChoice = 'KEEP' | 'PAY_OFF'
+export interface Proposal {
+  id: string
+  fromId: string
+  toId: string
+  give: Offer
+  take: Offer
+  status: ProposalStatus
+  createdAt: number
+  counterOf?: string
+  proposerMortgageChoices: Record<string, MortgageChoice>
+  acceptorMortgageChoices: Record<string, MortgageChoice>
+}
+
+export type PromissoryStatus = 'PROPOSED' | 'ACTIVE' | 'PAID' | 'REJECTED'
+export interface Promissory { id: string; debtorId: string; creditorId: string; amount: Money; dueRound: number; status: PromissoryStatus }
+
+export interface Auction { deedId: string; highestBid: Money; highestBidderId: string | null }
+
+export type Phase = 'LOBBY' | 'PLAYING' | 'ENDED'
+
+export interface GameState {
+  id: string
+  tableCode: string
+  config: GameConfig
+  phase: Phase
+  players: Player[]
+  ownerships: Ownership[]
+  /** Cartões NFC gravados: id do cartão → jogador. */
+  cards: Record<string, string>
+  round: number
+  turnPlayerId: string | null
+  txns: Txn[]
+  requests: BankRequest[]
+  charges: Charge[]
+  proposals: Proposal[]
+  promissories: Promissory[]
+  auction: Auction | null
+  winnerId: string | null
+  endedByBanker: boolean
+  version: number
+  idSeq: number
+}
+
+// Consultas simples ao estado
+
+export const player = (s: GameState, id: string): Player => {
+  const p = s.players.find((x) => x.id === id)
+  if (!p) throw new Error('Jogador não encontrado')
+  return p
+}
+export const playerOrNull = (s: GameState, id: string | null | undefined) => s.players.find((x) => x.id === id) ?? null
+export const ownership = (s: GameState, deedId: string) => s.ownerships.find((o) => o.deedId === deedId) ?? null
+export const ownedBy = (s: GameState, playerId: string) => s.ownerships.filter((o) => o.ownerId === playerId)
+export const banker = (s: GameState) => s.players.find((p) => p.isBanker) ?? null
+export const activePlayers = (s: GameState) => s.players.filter((p) => !p.bankrupt)
+export const nameOf = (s: GameState, id: string | null | undefined) =>
+  id == null ? '—' : id === BANK_ID ? 'Banco' : playerOrNull(s, id)?.name ?? '?'

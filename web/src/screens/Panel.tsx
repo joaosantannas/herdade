@@ -1,0 +1,278 @@
+import { useEffect, useState } from 'react'
+import { store, useStore } from '../app/store'
+import { nfcSupported, scanCards } from '../device/nfc'
+import { type GameState, type Proposal, nameOf, ownedBy, recoveryTotal } from '../game/model'
+import * as R from '../game/rules'
+import { IBank, IBell, IDown, IEstate, IGear, IHome, ISwap, IStatement, IUp, NfcCardArt } from '../ui/icons'
+import { Chevron, Dot, Monogram, TopBar, TxnLine, money, playerColor } from '../ui/kit'
+
+export function Tabs({ current }: { current: 'panel' | 'statement' | 'estate' | 'settings' }) {
+  const app = useStore()
+  const tab = (id: typeof current, label: string, Icon: (p: { size?: number }) => JSX.Element) => (
+    <button className={current === id ? 'on' : ''} aria-current={current === id ? 'page' : undefined} onClick={() => app.replace({ name: id })}>
+      <Icon size={22} />{label}
+    </button>
+  )
+  return (
+    <div className="tabs">
+      <nav aria-label="Navegação principal">
+        {tab('panel', 'Início', IHome)}
+        {tab('statement', 'Extrato', IStatement)}
+        {tab('estate', 'Patrimônio', IEstate)}
+        {tab('settings', 'Ajustes', IGear)}
+      </nav>
+    </div>
+  )
+}
+
+export function pendingApprovalsFor(s: GameState, me: string) {
+  const amBanker = s.players.find((p) => p.id === me)?.isBanker
+  return s.requests.filter((r) => r.status === 'PENDING' && (s.players.find((p) => p.id === r.playerId)?.isBanker ? r.playerId !== me : amBanker))
+}
+
+/** 2 · Painel (e 13 · Detenção, que é um estado do painel). */
+export function PanelScreen() {
+  const app = useStore()
+  const s = app.state!
+  const me = s.players.find((p) => p.id === app.myId)!
+  const b = R.board(s)
+  const incomingDeals = s.proposals.filter((p) => p.status === 'OPEN' && p.toId === app.myId)
+  const toClose = s.proposals.filter((p) => p.status === 'AWAITING_TAP' && p.fromId === app.myId)
+  const pending = pendingApprovalsFor(s, app.myId)
+  const notifications = pending.length + incomingDeals.length + toClose.length
+  const myTxns = s.txns.filter((t) => (t.fromId === app.myId || t.toId === app.myId) && t.amount > 0).slice(-3).reverse()
+  const others = s.players.filter((p) => p.id !== app.myId)
+  const openForMe = s.charges.filter((c) => c.status === 'OPEN' && c.payerId === app.myId)
+
+  return (
+    <div className="screen with-tabs" style={{ paddingLeft: 0, paddingRight: 0 }}>
+      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <Monogram />
+          <div>
+            <div style={{ fontSize: 13, lineHeight: '18px', fontWeight: 600 }}>Partida de {s.players.find((p) => p.isBanker)?.name}</div>
+            <div style={{ fontSize: 12, lineHeight: '16px', color: 'var(--ink-muted)' }}>Rodada {s.round} · {b.name}</div>
+          </div>
+        </div>
+        <button className="iconbtn" aria-label={`Notificações${notifications ? `: ${notifications}` : ''}`} onClick={() => app.go({ name: incomingDeals.length || toClose.length ? 'deals' : 'approvals' })}>
+          <IBell />
+          {notifications > 0 && <span className="badge-dot" />}
+        </button>
+      </header>
+
+      <section style={{ padding: '32px 24px 24px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div className="overline">Saldo disponível</div>
+          {me.jail ? <span className="seal outline-ink">Detido</span> : s.turnPlayerId === app.myId ? <span className="seal seal-11">Sua vez</span> : null}
+        </div>
+        <h1 className="balance" style={{ marginTop: 8 }}>{money(me.balance)}</h1>
+        <div className="caption" style={{ marginTop: 6 }}>
+          Patrimônio total <span style={{ color: 'var(--ink)', fontWeight: 500 }}>{money(R.patrimony(s, app.myId))}</span> · {ownedBy(s, app.myId).length} {ownedBy(s, app.myId).length === 1 ? 'propriedade' : 'propriedades'}
+        </div>
+        <div className="hairline-gold" style={{ marginTop: 24 }} />
+      </section>
+
+      <div style={{ padding: '0 24px' }}>
+        {me.recovery && (
+          <button className="alert danger" onClick={() => app.go({ name: 'recovery' })}>
+            <div style={{ flex: 1 }}>
+              <div className="body neg" style={{ fontWeight: 600 }}>Em recuperação judicial</div>
+              <div className="caption">Falta cobrir {money(Math.max(0, recoveryTotal(me.recovery) - me.balance))} · prazo: {me.recovery.turnEndsLeft > 1 ? 'até o fim da sua próxima vez' : 'até o fim desta vez'}</div>
+            </div>
+            <Chevron />
+          </button>
+        )}
+        {openForMe.map((c) => (
+          <button key={c.id} className="alert" onClick={() => app.go({ name: 'pay', chargeId: c.id })}>
+            <div style={{ flex: 1 }}>
+              <div className="body gold" style={{ fontWeight: 600 }}>Cobrança de {nameOf(s, c.receiverId)}</div>
+              <div className="caption">{money(c.amount)} · {c.reason}</div>
+            </div>
+            <Chevron />
+          </button>
+        ))}
+        {toClose.map((p) => <CloseDealBox key={p.id} s={s} p={p} />)}
+        {me.jail && <JailBox />}
+      </div>
+
+      <nav aria-label="Ações" className="quick" style={{ padding: '0 24px' }}>
+        <button onClick={() => app.go({ name: 'charge' })}><IDown size={22} color="#CDAE68" />Cobrar</button>
+        <button onClick={() => (openForMe[0] ? app.go({ name: 'pay', chargeId: openForMe[0].id }) : app.go({ name: 'scan' }))}>
+          <IUp size={22} color="#CDAE68" />Pagar{openForMe.length > 0 && <span className="badge-dot" />}
+        </button>
+        <button onClick={() => app.go({ name: 'deals' })}><ISwap size={22} color="#CDAE68" />Negociar{incomingDeals.length > 0 && <span className="badge-dot" />}</button>
+        <button onClick={() => app.go({ name: 'bank' })}><IBank size={22} color="#CDAE68" />Banco{pending.length > 0 && <span className="badge-dot" />}</button>
+      </nav>
+
+      <section style={{ padding: '24px 24px 0' }}>
+        <div className="overline" style={{ marginBottom: 8 }}>Mesa</div>
+        <div className="panel">
+          {others.map((p) => (
+            <button key={p.id} className="row" disabled={p.bankrupt} onClick={() => app.go({ name: 'newDeal', toId: p.id })} aria-label={`${p.name}, ${money(p.balance)}. Propor negócio`}>
+              <Dot color={playerColor(p.colorIndex)} />
+              <span className="fill" style={{ display: 'flex', flexDirection: p.recovery || p.bankrupt ? 'column' : 'row', gap: p.recovery || p.bankrupt ? 2 : 6, alignItems: p.recovery || p.bankrupt ? 'flex-start' : 'center', flexWrap: 'wrap' }}>
+                <span className="body" style={{ color: p.bankrupt ? 'var(--ink-muted)' : undefined }}>
+                  {p.name}
+                  {p.jail && <span className="seal outline" style={{ marginLeft: 6 }}>Detido</span>}
+                  {!p.connected && <span className="caption" style={{ marginLeft: 6 }}>offline</span>}
+                </span>
+                {p.bankrupt ? <span className="seal-text-danger">Falência decretada</span> : p.recovery ? <span className="seal-text-danger">Em recuperação judicial</span> : null}
+              </span>
+              <span className="body num" style={{ fontWeight: 500 }}>{p.bankrupt ? '—' : money(p.balance)}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section style={{ padding: '20px 24px 0' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
+          <div className="overline">Últimas operações</div>
+          <a href="#" style={{ fontSize: 13 }} onClick={(e) => { e.preventDefault(); app.replace({ name: 'statement' }) }}>Ver extrato</a>
+        </div>
+        {myTxns.length === 0 ? <p className="caption">Nenhuma operação ainda.</p> : myTxns.map((t) => <TxnLine key={t.id} s={s} t={t} me={app.myId} />)}
+      </section>
+
+      <div style={{ padding: '20px 24px 0' }}>
+        {s.turnPlayerId === app.myId ? (
+          <button className="btn-gold" onClick={() => app.dispatch({ t: 'endTurn' })}>Encerrar minha vez</button>
+        ) : me.isBanker && s.turnPlayerId ? (
+          <button className="link" onClick={() => app.dispatch({ t: 'endTurn' })}>Encerrar a vez de {nameOf(s, s.turnPlayerId)}</button>
+        ) : null}
+      </div>
+      <Tabs current="panel" />
+    </div>
+  )
+}
+
+/** Parte de baixo da tela 13 · Detenção. */
+function JailBox() {
+  const app = useStore()
+  const s = app.state!
+  const me = s.players.find((p) => p.id === app.myId)!
+  const j = me.jail!
+  const max = s.config.maxJailRounds
+  const canBail = j.failedAttempts >= max
+  return (
+    <section className="sunken-box" style={{ marginBottom: 20, padding: 20 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <h2 className="heading">Na Detenção</h2>
+        <div role="img" aria-label={`Tentativa ${j.failedAttempts} de ${max}`} style={{ display: 'flex', gap: 6 }}>
+          {Array.from({ length: max }, (_, i) => (
+            <span key={i} style={{ width: 10, height: 10, borderRadius: '50%', ...(i < j.failedAttempts ? { background: 'var(--gold)' } : { border: '1px solid var(--line-strong)' }) }} />
+          ))}
+        </div>
+      </div>
+      <p className="caption" style={{ margin: '6px 0 0' }}>Rodada {Math.min(j.failedAttempts + 1, max)} de {max}. Seu peão não anda, mas você continua negociando, cobrando aluguel e construindo.</p>
+      <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <button className="btn-gold soft" onClick={() => app.dispatch({ t: 'leaveJailByDoubles' })}>Tirei uma dupla nos dados</button>
+        {!canBail && <button className="btn-secondary" onClick={() => app.dispatch({ t: 'jailAttemptFailed' })}>Não tirei dupla</button>}
+        <button className="btn-secondary" disabled={me.habeasCorpus === 0} onClick={() => app.dispatch({ t: 'useHabeasCorpus' })}>
+          {me.habeasCorpus > 0 ? 'Usar Habeas Corpus' : 'Usar Habeas Corpus · você não tem'}
+        </button>
+        <button className="btn-secondary" disabled={!canBail} onClick={() => { app.dispatch({ t: 'requestBank', op: { t: 'bail' } }); app.say('Pedido de fiança enviado ao banqueiro') }}>
+          Pagar fiança {money(s.config.bail)}{canBail ? '' : ` · na ${max}ª rodada`}
+        </button>
+      </div>
+    </section>
+  )
+}
+
+/** Quem propôs fecha o negócio encostando o cartão de quem aceitou. */
+export function CloseDealBox({ s, p }: { s: GameState; p: Proposal }) {
+  const app = useStore()
+  const [reading, setReading] = useState(false)
+  const other = nameOf(s, p.toId)
+  const hasCard = Object.values(s.cards).includes(p.toId)
+  const useCard = nfcSupported() && hasCard
+  useEffect(() => {
+    if (!reading) return
+    return scanCards(
+      (cardId) => {
+        const owner = s.cards[cardId]
+        if (!owner) { app.say('Este cartão não está cadastrado nesta mesa'); return }
+        app.dispatch({ t: 'closeDeal', proposalId: p.id, cardPlayerId: owner })
+        setReading(false)
+      },
+      (m) => { app.say(m); setReading(false) },
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reading])
+  return (
+    <section className="sunken-box" style={{ marginBottom: 12, padding: 20, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
+      <NfcCardArt size={72} />
+      <div>
+        <div className="title">{other} aceitou o negócio</div>
+        <div className="caption" style={{ marginTop: 4 }}>
+          {useCard ? `Para fechar, encoste o cartão de ${other} nas costas deste celular.`
+            : hasCard ? 'Este aparelho não lê NFC: o negócio fecha pelo aceite na tela.'
+            : `${other} não tem cartão gravado: o negócio fecha pelo aceite na tela.`}
+        </div>
+      </div>
+      {useCard ? (
+        <button className="btn-gold" onClick={() => setReading(true)} disabled={reading}>{reading ? 'Aguardando o cartão…' : 'Encostar o cartão'}</button>
+      ) : (
+        <button className="btn-gold" onClick={() => app.dispatch({ t: 'closeDeal', proposalId: p.id, cardPlayerId: null })}>Fechar negócio</button>
+      )}
+    </section>
+  )
+}
+
+/** Ajustes (aba do design; esta tela não existe no design). */
+export function SettingsScreen() {
+  const app = useStore()
+  const s = app.state!
+  const me = s.players.find((p) => p.id === app.myId)!
+  const isHost = app.session?.isHost
+  return (
+    <div className="screen with-tabs">
+      <TopBar title="Ajustes" back={false} />
+      <h1 className="h1" style={{ marginTop: 24 }}>Mesa {s.tableCode.slice(0, 3)} {s.tableCode.slice(3)}</h1>
+      <p className="lead">{me.name}{me.isBanker ? ' · banqueiro' : ''} · {app.session?.status === 'online' ? 'conectado' : 'reconectando…'}</p>
+      <div className="panel" style={{ marginTop: 20 }}>
+        <button className="row" onClick={() => app.go({ name: 'board' })}><span className="fill body">Tabuleiro e donos</span><Chevron /></button>
+        {me.isBanker && <button className="row" onClick={() => app.go({ name: 'cards' })}><span className="fill body">Gravar cartões</span><Chevron /></button>}
+        {isHost && <button className="row" onClick={() => app.undo()}><span className="fill body">Desfazer última operação</span><Chevron /></button>}
+        {isHost && (
+          <button className="row" onClick={() => { if (confirm('Encerrar a partida? Vence quem tiver o maior patrimônio agora. Não dá para desfazer.')) app.dispatch({ t: 'endGame' }) }}>
+            <span className="fill body">Encerrar partida</span><Chevron />
+          </button>
+        )}
+        <button className="row" onClick={() => { if (confirm(isHost ? 'Sair e fechar a mesa para todos?' : 'Sair da mesa?')) app.leave() }}>
+          <span className="fill body neg">{isHost ? 'Fechar a mesa' : 'Sair da mesa'}</span>
+        </button>
+      </div>
+      {isHost && <p className="caption" style={{ marginTop: 16 }}>Este aparelho é o cofre da mesa: deixe o site aberto durante a partida. Se fechar sem querer, abra de novo que a partida volta.</p>}
+      <Tabs current="settings" />
+    </div>
+  )
+}
+
+export function BoardScreen() {
+  const app = useStore()
+  const s = app.state!
+  const b = R.board(s)
+  return (
+    <div className="screen">
+      <TopBar title={`Tabuleiro · ${b.name}`} />
+      <div className="panel" style={{ marginTop: 16 }}>
+        {b.spaces.map((sp) => {
+          const d = sp.deedId ? R.deed(s, sp.deedId) : null
+          const o = d ? s.ownerships.find((x) => x.deedId === d.id) : null
+          let sub = sp.note ?? ''
+          if (d && !o) sub = `Livre · ${money(d.price)}`
+          if (d && o) sub = nameOf(s, o.ownerId) + (d.kind === 'PROPERTY' ? ` · ${d.levels![o.level].name}` : '') + (o.mortgaged ? ' · hipotecada' : d.kind === 'COMPANY' ? ` · dados × ${money(d.diceMultipliers![0])}` : ` · aluguel ${money(R.rent(s, d.id))}`)
+          return (
+            <div className="row" key={sp.position}>
+              <span className="caption" style={{ width: 22 }}>{sp.position}</span>
+              {d && <span className="bar" style={{ background: R.group(s, d.groupId).color }} />}
+              <span className="fill"><span className="body" style={{ display: 'block' }}>{sp.name}</span><span className="caption">{sub}</span></span>
+              {o && <Dot color={playerColor(s.players.find((p) => p.id === o.ownerId)!.colorIndex)} />}
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+export { store }

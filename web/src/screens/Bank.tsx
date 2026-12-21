@@ -1,0 +1,352 @@
+import { useState } from 'react'
+import { useStore } from '../app/store'
+import { type BankOp, type GameState, type Ownership, activePlayers, nameOf, ownership, ownedBy } from '../game/model'
+import * as R from '../game/rules'
+import { IBuild, ICheck, IChevron, IDoc, IDown, IEstate, IGavel, IStatement, ISwap, IUp, IBank } from '../ui/icons'
+import { Bar, Dot, KeyValue, MoneyInput, TextInput, TopBar, money, signed } from '../ui/kit'
+import { pendingApprovalsFor } from './Panel'
+
+const kindName = { SORTE: 'Sorte', REVES: 'Revés', SORTE_OU_REVES: 'Sorte ou Revés' } as const
+
+/** Texto do pedido + valor que ele move para o jogador (+ recebe, − paga). */
+export function describe(s: GameState, op: BankOp): { title: string; detail?: string; value: number | null } {
+  const c = s.config
+  switch (op.t) {
+    case 'salary': return { title: 'Pró-labore', detail: 'Passou pela casa Início', value: c.salary }
+    case 'card': {
+      const card = R.card(s, op.number)!
+      const e = card.effect
+      const v = e.t === 'receive' || e.t === 'goToStartAndReceive' ? e.amount : e.t === 'pay' ? -e.amount
+        : e.t === 'receiveFromEach' ? e.amount * (activePlayers(s).length - 1) : e.t === 'evenOdd' ? (op.evenDice ? e.amount : -e.amount) : null
+      return { title: `${kindName[card.kind]} nº ${card.number}`, detail: card.text + (e.t === 'evenOdd' ? (op.evenDice ? ' · deu par' : ' · deu ímpar') : ''), value: v }
+    }
+    case 'buy': { const d = R.deed(s, op.deedId); return { title: `Comprar ${d.name}`, detail: op.viaFreeBuySpace ? 'Casa Compra livre' : R.group(s, d.groupId).name, value: -d.price } }
+    case 'build': {
+      const d = R.deed(s, op.deedId); const o = ownership(s, d.id); const next = d.levels?.[(o?.level ?? 0) + 1]
+      return { title: `${next?.name ?? 'Obra'} em ${d.name}`, detail: op.viaBuilderSpace ? 'Casa Construtora' : undefined, value: -(next?.buildCost ?? 0) }
+    }
+    case 'sellBuilding': {
+      const d = R.deed(s, op.deedId); const o = ownership(s, d.id); const lvl = o ? d.levels![o.level] : null
+      return { title: `Vender ${lvl?.name.toLowerCase() ?? 'construção'} de ${d.name}`, detail: `${c.buildingBuybackPct}% do custo da obra`, value: Math.floor(((lvl?.buildCost ?? 0) * c.buildingBuybackPct) / 100) }
+    }
+    case 'mortgage': { const d = R.deed(s, op.deedId); return { title: `Hipoteca da ${d.name}`, detail: `${c.mortgageReceivePct}% de ${money(d.price)} · para quitar: ${money(R.mortgagePayoff(s, d))}`, value: R.mortgageReceive(s, d) } }
+    case 'unmortgage': { const d = R.deed(s, op.deedId); return { title: `Quitar hipoteca da ${d.name}`, detail: `${c.mortgagePayoffPct}% de ${money(d.price)}`, value: -R.mortgagePayoff(s, d) } }
+    case 'bail': return { title: 'Fiança da Detenção', value: -c.bail }
+    case 'payBank': return { title: op.reason, detail: 'Pagamento ao banco', value: -op.amount }
+    case 'receiveFromBank': return { title: op.reason, detail: 'Recebimento do banco', value: op.amount }
+  }
+}
+
+function ago(at: number) {
+  const s = Math.max(0, Math.round((Date.now() - at) / 1000))
+  return s < 60 ? `há ${s} s` : `há ${Math.round(s / 60)} min`
+}
+
+/** Operações com o banco (tela que abre pelo botão Banco do painel). */
+export function BankScreen() {
+  const app = useStore()
+  const s = app.state!
+  const me = s.players.find((p) => p.id === app.myId)!
+  const [open, setOpen] = useState<string | null>(null)
+  const toggle = (id: string) => setOpen(open === id ? null : id)
+  const request = (op: BankOp) => { app.dispatch({ t: 'requestBank', op }); setOpen(null); app.say(me.isBanker ? 'Pedido enviado para outro jogador aprovar' : 'Pedido enviado ao banqueiro') }
+  const pendingForMe = pendingApprovalsFor(s, app.myId)
+  const mine = s.requests.filter((r) => r.playerId === app.myId && r.status === 'PENDING')
+  const owned = ownedBy(s, app.myId)
+  const cards = R.board(s).cards
+
+  return (
+    <div className="screen">
+      <TopBar title="Banco" right={me.isBanker ? <span className="seal">Você é o banqueiro</span> : undefined} />
+      <h1 className="heading" style={{ marginTop: 20 }}>Operações com o banco</h1>
+      <p className="caption">{me.isBanker ? 'Seus pedidos são aprovados por outro jogador.' : 'Cada pedido vai para o banqueiro aprovar.'}</p>
+
+      {pendingForMe.length > 0 && (
+        <button className="alert" style={{ marginTop: 16 }} onClick={() => app.go({ name: 'approvals' })}>
+          <ICheck color="#CDAE68" />
+          <span className="fill" style={{ flex: 1, textAlign: 'left' }}><span className="body" style={{ display: 'block', fontWeight: 500 }}>{pendingForMe.length === 1 ? '1 pedido aguardando sua aprovação' : `${pendingForMe.length} pedidos aguardando sua aprovação`}</span>
+            <span className="caption">Toque para conferir</span></span>
+          <IChevron />
+        </button>
+      )}
+
+      {s.auction && <AuctionBox />}
+
+      <div className="panel" style={{ marginTop: 16 }}>
+        <OpRow icon={<IDown color="#CDAE68" />} title="Receber pró-labore" sub={`Passou pela casa Início · ${money(s.config.salary)}`} onClick={() => request({ t: 'salary' })} />
+        {cards.length > 0 && <OpRow icon={<IDoc color="#CDAE68" />} title="Carta de Sorte ou Revés" sub="Escolha a carta que você tirou" expanded={open === 'card'} onClick={() => toggle('card')} />}
+        {open === 'card' && <CardPicker onPick={request} />}
+        <OpRow icon={<IEstate color="#CDAE68" />} title="Comprar propriedade" sub="Terrenos e companhias livres" expanded={open === 'buy'} onClick={() => toggle('buy')} />
+        {open === 'buy' && <BuyPicker onPick={(id, free) => request({ t: 'buy', deedId: id, viaFreeBuySpace: free })} />}
+        <OpRow icon={<IBuild color="#CDAE68" />} title="Construir" sub="Casa, hotel ou shopping" onClick={() => app.go({ name: 'build' })} />
+        {owned.some((o) => o.level > 0) && <OpRow icon={<IUp color="#CDAE68" />} title="Vender construção" sub={`O banco paga ${s.config.buildingBuybackPct}% do custo`} expanded={open === 'sell'} onClick={() => toggle('sell')} />}
+        {open === 'sell' && <DeedPicker options={owned.filter((o) => o.level > 0)} onPick={(id) => request({ t: 'sellBuilding', deedId: id })} />}
+        {s.config.mortgageEnabled && <OpRow icon={<IBank color="#CDAE68" />} title="Hipotecar" sub={`Recebe ${s.config.mortgageReceivePct}% do preço`} expanded={open === 'mortgage'} onClick={() => toggle('mortgage')} />}
+        {open === 'mortgage' && <DeedPicker options={owned.filter((o) => !o.mortgaged && o.level === 0)} onPick={(id) => request({ t: 'mortgage', deedId: id })} />}
+        {s.config.mortgageEnabled && owned.some((o) => o.mortgaged) && <OpRow icon={<ICheck color="#CDAE68" />} title="Quitar hipoteca" sub={`Paga ${s.config.mortgagePayoffPct}% do preço`} expanded={open === 'unmortgage'} onClick={() => toggle('unmortgage')} />}
+        {open === 'unmortgage' && <DeedPicker options={owned.filter((o) => o.mortgaged)} onPick={(id) => request({ t: 'unmortgage', deedId: id })} />}
+        {me.compraLivre > 0 && <OpRow icon={<ISwap color="#CDAE68" />} title="Usar cartão Compra livre" sub="Compre uma propriedade sem construções de outro jogador" expanded={open === 'cl'} onClick={() => toggle('cl')} />}
+        {open === 'cl' && <DeedPicker options={s.ownerships.filter((o) => o.ownerId !== app.myId && o.level === 0)} onPick={(id) => { app.dispatch({ t: 'useCompraLivre', deedId: id }); setOpen(null) }} />}
+        <OpRow icon={<IStatement color="#CDAE68" />} title="Pagar ou receber outro valor" sub="Impostos, taxas e cartas sem cadastro" expanded={open === 'other'} onClick={() => toggle('other')} />
+        {open === 'other' && <OtherValue onSend={(pay, amount, reason) => request(pay ? { t: 'payBank', amount, reason } : { t: 'receiveFromBank', amount, reason })} />}
+        {me.isBanker && s.config.auctionEnabled && !s.auction && <OpRow icon={<IGavel color="#CDAE68" />} title="Leiloar propriedade" sub="Para propriedade recusada na compra" expanded={open === 'auction'} onClick={() => toggle('auction')} />}
+        {open === 'auction' && <BuyPicker auction onPick={(id) => { app.dispatch({ t: 'startAuction', deedId: id }); setOpen(null) }} />}
+      </div>
+
+      {mine.length > 0 && (
+        <section style={{ marginTop: 24 }}>
+          <div className="overline" style={{ marginBottom: 8 }}>Seus pedidos aguardando</div>
+          <div className="panel">
+            {mine.map((r) => { const d = describe(s, r.op); return (
+              <div key={r.id} className="row">
+                <span className="fill"><span className="body" style={{ display: 'block' }}>{d.title}</span><span className="caption">Aguardando aprovação</span></span>
+                {d.value != null && <span className={'body num ' + (d.value >= 0 ? 'pos' : 'neg')} style={{ fontWeight: 500 }}>{signed(d.value)}</span>}
+              </div>) })}
+          </div>
+        </section>
+      )}
+    </div>
+  )
+}
+
+function OpRow({ icon, title, sub, expanded, onClick }: { icon: React.ReactNode; title: string; sub: string; expanded?: boolean; onClick: () => void }) {
+  return (
+    <button className="row" onClick={onClick} aria-expanded={expanded}>
+      {icon}
+      <span className="fill"><span className="body" style={{ display: 'block', fontWeight: 500 }}>{title}</span><span className="caption">{sub}</span></span>
+      {expanded ? <IDown size={18} color="#8E978F" /> : <IChevron />}
+    </button>
+  )
+}
+
+const pickerStyle: React.CSSProperties = { background: 'var(--surface-sunken)', borderBottom: '1px solid var(--line)', padding: '4px 0' }
+const pickRow: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '10px 16px', background: 'none', border: 0, color: 'var(--ink)', textAlign: 'left', fontSize: 13 }
+
+function CardPicker({ onPick }: { onPick: (op: BankOp) => void }) {
+  const app = useStore()
+  const s = app.state!
+  const [evenOdd, setEvenOdd] = useState<number | null>(null)
+  return (
+    <div style={pickerStyle}>
+      {R.board(s).cards.map((c) => {
+        const d = describe(s, { t: 'card', number: c.number, evenDice: true })
+        return (
+          <div key={c.number}>
+            <button style={pickRow} onClick={() => (c.effect.t === 'evenOdd' ? setEvenOdd(c.number) : onPick({ t: 'card', number: c.number }))}>
+              <span style={{ flex: 1 }}>{kindName[c.kind]} nº {c.number} · {c.text}</span>
+              {c.effect.t !== 'evenOdd' && d.value != null && <span className={'num ' + (d.value >= 0 ? 'pos' : 'neg')} style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{signed(d.value)}</span>}
+            </button>
+            {evenOdd === c.number && (
+              <div style={{ display: 'flex', gap: 8, padding: '6px 16px' }}>
+                <button className="btn-gold" onClick={() => onPick({ t: 'card', number: c.number, evenDice: true })}>Deu par</button>
+                <button className="btn-secondary" style={{ height: 44 }} onClick={() => onPick({ t: 'card', number: c.number, evenDice: false })}>Deu ímpar</button>
+              </div>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+function BuyPicker({ onPick, auction }: { onPick: (deedId: string, viaFreeBuy: boolean) => void; auction?: boolean }) {
+  const app = useStore()
+  const s = app.state!
+  const [free, setFree] = useState(false)
+  const list = R.board(s).deeds.filter((d) => !ownership(s, d.id)).sort((a, b) => a.position - b.position)
+  return (
+    <div style={pickerStyle}>
+      {!auction && (
+        <label style={{ ...pickRow, cursor: 'pointer' }}>
+          <span style={{ flex: 1 }}>Caí na casa Compra livre</span>
+          <input type="checkbox" checked={free} onChange={(e) => setFree(e.target.checked)} style={{ accentColor: '#CDAE68', width: 18, height: 18 }} />
+        </label>
+      )}
+      {list.length === 0 && <p className="caption" style={{ padding: '8px 16px' }}>Não há propriedades livres.</p>}
+      {list.map((d) => (
+        <button key={d.id} style={pickRow} onClick={() => onPick(d.id, free)}>
+          <Dot color={R.group(s, d.groupId).color} /><span style={{ flex: 1 }}>{d.name}</span><span className="num" style={{ fontWeight: 600 }}>{money(d.price)}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function DeedPicker({ options, onPick }: { options: Ownership[]; onPick: (deedId: string) => void }) {
+  const app = useStore()
+  const s = app.state!
+  return (
+    <div style={pickerStyle}>
+      {options.length === 0 && <p className="caption" style={{ padding: '8px 16px' }}>Nenhuma propriedade disponível para isso.</p>}
+      {[...options].sort((a, b) => R.deed(s, a.deedId).position - R.deed(s, b.deedId).position).map((o) => {
+        const d = R.deed(s, o.deedId)
+        return (
+          <button key={o.deedId} style={pickRow} onClick={() => onPick(d.id)}>
+            <Dot color={R.group(s, d.groupId).color} />
+            <span style={{ flex: 1 }}>{d.name}{o.ownerId !== app.myId ? ` · ${nameOf(s, o.ownerId)}` : ''}{o.level > 0 ? ` · ${d.levels![o.level].name}` : ''}</span>
+            <span className="caption num">{money(d.price)}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+function OtherValue({ onSend }: { onSend: (pay: boolean, amount: number, reason: string) => void }) {
+  const [pay, setPay] = useState(true)
+  const [amount, setAmount] = useState(0)
+  const [reason, setReason] = useState('')
+  return (
+    <div style={{ ...pickerStyle, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button className={'chip' + (pay ? ' sel' : '')} onClick={() => setPay(true)}>Pagar ao banco</button>
+        <button className={'chip' + (!pay ? ' sel' : '')} onClick={() => setPay(false)}>Receber do banco</button>
+      </div>
+      <MoneyInput label="Valor" value={amount} onChange={setAmount} />
+      <TextInput label="Motivo" value={reason} onChange={(v) => setReason(v.slice(0, 60))} />
+      <button className="btn-gold" disabled={amount <= 0} onClick={() => onSend(pay, amount, reason.trim() || (pay ? 'Pagamento ao banco' : 'Recebimento do banco'))}>Enviar pedido</button>
+    </div>
+  )
+}
+
+function AuctionBox() {
+  const app = useStore()
+  const s = app.state!
+  const a = s.auction!
+  const me = s.players.find((p) => p.id === app.myId)!
+  const d = R.deed(s, a.deedId)
+  const [bid, setBid] = useState(a.highestBid + 10_000)
+  return (
+    <div className="panel gold" style={{ marginTop: 16, padding: 16 }}>
+      <div className="overline" style={{ color: 'var(--gold)' }}>Leilão aberto</div>
+      <div className="title" style={{ marginTop: 4 }}>{d.name}</div>
+      <div className="caption">Preço de tabela {money(d.price)} · lance atual {money(a.highestBid)}{a.highestBidderId ? ` de ${nameOf(s, a.highestBidderId)}` : ''}</div>
+      <div style={{ marginTop: 10, display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+        <div style={{ flex: 1 }}><MoneyInput label="Seu lance" value={bid} onChange={setBid} /></div>
+        <button className="btn-gold sm" style={{ height: 48 }} onClick={() => app.dispatch({ t: 'bid', amount: bid })}>Dar lance</button>
+      </div>
+      {me.isBanker && <button className="link" style={{ marginTop: 10 }} onClick={() => app.dispatch({ t: 'closeAuction' })}>Encerrar leilão</button>}
+    </div>
+  )
+}
+
+/** 6 · Aprovação do banqueiro */
+export function ApprovalsScreen() {
+  const app = useStore()
+  const s = app.state!
+  const me = s.players.find((p) => p.id === app.myId)!
+  const pending = pendingApprovalsFor(s, app.myId)
+  return (
+    <div className="screen">
+      <TopBar title="Aprovação do banqueiro" right={<span className="seal">Banco</span>} />
+      <div className="overline" style={{ marginTop: 24 }}>{me.isBanker ? 'Você é o banqueiro' : 'Pedidos do banqueiro'}</div>
+      <h1 className="h1" style={{ marginTop: 4 }}>Pedidos aguardando</h1>
+      <p className="lead">Confira na mesa antes de aprovar. Cada pedido aprovado aparece no feed de todos.</p>
+      {pending.length === 0 && <p className="caption" style={{ marginTop: 24 }}>Nenhum pedido agora.</p>}
+      <div style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {pending.map((r) => {
+          const d = describe(s, r.op)
+          return (
+            <div key={r.id} className="panel" style={{ padding: 16 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                <span className="caption">{nameOf(s, r.playerId)} · {ago(r.createdAt)}</span>
+                {d.value != null && <span className={'num ' + (d.value >= 0 ? 'pos' : 'neg')} style={{ fontSize: 17, fontWeight: 600 }}>{signed(d.value)}</span>}
+              </div>
+              <div className="title" style={{ marginTop: 6 }}>{d.title}</div>
+              {d.detail && <div className="caption" style={{ marginTop: 2 }}>{d.detail}</div>}
+              <div style={{ marginTop: 14, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                <button className="btn-secondary" style={{ height: 44 }} onClick={() => app.dispatch({ t: 'decideRequest', requestId: r.id, approve: false })}>Recusar</button>
+                <button className="btn-gold soft" style={{ height: 44 }} onClick={() => app.dispatch({ t: 'decideRequest', requestId: r.id, approve: true })}>Aprovar</button>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+/** 11 · Construir */
+export function BuildScreen({ deedId }: { deedId?: string }) {
+  const app = useStore()
+  const s = app.state!
+  const me = s.players.find((p) => p.id === app.myId)!
+  const props = ownedBy(s, app.myId).map((o) => R.deed(s, o.deedId)).filter((d) => d.kind === 'PROPERTY').sort((a, b) => a.position - b.position)
+  const firstBuildable = props.find((d) => !R.whyCannotBuild(s, app.myId, d.id)) ?? props[0]
+  const [sel, setSel] = useState<string | undefined>(deedId ?? firstBuildable?.id)
+  const [builder, setBuilder] = useState(false)
+  const d = props.find((x) => x.id === sel)
+  const hl = R.housesLeft(s), htl = R.hotelsLeft(s)
+  const stock = hl == null && htl == null ? 'Estoque do banco: sem limite' : `Estoque do banco: ${hl} casas · ${htl} hotéis`
+  if (!d) return (
+    <div className="screen"><TopBar title="Construir" /><div className="overline" style={{ marginTop: 24 }}>{stock}</div><p className="caption" style={{ marginTop: 12 }}>Você ainda não tem propriedades.</p></div>
+  )
+  const g = R.group(s, d.groupId)
+  const inGroup = R.deedsInGroup(s, g.id)
+  const o = ownership(s, d.id)!
+  const full = R.ownsFullGroup(s, app.myId, g.id)
+  const next = d.levels![o.level + 1]
+  const why = R.whyCannotBuild(s, app.myId, d.id)
+  const blocked = why
+  return (
+    <div className="screen">
+      <TopBar title="Construir" />
+      <div className="overline" style={{ marginTop: 24 }}>{stock}</div>
+
+      <div className="panel" style={{ marginTop: 12, padding: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <Bar color={g.color} />
+          <span className="title">Grupo {g.name.toLowerCase()}</span>
+        </div>
+        <p className="caption" style={{ marginTop: 4 }}>{full ? 'Você tem o grupo completo e pode construir.' : s.config.requireFullGroupToBuild ? 'Complete o grupo para construir.' : 'Nesta partida não é preciso ter o grupo completo.'}</p>
+        <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: `repeat(${inGroup.length}, minmax(0, 1fr))`, gap: 8 }}>
+          {inGroup.map((x) => {
+            const ox = ownership(s, x.id)
+            const mineX = ox?.ownerId === app.myId
+            return (
+              <button key={x.id} className={'choice' + (x.id === d.id ? ' sel' : '')} disabled={!mineX} onClick={() => setSel(x.id)} style={{ padding: '10px 8px', opacity: mineX ? 1 : 0.5 }}>
+                {x.name}<small>{mineX ? x.levels![ox!.level].name : ox ? nameOf(s, ox.ownerId) : 'Livre'}</small>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+      {props.length > inGroup.filter((x) => ownership(s, x.id)?.ownerId === app.myId).length && (
+        <div style={{ marginTop: 10, display: 'flex', gap: 8, overflowX: 'auto' }}>
+          {props.filter((x) => x.groupId !== g.id).map((x) => <button key={x.id} className="chip" onClick={() => setSel(x.id)}><Dot color={R.group(s, x.groupId).color} /> {x.name}</button>)}
+        </div>
+      )}
+
+      <div className="overline" style={{ marginTop: 24 }}>Níveis da {d.name}</div>
+      <div className="panel" style={{ marginTop: 8 }}>
+        {d.levels!.map((l, i) => (
+          <div key={l.name} className={'row' + (i === o.level + 1 ? ' selected' : '')}>
+            <span className="monogram" style={{ width: 26, height: 26, fontSize: 13, fontFamily: 'var(--sans)', borderColor: i <= o.level ? 'var(--gold)' : 'var(--line)', color: i <= o.level ? 'var(--gold)' : 'var(--ink-muted)' }}>{i <= o.level ? '✓' : i}</span>
+            <span className="fill body">{l.name} {i === o.level && <span className="caption">· atual</span>}{i === o.level + 1 && <span className="caption" style={{ color: 'var(--gold)' }}>· próxima</span>}</span>
+            <span className="body num">{money(l.rent)}</span>
+          </div>
+        ))}
+      </div>
+      <p className="caption" style={{ marginTop: 6 }}>Valores de aluguel em cada nível</p>
+
+      {next ? (
+        <>
+          <div style={{ marginTop: 20, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <KeyValue k="Custo da obra" v={money(next.buildCost)} />
+            <KeyValue k="Seu saldo depois" v={money(me.balance - next.buildCost)} strong />
+          </div>
+          <label style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 10, fontSize: 13 }}>
+            <input type="checkbox" checked={builder} onChange={(e) => setBuilder(e.target.checked)} style={{ accentColor: '#CDAE68', width: 18, height: 18 }} />
+            Caí na casa Construtora
+          </label>
+          {blocked && <p className="caption neg" style={{ marginTop: 10 }}>{why}</p>}
+          <div className="grow" style={{ minHeight: 20 }} />
+          <button className="btn-primary" disabled={!!blocked} onClick={() => { app.dispatch({ t: 'requestBank', op: { t: 'build', deedId: d.id, viaBuilderSpace: builder } }); app.say(me.isBanker ? 'Pedido enviado para outro jogador aprovar' : 'Pedido enviado ao banqueiro') }}>
+            Construir {next.name.toLowerCase()} · {money(next.buildCost)}
+          </button>
+          <p className="caption center" style={{ marginTop: 8 }}>O banqueiro aprova antes de a obra valer.</p>
+        </>
+      ) : <p className="caption" style={{ marginTop: 20 }}>Nível máximo.</p>}
+    </div>
+  )
+}

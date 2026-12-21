@@ -1,0 +1,136 @@
+// Estado do aplicativo no navegador: sessão da mesa, pilha de telas e mensagens.
+import { useSyncExternalStore } from 'react'
+import type { Action } from '../game/engine'
+import { defaultConfig, type GameConfig, type GameState } from '../game/model'
+import { ClientSession, HostSession } from '../net/session'
+
+export type Screen =
+  | { name: 'home' }
+  | { name: 'configure' }
+  | { name: 'join'; code?: string }
+  | { name: 'lobby' }
+  | { name: 'cards' }
+  | { name: 'panel' }
+  | { name: 'charge' }
+  | { name: 'pay'; chargeId: string }
+  | { name: 'scan' }
+  | { name: 'receipt'; txnId: string }
+  | { name: 'bank' }
+  | { name: 'approvals' }
+  | { name: 'build'; deedId?: string }
+  | { name: 'deals' }
+  | { name: 'newDeal'; toId?: string; counterOf?: string }
+  | { name: 'statement' }
+  | { name: 'estate' }
+  | { name: 'recovery' }
+  | { name: 'settings' }
+  | { name: 'board' }
+
+const LS = { id: 'herdade.playerId', name: 'herdade.name', client: 'herdade.client' }
+
+function load(key: string) { try { return localStorage.getItem(key) } catch { return null } }
+function save(key: string, v: string | null) { try { if (v == null) localStorage.removeItem(key); else localStorage.setItem(key, v) } catch { /* nada */ } }
+
+class AppStore {
+  readonly myId: string
+  myName: string
+  session: (HostSession | ClientSession) | null = null
+  stack: Screen[] = [{ name: 'home' }]
+  toast: string | null = null
+  draftConfig: GameConfig = defaultConfig()
+  /** Cobranças que já abriram a tela de pagar neste aparelho. */
+  seenCharges = new Set<string>()
+  private tick = 0
+  private listeners = new Set<() => void>()
+  private toastTimer: ReturnType<typeof setTimeout> | null = null
+  private unsub: (() => void) | null = null
+
+  constructor() {
+    this.myId = load(LS.id) ?? (() => { const id = crypto.randomUUID(); save(LS.id, id); return id })()
+    this.myName = load(LS.name) ?? ''
+  }
+
+  subscribe = (l: () => void) => { this.listeners.add(l); return () => { this.listeners.delete(l) } }
+  snapshot = () => this.tick
+  emit() { this.tick++; this.listeners.forEach((l) => l()) }
+
+  get state(): GameState | null { return this.session?.state ?? null }
+  get screen(): Screen { return this.stack[this.stack.length - 1] }
+
+  // ---------- navegação ----------
+  go(s: Screen) { this.stack = [...this.stack, s]; this.emit() }
+  replace(s: Screen) { this.stack = [s]; this.emit() }
+  back() { if (this.stack.length > 1) { this.stack = this.stack.slice(0, -1); this.emit() } }
+
+  say(msg: string) {
+    this.toast = msg
+    if (this.toastTimer) clearTimeout(this.toastTimer)
+    this.toastTimer = setTimeout(() => { this.toast = null; this.emit() }, 3800)
+    this.emit()
+  }
+
+  setName(n: string) { this.myName = n.trim().slice(0, 16); save(LS.name, this.myName); this.emit() }
+
+  // ---------- mesa ----------
+  private attach(s: HostSession | ClientSession) {
+    this.unsub?.()
+    this.session = s
+    this.unsub = s.subscribe(() => this.emit())
+    this.emit()
+  }
+
+  host(config: GameConfig) {
+    this.leave(false)
+    this.attach(new HostSession(this.myId, this.myName, (m) => this.say(m), config))
+    this.replace({ name: 'lobby' })
+  }
+
+  join(code: string) {
+    this.leave(false)
+    save(LS.client, code)
+    this.attach(new ClientSession(this.myId, this.myName, code, (m) => this.say(m)))
+    this.replace({ name: 'lobby' })
+  }
+
+  /** Volta para a partida depois de recarregar a página. */
+  resume(): boolean {
+    const saved = HostSession.saved()
+    if (saved && saved.players.some((p) => p.id === this.myId)) {
+      this.attach(new HostSession(this.myId, this.myName, (m) => this.say(m), undefined, saved))
+      this.replace({ name: saved.phase === 'LOBBY' ? 'lobby' : 'panel' })
+      return true
+    }
+    const code = load(LS.client)
+    if (code && this.myName) {
+      this.attach(new ClientSession(this.myId, this.myName, code, (m) => this.say(m)))
+      this.replace({ name: 'lobby' })
+      return true
+    }
+    return false
+  }
+
+  leave(goHome = true) {
+    this.unsub?.(); this.unsub = null
+    this.session?.close()
+    this.session = null
+    save(LS.client, null)
+    this.seenCharges.clear()
+    if (goHome) this.replace({ name: 'home' })
+    else this.emit()
+  }
+
+  dispatch(a: Action) {
+    if (!this.session) { this.say('Sem partida'); return }
+    this.session.dispatch(a)
+  }
+
+  undo() { this.say(this.session?.undo() ? 'Última operação desfeita' : 'Nada para desfazer') }
+}
+
+export const store = new AppStore()
+
+/** Faz a tela redesenhar quando a loja muda. */
+export function useStore() {
+  useSyncExternalStore(store.subscribe, store.snapshot)
+  return store
+}
