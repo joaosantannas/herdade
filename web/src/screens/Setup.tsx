@@ -138,7 +138,8 @@ export function JoinScreen({ code: initial }: { code?: string }) {
     app.join(digits)
   }
   return (
-    <div className="screen">
+    <div className="home-hero side-hero">
+    <div className="screen home-panel config-panel">
       <TopBar title="Entrar numa mesa" onBack={() => (app.stack.length > 1 ? app.back() : app.replace({ name: 'home' }))} />
       <h1 className="h1" style={{ marginTop: 28 }}>Qual é a mesa?</h1>
       <p className="lead">Confira o número na tela do banqueiro, ou aponte a câmera do celular para o QR code dele.</p>
@@ -161,6 +162,7 @@ export function JoinScreen({ code: initial }: { code?: string }) {
       )}
       <div className="grow" />
       <button className="btn-primary" onClick={join}>Entrar na mesa</button>
+    </div>
     </div>
   )
 }
