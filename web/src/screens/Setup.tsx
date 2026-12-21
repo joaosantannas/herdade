@@ -48,7 +48,8 @@ export function ConfigureScreen() {
   const boardLabel = (id: string, name: string) => (id === 'bi-junior' ? <>Banco Imob.<br />Júnior</> : name)
 
   return (
-    <div className="screen">
+    <div className="home-hero side-hero">
+    <div className="screen home-panel config-panel">
       <TopBar title="Nova partida" />
       <h1 className="h1" style={{ marginTop: 20 }}>Regras da mesa</h1>
 
@@ -91,6 +92,7 @@ export function ConfigureScreen() {
 
       <div className="grow" style={{ minHeight: 24 }} />
       <button className="btn-primary" onClick={confirm}>{inLobby ? 'Salvar regras' : 'Abrir a mesa'}</button>
+    </div>
     </div>
   )
 }

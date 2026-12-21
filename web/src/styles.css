@@ -230,4 +230,7 @@ a.btn-primary { color: var(--on-gold); }
   .home-panel { margin: 0 0 0 clamp(48px, 8vw, 128px); max-width: 440px; min-height: auto; padding: 48px 0; background: transparent; }
   .home-panel .grow { flex: none; height: 40px; }
   .home-panel .caption.center { text-align: left; }
+  /* Telas longas (Regras da mesa): o texto rola e a foto fica parada ao fundo. */
+  .side-hero { align-items: flex-start; background-attachment: fixed; }
+  .config-panel { max-width: 480px; padding: 40px 0 56px; }
 }
