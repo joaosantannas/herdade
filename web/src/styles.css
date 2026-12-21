@@ -39,6 +39,8 @@ a { color: var(--gold); text-decoration: none; }
 a:hover { color: var(--gold-hover); }
 input { font: inherit; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+html { -webkit-tap-highlight-color: transparent; }
+button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
 
 /* Coluna do app: largura de celular, centralizada no computador. */
 .screen {
@@ -181,7 +183,8 @@ a.btn-primary { color: var(--on-gold); }
 .sheet { width: 100%; max-width: 440px; background: var(--surface-raised); border-top: 1px solid var(--hairline-gold); border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: 20px 24px calc(28px + env(safe-area-inset-bottom)); max-height: 85dvh; overflow: auto; }
 
 /* Botão de segurar para confirmar */
-.hold { width: 84px; height: 84px; border-radius: 50%; border: 1px solid var(--gold); background: var(--gold-soft); color: var(--gold); display: flex; align-items: center; justify-content: center; position: relative; touch-action: none; user-select: none; -webkit-user-select: none; }
+.hold { width: 84px; height: 84px; border-radius: 50%; border: 1px solid var(--gold); background: var(--gold-soft); color: var(--gold); display: flex; align-items: center; justify-content: center; position: relative; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: background-color .15s; }
+.hold:active { background: #3A3320; }
 .hold svg.ring { position: absolute; inset: -1px; transform: rotate(-90deg); }
 
 @media (prefers-reduced-motion: reduce) {
