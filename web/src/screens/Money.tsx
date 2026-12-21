@@ -4,7 +4,7 @@ import { nfcSupported, scanCards } from '../device/nfc'
 import { chargeUrl, parseLink, qrSvg, scanQr } from '../device/qr'
 import { type Charge, type Txn, nameOf, ownedBy } from '../game/model'
 import * as R from '../game/rules'
-import { ICheck, IClose, NfcPhoneArt } from '../ui/icons'
+import { ICheck, IClose, NfcCardArt } from '../ui/icons'
 import { Bar, Chevron, Dot, HoldButton, KeyValue, MoneyInput, Monogram, Sheet, TopBar, TxnLine, money, playerColor } from '../ui/kit'
 import { Tabs } from './Panel'
 
@@ -152,7 +152,7 @@ export function ChargeScreen() {
         ) : (
           <button onClick={() => { setNfcNeedsTap(false); setNfcTick((n) => n + 1) }} style={{ background: 'none', border: 'none', color: 'inherit', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18 }}
             aria-label="Aproxime o cartão de quem vai pagar">
-            <NfcPhoneArt />
+            <NfcCardArt />
             <div className="center">
               <div className="title">Aproxime o cartão de quem vai pagar</div>
               <div className="caption" style={{ marginTop: 4 }}>

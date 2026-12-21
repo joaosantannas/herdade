@@ -167,13 +167,12 @@ export function EndScreen() {
   const rank = R.ranking(s)
   const winner = rank[0]
   const [summary, setSummary] = useState(false)
-  const female = /a$/i.test(winner.player.name.trim())
   return (
     <div className="screen">
       <div className="overline center" style={{ marginTop: 32 }}>{s.endedByBanker ? 'Encerrada pelo banqueiro' : 'Último jogador de pé'} · {s.round} {s.round === 1 ? 'rodada' : 'rodadas'}</div>
       <div style={{ marginTop: 28, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
         <Monogram size={64} />
-        <div className="overline" style={{ marginTop: 18, color: 'var(--gold)' }}>Carta de {female ? 'herdeira' : 'herdeiro'}</div>
+        <div className="overline" style={{ marginTop: 18, color: 'var(--gold)' }}>Maior fortuna da mesa</div>
         <div className="display-xl" style={{ marginTop: 6 }}>{winner.player.name}</div>
         <div className="caption" style={{ marginTop: 6 }}>Patrimônio de</div>
         <div className="balance-md">{money(winner.value)}</div>

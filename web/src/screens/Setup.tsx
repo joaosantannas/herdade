@@ -57,7 +57,7 @@ export function ConfigureScreen() {
             {boardLabel(b.id, b.name)}
           </button>
         ))}
-        <button className="choice" aria-disabled="true" onClick={() => app.say('Tabuleiro personalizado ainda não está disponível')}>Personalizado</button>
+        <button className="choice" aria-disabled="true" style={{ color: 'var(--ink-muted)' }} onClick={() => app.say('Tabuleiro personalizado: em breve')}>Personalizado<small>em breve</small></button>
       </div>
 
       <div className="overline" style={{ marginTop: 20 }}>Estoque de construções</div>
@@ -225,7 +225,7 @@ export function CardsScreen() {
     <div className="screen">
       <TopBar title="Nova partida" />
       <h1 className="h1" style={{ marginTop: 24 }}>Cartões Herdade</h1>
-      <p className="lead" style={{ marginTop: 6 }}>Grave um cartão ou adesivo NFC para cada jogador. Na partida, quem cobra encosta esse cartão no celular.</p>
+      <p className="lead" style={{ marginTop: 6 }}>Grave um cartão ou adesivo NFC para cada jogador. Na partida, o cartão de quem paga é encostado no celular de quem cobra.</p>
 
       <div className="sunken-box" style={{ marginTop: 20, padding: 24, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
         <NfcCardArt size={96} />
