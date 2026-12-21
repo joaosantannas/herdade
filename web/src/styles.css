@@ -222,10 +222,13 @@ a.btn-primary { color: var(--on-gold); }
 /* Tela inicial no computador: informações à esquerda, foto ao fundo. */
 @media (min-width: 1024px) {
   .home-hero {
-    min-height: 100vh; min-height: 100dvh; display: flex; align-items: center;
+    min-height: 100vh; display: flex; align-items: center;
+    /* A foto fica na altura da tela e o centro do tabuleiro (53% da largura da foto)
+       vai para o meio do espaço livre à direita do painel. */
+    --panel-right: calc(clamp(48px, 8vw, 128px) + 440px);
     background:
-      linear-gradient(90deg, #000 0%, rgba(0,0,0,0.94) 30%, rgba(0,0,0,0.6) 52%, rgba(0,0,0,0.2) 75%, rgba(0,0,0,0.1) 100%),
-      url('/herdade/home-bg.webp') center right / cover no-repeat, #000;
+      linear-gradient(90deg, #000 0%, rgba(0,0,0,0.94) 22%, rgba(0,0,0,0.55) 40%, rgba(0,0,0,0.12) 60%, rgba(0,0,0,0) 85%, rgba(0,0,0,0.35) 100%),
+      url('/herdade/home-bg.webp') calc((var(--panel-right) + 100vw) / 2 - 94.2vh) center / auto 100vh no-repeat, #000;
   }
   .home-panel { margin: 0 0 0 clamp(48px, 8vw, 128px); max-width: 440px; min-height: auto; padding: 48px 0; background: transparent; }
   .home-panel .grow { flex: none; height: 40px; }
