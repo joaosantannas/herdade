@@ -14,7 +14,8 @@ export function HomeScreen() {
   const [name, setName] = useState(app.myName)
   const go = (next: () => void) => { if (!name.trim()) return app.say('Digite seu nome'); app.setName(name); next() }
   return (
-    <div className="screen">
+    <div className="home-hero">
+    <div className="screen home-panel">
       <div style={{ height: 36 }} />
       <Monogram size={48} />
       <div className="display-xl" style={{ marginTop: 20 }}>Herdade</div>
@@ -25,6 +26,7 @@ export function HomeScreen() {
       <button className="btn-primary" onClick={() => go(() => app.go({ name: 'configure' }))}>Abrir uma mesa</button>
       <button className="btn-secondary" style={{ marginTop: 12 }} onClick={() => go(() => app.go({ name: 'join' }))}>Entrar numa mesa</button>
       <p className="caption center" style={{ marginTop: 16 }}>Quem abre a mesa é o banqueiro: o aparelho dele guarda os saldos e aprova as operações com o banco.</p>
+    </div>
     </div>
   )
 }
