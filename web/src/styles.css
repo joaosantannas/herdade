@@ -174,7 +174,7 @@ a.btn-primary { color: var(--on-gold); }
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 .tabs button {
-  width: 60px; height: 52px; border-radius: 999px; background: none; border: none; color: var(--ink-muted);
+  width: 68px; height: 58px; border-radius: 999px; background: none; border: none; color: var(--ink-muted);
   display: flex; align-items: center; justify-content: center; transition: background-color .15s, color .15s;
 }
 .tabs button.on { background: var(--gold-soft); color: var(--gold); }

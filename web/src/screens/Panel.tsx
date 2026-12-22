@@ -11,7 +11,7 @@ export function Tabs({ current }: { current: 'panel' | 'statement' | 'estate' | 
   const app = useStore()
   const tab = (id: typeof current, label: string, Icon: (p: { size?: number }) => JSX.Element) => (
     <button className={current === id ? 'on' : ''} aria-current={current === id ? 'page' : undefined} title={label} onClick={() => app.replace({ name: id })}>
-      <Icon size={22} /><span className="tab-label">{label}</span>
+      <Icon size={28} /><span className="tab-label">{label}</span>
     </button>
   )
   return (
