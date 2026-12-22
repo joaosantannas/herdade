@@ -3,7 +3,8 @@ import { type Screen, useStore } from '../app/store'
 import { nameOf } from '../game/model'
 import * as R from '../game/rules'
 import { IBank, IBuild, IClose, IEstate, IGavel, IGear, IHome, IRealty, IStatement, ISwap } from '../ui/icons'
-import { Chevron, Dot, Monogram, money, playerColor } from '../ui/kit'
+import { Chevron, Dot, Monogram, money, playerColor, signed } from '../ui/kit'
+import { describe } from './Bank'
 import { Incoming } from './Deals'
 import { pendingApprovalsFor } from './Panel'
 
@@ -85,7 +86,6 @@ function TableAside() {
   const forMe = [
     ...(s.auction && !me.bankrupt ? [card('auction', `Leilão aberto · ${R.deed(s, s.auction.deedId).name}`, s.auction.highestBidderId ? `Lance atual ${money(s.auction.highestBid)} de ${nameOf(s, s.auction.highestBidderId)}` : 'Ainda sem lances', 'Dar lance', () => app.go({ name: 'bank' }), true)] : []),
     ...charges.map((c) => card(c.id, `Cobrança de ${nameOf(s, c.receiverId)}`, `${money(c.amount)} · ${c.reason}`, 'Pagar', () => app.go({ name: 'pay', chargeId: c.id }), true)),
-    ...(pending.length ? [card('pend', pending.length === 1 ? '1 pedido aguardando aprovação' : `${pending.length} pedidos aguardando aprovação`, [...new Set(pending.map((r) => nameOf(s, r.playerId)))].join(', '), 'Conferir pedidos', () => app.go({ name: 'approvals' }), true)] : []),
     ...incoming.map((p) => card(p.id, `Proposta de ${nameOf(s, p.fromId)}`, p.counterOf ? 'Contraproposta' : 'Toque para ver o que ele oferece', 'Ver proposta', () => app.go({ name: 'deals' }))),
   ]
   return (
@@ -109,6 +109,30 @@ function TableAside() {
           ))}
         </div>
       </section>}
+      {pending.length > 0 && (
+        <section>
+          <div className="overline" style={{ marginBottom: 8 }}>Aprovação do banqueiro · {pending.length}</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {pending.map((r) => {
+              const d = describe(s, r.op)
+              return (
+                <div key={r.id} className="panel gold" style={{ padding: 14, color: 'var(--ink)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'baseline' }}>
+                    <span className="caption">{nameOf(s, r.playerId)}</span>
+                    {d.value != null && <span className={'num ' + (d.value >= 0 ? 'pos' : 'neg')} style={{ fontSize: 15, fontWeight: 600 }}>{signed(d.value)}</span>}
+                  </div>
+                  <div className="body" style={{ marginTop: 4, fontWeight: 500 }}>{d.title}</div>
+                  {d.detail && <div className="caption" style={{ marginTop: 2 }}>{d.detail}</div>}
+                  <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                    <button className="btn-secondary" style={{ height: 40 }} onClick={() => app.dispatch({ t: 'decideRequest', requestId: r.id, approve: false })}>Recusar</button>
+                    <button className="btn-gold soft" style={{ height: 40 }} onClick={() => app.dispatch({ t: 'decideRequest', requestId: r.id, approve: true })}>Aprovar</button>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </section>
+      )}
       <section>
         <div className="overline" style={{ marginBottom: 8 }}>Para você</div>
         {forMe.length ? <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>{forMe}</div> : <p className="caption">Nada pendente.</p>}

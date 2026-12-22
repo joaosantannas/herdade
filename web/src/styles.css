@@ -272,3 +272,9 @@ html, body { overflow-x: clip; }
 /* No computador, os avisos ficam centralizados na coluna do meio. */
 body:has(.desk-shell) .toast { left: calc(248px + (100% - 248px) / 2); bottom: 32px; }
 body:has(.desk-shell.has-aside) .toast { left: calc(248px + (100% - 608px) / 2); }
+
+/* No computador, as janelas (como a carta de propriedade) abrem no meio da tela. */
+@media (min-width: 1024px) {
+  .sheet-backdrop { align-items: center; }
+  .sheet { border: 1px solid var(--hairline-gold); border-radius: var(--radius-lg); max-height: 90vh; }
+}

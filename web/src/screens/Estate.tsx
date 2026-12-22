@@ -2,12 +2,14 @@ import { useState } from 'react'
 import { useStore } from '../app/store'
 import { type Ownership, ownedBy } from '../game/model'
 import * as R from '../game/rules'
-import { HoldButton, KeyValue, Monogram, TopBar, money } from '../ui/kit'
+import { Chevron, HoldButton, KeyValue, Monogram, TopBar, money } from '../ui/kit'
+import { DeedCard } from './DeedCard'
 import { Tabs } from './Panel'
 
 /** 10 · Patrimônio */
 export function EstateScreen() {
   const app = useStore()
+  const [card, setCard] = useState<string | null>(null)
   const s = app.state!
   const me = s.players.find((p) => p.id === app.myId)!
   const owned = ownedBy(s, app.myId)
@@ -36,10 +38,11 @@ export function EstateScreen() {
     else sub = `${o.level === 0 ? 'Terreno' : d.levels![o.level].name === 'Casa' ? '1 casa' : d.levels![o.level].name} · aluguel ${money(R.rent(s, d.id))}`
     if (o.mortgaged) sub += ' · hipotecada'
     return (
-      <div key={o.deedId} className="op-line" style={{ cursor: 'default' }}>
+      <button key={o.deedId} className="op-line" onClick={() => setCard(o.deedId)} aria-label={`${d.name}: abrir carta de propriedade`} style={{ width: '100%', background: 'none', border: 0, borderBottom: '1px solid var(--line)', color: 'inherit', textAlign: 'left' }}>
         <span style={{ flex: 1, minWidth: 0 }}><span className="body" style={{ display: 'block' }}>{d.name}</span><span className={'caption' + (o.mortgaged ? ' neg' : '')}>{sub}</span></span>
         <span className="body num">{money(d.price)}</span>
-      </div>
+        <Chevron />
+      </button>
     )
   }
 
@@ -73,6 +76,7 @@ export function EstateScreen() {
           {others.map((o) => line(o, true))}
         </section>
       )}
+      {card && <DeedCard deedId={card} onClose={() => setCard(null)} />}
       <Tabs current="estate" />
     </div>
   )
