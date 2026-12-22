@@ -305,6 +305,8 @@ export function SettingsScreen() {
             <span className="fill body">Encerrar partida</span><Chevron />
           </button>
         )}
+        <button className="row" onClick={() => app.go({ name: 'privacy' })}><span className="fill body">Privacidade</span><Chevron /></button>
+        <button className="row" onClick={() => { if (confirm('Apagar tudo o que o Herdade guardou neste aparelho? Você sairá da mesa' + (isHost ? ' e ela será fechada para todos' : '') + '.')) app.wipe() }}><span className="fill body">Apagar meus dados deste aparelho</span><Chevron /></button>
         {s.phase === 'PLAYING' && !me.bankrupt && !s.config.sandbox && (
           <button className="row" onClick={() => app.go({ name: 'bankruptcy' })}><span className="fill body">Declarar falência</span><Chevron /></button>
         )}

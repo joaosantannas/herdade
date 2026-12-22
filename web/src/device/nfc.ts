@@ -21,7 +21,14 @@ function readCardId(e: NDEFReadingEvent): string | null {
       if (text.startsWith(PREFIX)) return text.slice(PREFIX.length)
     }
   }
-  return e.serialNumber ? 'sn-' + e.serialNumber : null
+  return e.serialNumber ? 'sn:' + e.serialNumber : null
+}
+
+/** O número de série do cartão nunca é guardado: vira um código embaralhado (SHA-256), que só serve para reconhecer o cartão. */
+async function protect(id: string): Promise<string> {
+  if (!id.startsWith('sn:')) return id
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('herdade-cartao:' + id.slice(3)))
+  return 'h-' + [...new Uint8Array(bytes)].slice(0, 10).map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
 function vibrate() { try { navigator.vibrate?.(120) } catch { /* sem vibração */ } }
@@ -36,8 +43,9 @@ export function scanCards(onCard: (cardId: string) => void, onError: (msg: strin
   const reader = new window.NDEFReader!()
   let last = ''
   let lastAt = 0
-  reader.addEventListener('reading', (ev) => {
-    const id = readCardId(ev as NDEFReadingEvent)
+  reader.addEventListener('reading', async (ev) => {
+    const raw = readCardId(ev as NDEFReadingEvent)
+    const id = raw ? await protect(raw) : null
     const now = Date.now()
     if (!id || (id === last && now - lastAt < 2500)) return
     last = id; lastAt = now
@@ -70,7 +78,7 @@ export function enrollCard(onDone: (cardId: string) => void, onError: (msg: stri
     }
     vibrate()
     ctrl.abort()
-    onDone(id)
+    onDone(await protect(id))
   })
   reader.scan({ signal: ctrl.signal }).catch((err: Error) => {
     if (ctrl.signal.aborted) return

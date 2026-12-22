@@ -27,8 +27,29 @@ export type Screen =
   | { name: 'realty' }
   | { name: 'bankruptcy' }
   | { name: 'buyConfirm'; deedId: string; free: boolean }
+  | { name: 'privacy' }
 
 const LS = { id: 'herdade.playerId', name: 'herdade.name', client: 'herdade.client' }
+
+/** Dados guardados neste aparelho somem depois de 30 dias sem uso (aviso de privacidade). */
+const RETENTION_MS = 30 * 24 * 60 * 60 * 1000
+const LAST_USE = 'herdade.lastUse'
+export function wipeLocalData() {
+  try {
+    for (const k of Object.keys(localStorage)) if (k.startsWith('herdade.')) localStorage.removeItem(k)
+    for (const k of Object.keys(sessionStorage)) if (k.startsWith('herdade.')) sessionStorage.removeItem(k)
+  } catch { /* sem armazenamento */ }
+}
+;(() => {
+  try {
+    const last = Number(localStorage.getItem(LAST_USE) || 0)
+    if (last && Date.now() - last > RETENTION_MS) wipeLocalData()
+    localStorage.setItem(LAST_USE, String(Date.now()))
+  } catch { /* nada */ }
+})()
+
+let lastTouch = 0
+function touch() { const n = Date.now(); if (n - lastTouch > 60_000) { lastTouch = n; try { localStorage.setItem(LAST_USE, String(n)) } catch { /* nada */ } } }
 
 function load(key: string) { try { return localStorage.getItem(key) } catch { return null } }
 function save(key: string, v: string | null) { try { if (v == null) localStorage.removeItem(key); else localStorage.setItem(key, v) } catch { /* nada */ } }
@@ -54,7 +75,7 @@ class AppStore {
 
   subscribe = (l: () => void) => { this.listeners.add(l); return () => { this.listeners.delete(l) } }
   snapshot = () => this.tick
-  emit() { this.tick++; this.listeners.forEach((l) => l()) }
+  emit() { this.tick++; this.listeners.forEach((l) => l()); touch() }
 
   get state(): GameState | null { return this.session?.state ?? null }
   get screen(): Screen { return this.stack[this.stack.length - 1] }
@@ -118,6 +139,15 @@ class AppStore {
       return true
     }
     return false
+  }
+
+  /** Apaga tudo o que o Herdade guardou neste aparelho e recomeça do zero. */
+  wipe() {
+    this.unsub?.(); this.unsub = null
+    this.session?.close()
+    this.session = null
+    wipeLocalData()
+    location.replace(location.pathname)
   }
 
   leave(goHome = true) {

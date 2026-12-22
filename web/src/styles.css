@@ -278,3 +278,6 @@ body:has(.desk-shell.has-aside) .toast { left: calc(248px + (100% - 608px) / 2);
   .sheet-backdrop { align-items: center; }
   .sheet { border: 1px solid var(--hairline-gold); border-radius: var(--radius-lg); max-height: 90vh; }
 }
+
+.privacy-text strong { color: var(--ink); font-weight: 600; }
+@media (min-width: 1024px) { .privacy-panel { max-width: 620px; } }

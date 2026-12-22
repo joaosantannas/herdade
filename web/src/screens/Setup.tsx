@@ -13,7 +13,7 @@ import { Dot, MoneyInput, Monogram, Switch, TextInput, TopBar, money, playerColo
 export function HomeScreen() {
   const app = useStore()
   const [name, setName] = useState(app.myName)
-  const go = (next: () => void) => { if (!name.trim()) return app.say('Digite seu nome'); app.setName(name); next() }
+  const go = (next: () => void) => { if (!name.trim()) return app.say('Digite seu apelido'); app.setName(name); next() }
   return (
     <div className="home-hero">
     <div className="screen home-panel">
@@ -22,13 +22,19 @@ export function HomeScreen() {
       <div className="display-xl" style={{ marginTop: 20 }}>Herdade</div>
       <div className="caption">Private banking para quem joga grande.</div>
       <div style={{ height: 40 }} />
-      <TextInput label="Seu nome na mesa" value={name} onChange={(v) => setName(v.slice(0, 16))} placeholder="Como os outros vão te ver" />
+      <TextInput label="Seu apelido na mesa" value={name} onChange={(v) => setName(v.slice(0, 16))} placeholder="Como os outros vão te ver" />
+      <p className="caption" style={{ marginTop: 6 }}>Use um apelido, não seu nome completo. <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'privacy' }) }}>Privacidade</a></p>
       <div className="grow" />
       <button className="btn-primary" onClick={() => go(() => app.go({ name: 'configure' }))}>Abrir uma mesa</button>
       <button className="btn-secondary" style={{ marginTop: 12 }} onClick={() => go(() => app.go({ name: 'join' }))}>Entrar numa mesa</button>
       <button style={{ marginTop: 4, height: 48, border: 'none', background: 'none', color: 'var(--gold)', fontSize: 15, fontWeight: 500 }}
         onClick={() => { if (name.trim()) app.setName(name); app.experiment() }}>Experimentar</button>
       <p className="caption center" style={{ marginTop: 16 }}>Quem abre a mesa é o banqueiro: o aparelho dele guarda os saldos e aprova as operações com o banco.</p>
+      <p className="caption center" style={{ marginTop: 8 }}>Para jogar em família: crianças devem usar com um adulto responsável.</p>
+      <div className="caption center" style={{ marginTop: 12, display: 'flex', justifyContent: 'center', gap: 20, flexWrap: 'wrap' }}>
+        <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'privacy' }) }}>Privacidade</a>
+        <a href="#" onClick={(e) => { e.preventDefault(); if (confirm('Apagar tudo o que o Herdade guardou neste aparelho? Seu apelido e as partidas salvas serão apagados.')) app.wipe() }}>Apagar meus dados deste aparelho</a>
+      </div>
     </div>
     </div>
   )
@@ -135,7 +141,7 @@ export function JoinScreen({ code: initial }: { code?: string }) {
     }, (m) => { app.say(m); setScanning(false) })
   }, [scanning])
   const join = () => {
-    if (!name.trim()) return app.say('Digite seu nome')
+    if (!name.trim()) return app.say('Digite seu apelido')
     if (digits.length !== 6) return app.say('O número da mesa tem 6 dígitos')
     app.setName(name)
     app.join(digits)
@@ -147,7 +153,8 @@ export function JoinScreen({ code: initial }: { code?: string }) {
       <h1 className="h1" style={{ marginTop: 28 }}>Qual é a mesa?</h1>
       <p className="lead">Confira o número na tela do banqueiro, ou aponte a câmera do celular para o QR code dele.</p>
       <div style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <TextInput label="Seu nome na mesa" value={name} onChange={(v) => setName(v.slice(0, 16))} />
+        <TextInput label="Seu apelido na mesa" value={name} onChange={(v) => setName(v.slice(0, 16))} />
+        <p className="caption" style={{ marginTop: 6 }}>Use um apelido, não seu nome completo. <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'privacy' }) }}>Privacidade</a></p>
         <TextInput label="Número da mesa" inputMode="numeric" value={digits.length > 3 ? digits.slice(0, 3) + ' ' + digits.slice(3) : digits} onChange={setCode} placeholder="000 000" maxLength={7} />
       </div>
       {scanning ? (

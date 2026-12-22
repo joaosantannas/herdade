@@ -7,6 +7,7 @@ import { DealsScreen, NewDealScreen } from './screens/Deals'
 import { BankruptcyScreen, EndScreen, EstateScreen } from './screens/Estate'
 import { ChargeScreen, PayScreen, ReceiptScreen, ScanScreen, StatementScreen } from './screens/Money'
 import { DeskShell } from './screens/Desk'
+import { PrivacyScreen } from './screens/Privacy'
 import { BoardScreen, PanelScreen, SettingsScreen } from './screens/Panel'
 import { CardsScreen, ConfigureScreen, HomeScreen, JoinScreen, LobbyScreen } from './screens/Setup'
 
@@ -92,6 +93,7 @@ export function App() {
     case 'settings': view = <SettingsScreen />; break
     case 'board': view = <BoardScreen />; break
     case 'realty': view = <RealtyScreen />; break
+    case 'privacy': view = <PrivacyScreen />; break
     case 'bankruptcy': view = <BankruptcyScreen />; break
     case 'buyConfirm': view = <BuyConfirmScreen deedId={screen.deedId} free={screen.free} />; break
   }
