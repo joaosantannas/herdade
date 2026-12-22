@@ -85,7 +85,8 @@ export function PanelScreen() {
   const incomingDeals = s.proposals.filter((p) => p.status === 'OPEN' && p.toId === app.myId)
   const toClose = s.proposals.filter((p) => p.status === 'AWAITING_TAP' && p.fromId === app.myId)
   const pending = pendingApprovalsFor(s, app.myId)
-  const notifications = pending.length + incomingDeals.length + toClose.length
+  const proms = s.promissories.filter((p) => p.status === 'PROPOSED' && p.creditorId === app.myId)
+  const notifications = pending.length + incomingDeals.length + toClose.length + proms.length
   const myTxns = s.txns.filter((t) => (t.fromId === app.myId || t.toId === app.myId) && t.amount > 0).slice(desk ? -5 : -3).reverse()
   const others = s.players.filter((p) => p.id !== app.myId)
   const openForMe = s.charges.filter((c) => c.status === 'OPEN' && c.payerId === app.myId)
@@ -100,7 +101,7 @@ export function PanelScreen() {
             <div style={{ fontSize: 12, lineHeight: '16px', color: 'var(--ink-muted)' }}>Rodada {s.round} · {b.name}</div>
           </div>
         </div>
-        <button className="iconbtn" aria-label={`Notificações${notifications ? `: ${notifications}` : ''}`} onClick={() => app.go({ name: incomingDeals.length || toClose.length ? 'deals' : 'approvals' })}>
+        <button className="iconbtn" aria-label={`Notificações${notifications ? `: ${notifications}` : ''}`} onClick={() => app.go({ name: incomingDeals.length || toClose.length || proms.length ? 'deals' : 'approvals' })}>
           <IBell />
           {notifications > 0 && <span className="badge-dot" />}
         </button>
@@ -119,6 +120,15 @@ export function PanelScreen() {
       </section>
 
       <div style={{ padding: '0 24px' }}>
+        {proms.map((p) => (
+          <button key={p.id} className="alert" style={{ marginBottom: 12 }} onClick={() => app.go({ name: 'deals' })}>
+            <div style={{ flex: 1, textAlign: 'left' }}>
+              <div className="body" style={{ fontWeight: 600 }}>Promissória de {nameOf(s, p.debtorId)}</div>
+              <div className="caption">{money(p.amount)} até a rodada {p.dueRound} · aceite ou recuse</div>
+            </div>
+            <Chevron />
+          </button>
+        ))}
         {me.recovery && (
           <button className="alert danger" onClick={() => app.go({ name: 'recovery' })}>
             <div style={{ flex: 1 }}>
