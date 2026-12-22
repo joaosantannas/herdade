@@ -24,6 +24,7 @@ export type Screen =
   | { name: 'estate' }
   | { name: 'settings' }
   | { name: 'board' }
+  | { name: 'realty' }
   | { name: 'bankruptcy' }
   | { name: 'buyConfirm'; deedId: string; free: boolean }
 

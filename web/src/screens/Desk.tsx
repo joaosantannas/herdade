@@ -1,21 +1,21 @@
 import type { ReactNode } from 'react'
 import { type Screen, useStore } from '../app/store'
 import { nameOf } from '../game/model'
-import { IBank, IEstate, IGear, IHome, IStatement, ISwap } from '../ui/icons'
+import { IBank, IBuild, IEstate, IGear, IHome, IStatement, ISwap } from '../ui/icons'
 import { Chevron, Dot, Monogram, money, playerColor } from '../ui/kit'
 import { Incoming } from './Deals'
 import { pendingApprovalsFor } from './Panel'
 
-type NavId = 'panel' | 'statement' | 'estate' | 'deals' | 'bank' | 'settings'
+type NavId = 'panel' | 'statement' | 'estate' | 'deals' | 'bank' | 'realty' | 'build' | 'settings'
 const NAV: [NavId, string, (p: { size?: number }) => JSX.Element][] = [
   ['panel', 'Início', IHome], ['statement', 'Extrato', IStatement], ['estate', 'Patrimônio', IEstate],
-  ['deals', 'Negócios', ISwap], ['bank', 'Banco', IBank], ['settings', 'Ajustes', IGear],
+  ['deals', 'Negócios', ISwap], ['bank', 'Banco', IBank], ['realty', 'Imobiliária', IEstate], ['build', 'Construtora', IBuild], ['settings', 'Ajustes', IGear],
 ]
 /** A qual item do menu cada tela pertence. */
 const SECTION: Partial<Record<Screen['name'], NavId>> = {
   panel: 'panel', charge: 'panel', pay: 'panel', scan: 'panel', receipt: 'panel',
-  statement: 'statement', estate: 'estate', build: 'estate', deals: 'deals', newDeal: 'deals',
-  bank: 'bank', approvals: 'bank', buyConfirm: 'bank', settings: 'settings', board: 'settings', bankruptcy: 'settings',
+  statement: 'statement', estate: 'estate', build: 'build', realty: 'realty', deals: 'deals', newDeal: 'deals',
+  bank: 'bank', approvals: 'bank', buyConfirm: 'realty', settings: 'settings', board: 'settings', bankruptcy: 'settings',
 }
 
 /** Versão para computador: menu lateral, tela no meio e, em telas largas, Mesa e avisos à direita. */
@@ -38,7 +38,7 @@ export function DeskShell({ children, wide }: { children: ReactNode; wide: boole
           <span style={{ fontFamily: 'var(--display)', fontSize: 26, color: 'var(--gold)' }}>Herdade</span>
         </div>
         <nav aria-label="Navegação principal" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          {NAV.filter(([id]) => !me.bankrupt || (id !== 'deals' && (id !== 'bank' || me.isBanker))).map(([id, label, Icon]) => (
+          {NAV.filter(([id]) => !me.bankrupt || (id !== 'deals' && id !== 'realty' && id !== 'build' && (id !== 'bank' || me.isBanker))).map(([id, label, Icon]) => (
             <button key={id} className={'desk-nav' + (current === id ? ' on' : '')} aria-current={current === id ? 'page' : undefined} onClick={() => app.replace({ name: id })}>
               <Icon size={20} />{label}{badge[id] && <span className="badge-dot" style={{ position: 'static', marginLeft: 'auto' }} />}
             </button>

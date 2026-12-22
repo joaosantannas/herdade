@@ -136,7 +136,7 @@ a.btn-primary { color: var(--on-gold); }
 .choice.sel small { color: var(--gold); }
 
 /* Ações do painel */
-.quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .quick button {
   display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 0; background: var(--surface-raised);
   border: 1px solid var(--line); border-radius: var(--radius-md); font-size: 12px; font-weight: 500; color: var(--ink); position: relative;
@@ -232,6 +232,7 @@ html, body { overflow-x: clip; }
 .desk-shell .panel-monogram { display: none; }
 .desk-shell.has-aside .panel-mesa { display: none; }
 .desk-shell .balance { font-size: 72px; line-height: 76px; }
+.desk-shell .quick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .desk-shell .quick button { flex-direction: row; justify-content: center; gap: 10px; height: 56px; padding: 0; font-size: 15px; }
 .desk-shell .end-turn { display: flex; justify-content: flex-end; }
 .desk-shell .end-turn .btn-gold { width: auto; padding: 0 32px; }

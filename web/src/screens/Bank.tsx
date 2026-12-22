@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useStore } from '../app/store'
 import { type BankOp, type GameState, type Ownership, activePlayers, nameOf, ownership, ownedBy } from '../game/model'
 import * as R from '../game/rules'
-import { IBuild, ICheck, IChevron, IClose, IDoc, IDown, IEstate, IGavel, IStatement, ISwap, IUp, IBank } from '../ui/icons'
+import { ICheck, IChevron, IClose, IDoc, IDown, IGavel, IStatement, ISwap, IUp, IBank } from '../ui/icons'
 import { Bar, Dot, HoldButton, KeyValue, MoneyInput, TextInput, TopBar, money, signed } from '../ui/kit'
 import { pendingApprovalsFor } from './Panel'
 
@@ -77,17 +77,10 @@ export function BankScreen() {
         <OpRow icon={<IDown color="#CDAE68" />} title="Receber pró-labore" sub={`Passou pela casa Início · ${money(s.config.salary)}`} onClick={() => request({ t: 'salary' })} />
         {cards.length > 0 && <OpRow icon={<IDoc color="#CDAE68" />} title="Carta de Sorte ou Revés" sub="Escolha a carta que você tirou" expanded={open === 'card'} onClick={() => toggle('card')} />}
         {open === 'card' && <CardPicker onPick={request} />}
-        <OpRow icon={<IEstate color="#CDAE68" />} title="Comprar propriedade" sub="Terrenos e companhias livres" expanded={open === 'buy'} onClick={() => toggle('buy')} />
-        {open === 'buy' && <BuyPicker onPick={(id, free) => { setOpen(null); app.go({ name: 'buyConfirm', deedId: id, free }) }} />}
-        <OpRow icon={<IBuild color="#CDAE68" />} title="Construir" sub="Casa, hotel ou shopping" onClick={() => app.go({ name: 'build' })} />
-        {owned.some((o) => o.level > 0) && <OpRow icon={<IUp color="#CDAE68" />} title="Vender construção" sub={`O banco paga ${s.config.buildingBuybackPct}% do custo`} expanded={open === 'sell'} onClick={() => toggle('sell')} />}
-        {open === 'sell' && <DeedPicker options={owned.filter((o) => o.level > 0)} onPick={(id) => request({ t: 'sellBuilding', deedId: id })} />}
         {s.config.mortgageEnabled && <OpRow icon={<IBank color="#CDAE68" />} title="Hipotecar" sub={`Recebe ${s.config.mortgageReceivePct}% do preço`} expanded={open === 'mortgage'} onClick={() => toggle('mortgage')} />}
         {open === 'mortgage' && <DeedPicker options={owned.filter((o) => !o.mortgaged && o.level === 0)} onPick={(id) => request({ t: 'mortgage', deedId: id })} />}
         {s.config.mortgageEnabled && owned.some((o) => o.mortgaged) && <OpRow icon={<ICheck color="#CDAE68" />} title="Quitar hipoteca" sub={`Paga ${s.config.mortgagePayoffPct}% do preço`} expanded={open === 'unmortgage'} onClick={() => toggle('unmortgage')} />}
         {open === 'unmortgage' && <DeedPicker options={owned.filter((o) => o.mortgaged)} onPick={(id) => request({ t: 'unmortgage', deedId: id })} />}
-        {me.compraLivre > 0 && <OpRow icon={<ISwap color="#CDAE68" />} title="Usar cartão Compra livre" sub="Compre uma propriedade sem construções de outro jogador" expanded={open === 'cl'} onClick={() => toggle('cl')} />}
-        {open === 'cl' && <DeedPicker options={s.ownerships.filter((o) => o.ownerId !== app.myId && o.level === 0)} onPick={(id) => { app.dispatch({ t: 'useCompraLivre', deedId: id }); setOpen(null) }} />}
         {!me.jail && <OpRow icon={<IGavel color="#CDAE68" />} title="Ir para a Detenção" sub="Caí na casa Vá para a Detenção" expanded={open === 'jail'} onClick={() => toggle('jail')} />}
         {open === 'jail' && (
           <div style={{ ...pickerStyle, padding: 16 }}>
@@ -295,7 +288,14 @@ export function BuildScreen({ deedId }: { deedId?: string }) {
   const hl = R.housesLeft(s), htl = R.hotelsLeft(s)
   const stock = hl == null && htl == null ? 'Estoque do banco: sem limite' : `Estoque do banco: ${hl} casas · ${htl} hotéis`
   if (!d) return (
-    <div className="screen"><TopBar title="Construir" /><div className="overline" style={{ marginTop: 24 }}>{stock}</div><p className="caption" style={{ marginTop: 12 }}>Você ainda não tem propriedades.</p></div>
+    <div className="screen">
+      <TopBar title="Construtora" />
+      <h1 className="heading" style={{ marginTop: 20 }}>Construtora</h1>
+      <p className="caption">Casas, hotéis e shoppings nas suas propriedades.</p>
+      <div className="overline" style={{ marginTop: 24 }}>{stock}</div>
+      <p className="body" style={{ marginTop: 12 }}>Você ainda não tem propriedades para construir.</p>
+      <button className="btn-secondary" style={{ marginTop: 16 }} onClick={() => app.replace({ name: 'realty' })}>Ir para a Imobiliária</button>
+    </div>
   )
   const g = R.group(s, d.groupId)
   const inGroup = R.deedsInGroup(s, g.id)
@@ -306,7 +306,7 @@ export function BuildScreen({ deedId }: { deedId?: string }) {
   const blocked = why
   return (
     <div className="screen">
-      <TopBar title="Construir" />
+      <TopBar title="Construtora" />
       <div className="overline" style={{ marginTop: 24 }}>{stock}</div>
 
       <div className="panel" style={{ marginTop: 12, padding: 16 }}>
@@ -363,6 +363,7 @@ export function BuildScreen({ deedId }: { deedId?: string }) {
           <p className="caption center" style={{ marginTop: 8 }}>O banqueiro aprova antes de a obra valer.</p>
         </>
       ) : <p className="caption" style={{ marginTop: 20 }}>Nível máximo.</p>}
+      <SellBuildings />
     </div>
   )
 }
@@ -450,4 +451,44 @@ function inkOn(hex: string) {
 function sentMsg(s: GameState, isBanker: boolean) {
   if (s.config.sandbox) return 'Pedido enviado. Aprove em “pedidos aguardando sua aprovação”'
   return isBanker ? 'Pedido enviado para outro jogador aprovar' : 'Pedido enviado ao banqueiro'
+}
+
+/** Imobiliária: compra de imóveis. */
+export function RealtyScreen() {
+  const app = useStore()
+  const s = app.state!
+  const me = s.players.find((p) => p.id === app.myId)!
+  const [cl, setCl] = useState(false)
+  return (
+    <div className="screen">
+      <TopBar title="Imobiliária" />
+      <h1 className="heading" style={{ marginTop: 20 }}>Imobiliária</h1>
+      <p className="caption">Escolha o imóvel que você vai comprar. {me.isBanker ? (s.config.sandbox ? 'Na mesa de teste, você mesmo aprova.' : 'Outro jogador aprova a compra.') : 'O banqueiro aprova a compra.'}</p>
+      {me.compraLivre > 0 && (
+        <div className="panel gold" style={{ marginTop: 16, color: 'var(--ink)' }}>
+          <OpRow icon={<ISwap color="#CDAE68" />} title={`Usar cartão Compra livre${me.compraLivre > 1 ? ` · ${me.compraLivre}` : ''}`} sub="Compre uma propriedade sem construções de outro jogador" expanded={cl} onClick={() => setCl(!cl)} />
+          {cl && <DeedPicker options={s.ownerships.filter((o) => o.ownerId !== app.myId && o.level === 0)} onPick={(id) => { app.dispatch({ t: 'useCompraLivre', deedId: id }); setCl(false) }} />}
+        </div>
+      )}
+      <div className="panel" style={{ marginTop: 16, overflow: 'hidden' }}>
+        <BuyPicker onPick={(id, free) => app.go({ name: 'buyConfirm', deedId: id, free })} />
+      </div>
+    </div>
+  )
+}
+
+/** Construtora: venda de construções (a obra nova fica na tela Construir, acima). */
+function SellBuildings() {
+  const app = useStore()
+  const s = app.state!
+  const me = s.players.find((p) => p.id === app.myId)!
+  const built = ownedBy(s, app.myId).filter((o) => o.level > 0)
+  const [open, setOpen] = useState(false)
+  if (!built.length) return null
+  return (
+    <div className="panel" style={{ marginTop: 24 }}>
+      <OpRow icon={<IUp color="#CDAE68" />} title="Vender construção" sub={`O banco paga ${s.config.buildingBuybackPct}% do custo`} expanded={open} onClick={() => setOpen(!open)} />
+      {open && <DeedPicker options={built} onPick={(id) => { app.dispatch({ t: 'requestBank', op: { t: 'sellBuilding', deedId: id } }); setOpen(false); app.say(sentMsg(s, me.isBanker)) }} />}
+    </div>
+  )
 }
