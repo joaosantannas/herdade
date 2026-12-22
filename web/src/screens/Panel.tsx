@@ -119,6 +119,23 @@ export function PanelScreen() {
       </section>
 
       <div style={{ padding: '0 24px' }}>
+        {me.bankrupt && (
+          <div className="alert danger" style={{ marginBottom: 12, cursor: 'default' }}>
+            <div style={{ flex: 1 }}>
+              <div className="body neg" style={{ fontWeight: 600 }}>Você declarou falência</div>
+              <div className="caption">Você saiu da disputa e acompanha a mesa até o fim.</div>
+            </div>
+          </div>
+        )}
+        {s.auction && !me.bankrupt && (
+          <button className="alert" style={{ marginBottom: 12 }} onClick={() => app.go({ name: 'bank' })}>
+            <div style={{ flex: 1, textAlign: 'left' }}>
+              <div className="body" style={{ fontWeight: 600 }}>Leilão aberto · {R.deed(s, s.auction.deedId).name}</div>
+              <div className="caption">{s.auction.highestBidderId ? `Lance atual ${money(s.auction.highestBid)} de ${nameOf(s, s.auction.highestBidderId)}` : 'Ainda sem lances'}{(s.auctionQueue?.length ?? 0) > 0 ? ` · mais ${s.auctionQueue!.length} na fila` : ''}</div>
+            </div>
+            <Chevron />
+          </button>
+        )}
         {openForMe.map((c) => (
           <button key={c.id} className="alert" onClick={() => app.go({ name: 'pay', chargeId: c.id })}>
             <div style={{ flex: 1 }}>
@@ -274,6 +291,9 @@ export function SettingsScreen() {
           <button className="row" onClick={() => { if (confirm('Encerrar a partida? Vence quem tiver o maior patrimônio agora. Não dá para desfazer.')) app.dispatch({ t: 'endGame' }) }}>
             <span className="fill body">Encerrar partida</span><Chevron />
           </button>
+        )}
+        {s.phase === 'PLAYING' && !me.bankrupt && !s.config.sandbox && (
+          <button className="row" onClick={() => app.go({ name: 'bankruptcy' })}><span className="fill body">Declarar falência</span><Chevron /></button>
         )}
         <button className="row" onClick={() => { if (confirm(isHost ? 'Sair e fechar a mesa para todos?' : 'Sair da mesa?')) app.leave() }}>
           <span className="fill body neg">{isHost ? 'Fechar a mesa' : 'Sair da mesa'}</span>

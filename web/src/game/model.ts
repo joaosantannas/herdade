@@ -214,6 +214,8 @@ export interface GameState {
   proposals: Proposal[]
   promissories: Promissory[]
   auction: Auction | null
+  /** Propriedades esperando a vez de ir a leilão (de quem declarou falência). */
+  auctionQueue?: string[]
   winnerId: string | null
   endedByBanker: boolean
   version: number

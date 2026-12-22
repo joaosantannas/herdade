@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useStore } from '../app/store'
 import { type Ownership, ownedBy } from '../game/model'
 import * as R from '../game/rules'
-import { KeyValue, Monogram, TopBar, money } from '../ui/kit'
+import { HoldButton, KeyValue, Monogram, TopBar, money } from '../ui/kit'
 import { Tabs } from './Panel'
 
 /** 10 · Patrimônio */
@@ -119,6 +119,50 @@ export function EndScreen() {
       <div className="grow" style={{ minHeight: 24 }} />
       <button className="btn-primary" onClick={() => { app.leave(); app.replace({ name: 'home' }) }}>Nova partida</button>
       <button style={{ marginTop: 10, height: 48, border: 'none', background: 'none', color: 'var(--gold)', fontSize: 15, fontWeight: 500 }} onClick={() => setSummary(!summary)}>{summary ? 'Ocultar resumo' : 'Ver resumo da partida'}</button>
+    </div>
+  )
+}
+
+/** Declarar falência (aba Ajustes). */
+export function BankruptcyScreen() {
+  const app = useStore()
+  const s = app.state!
+  const me = s.players.find((p) => p.id === app.myId)!
+  const debts = s.charges.filter((c) => c.status === 'OPEN' && c.payerId === app.myId)
+  const owed = debts.reduce((a, c) => a + c.amount, 0)
+  const owned = ownedBy(s, app.myId)
+  const others = s.players.filter((p) => p.id !== app.myId && !p.bankrupt)
+  const buildings = owned.reduce((a, o) => a + Math.floor((R.buildingValue(s, o) * s.config.buildingBuybackPct) / 100), 0)
+  const cash = me.balance + buildings
+  const leftCash = Math.max(0, cash - owed)
+  const share = others.length ? Math.floor(leftCash / others.length) : 0
+  const confirm = () => { app.dispatch({ t: 'declareBankruptcy' }); app.replace({ name: 'panel' }) }
+  return (
+    <div className="screen">
+      <TopBar title="Declarar falência" />
+      <h1 className="h1" style={{ marginTop: 24 }}>Declarar falência</h1>
+      <p className="lead">Você sai da disputa e continua acompanhando a mesa. Não dá para desfazer.</p>
+
+      <div className="panel" style={{ marginTop: 20, padding: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <KeyValue k="Seu saldo" v={money(me.balance)} />
+        {buildings > 0 && <KeyValue k="Construções vendidas ao banco" v={money(buildings)} />}
+        <KeyValue k="Imóveis" v={`${owned.length}`} />
+        {owed > 0 && <KeyValue k="Dívidas em aberto" v={money(owed)} strong />}
+      </div>
+
+      <div className="overline" style={{ marginTop: 24 }}>O que acontece</div>
+      <div className="panel" style={{ marginTop: 8, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {owed > 0 && <p className="body" style={{ margin: 0 }}>Suas dívidas com {[...new Set(debts.map((c) => c.receiverId))].map((id) => s.players.find((p) => p.id === id)?.name ?? 'o banco').join(', ')} são pagas primeiro com o seu dinheiro{cash < owed ? ' e, como ele não basta, com os seus imóveis' : ''}.</p>}
+        {leftCash > 0 && others.length > 0 && <p className="body" style={{ margin: 0 }}>{owed > 0 ? 'O dinheiro que sobrar' : 'Seu saldo'} é dividido igualmente entre {others.length === 1 ? others[0].name : `os ${others.length} jogadores`}: cerca de {money(share)} {others.length === 1 ? '' : 'para cada um'}.</p>}
+        {owned.length > 0 && <p className="body" style={{ margin: 0 }}>{owed > 0 ? 'Os imóveis que sobrarem vão' : 'Seus imóveis vão'} a leilão, um de cada vez, sem construções.</p>}
+        {others.length <= 1 && <p className="body" style={{ margin: 0 }}>Como só resta {others[0]?.name ?? 'um jogador'}, a partida termina.</p>}
+      </div>
+
+      <div className="grow" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, minHeight: 170 }}>
+        <HoldButton label="Segure para declarar falência" onConfirm={confirm} />
+        <div className="body" style={{ fontWeight: 500 }}>Segure para declarar falência</div>
+      </div>
+      <button className="btn-secondary" onClick={() => app.back()}>Cancelar</button>
     </div>
   )
 }

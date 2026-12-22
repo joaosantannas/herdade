@@ -38,6 +38,7 @@ export type Action =
   | { t: 'startAuction'; deedId: string }
   | { t: 'bid'; amount: number }
   | { t: 'closeAuction' }
+  | { t: 'declareBankruptcy' }
 
 export class GameError extends Error {}
 const fail = (msg: string): never => { throw new GameError(msg) }
@@ -110,6 +111,7 @@ class Ctx {
       case 'startAuction': this.startAuction(a.deedId); break
       case 'bid': this.bid(a.amount); break
       case 'closeAuction': this.closeAuction(); break
+      case 'declareBankruptcy': this.declareBankruptcy(); break
     }
     return this.s
   }
@@ -218,26 +220,71 @@ class Ctx {
     this.s = { ...this.s, phase: 'ENDED', winnerId: w?.id ?? null, endedByBanker: byBanker }
   }
 
-  bankrupt(playerId: string) {
-    const p = player(this.s, playerId)
-    const first = p.recovery?.debts[0]?.creditorId
-    const creditor = first && first !== BANK_ID && !player(this.s, first).bankrupt ? first : null
-    // Imóveis vão para o credor (sem construções) ou voltam ao banco.
-    for (const o of ownedBy(this.s, playerId)) this.setOwnership(creditor ? { ...o, ownerId: creditor, level: 0 } : null, o.deedId)
-    if (p.balance > 0) {
-      const to = creditor ?? BANK_ID
-      this.credit(to, p.balance)
-      this.log(playerId, to, p.balance, 'BANKRUPTCY', 'Saldo transferido na falência')
+  /**
+   * Falência declarada pelo próprio jogador.
+   * Devendo: paga as cobranças abertas com o dinheiro que tem e, se faltar, com imóveis.
+   * O que sobrar: o dinheiro é dividido igualmente entre os outros jogadores e os imóveis vão a leilão.
+   */
+  declareBankruptcy() {
+    if (this.s.phase !== 'PLAYING') fail('A partida não está em andamento')
+    const id = this.actorId
+    if (this.actor.bankrupt) fail('Sua falência já foi decretada')
+    const name = this.actor.name
+    // 1. Construções voltam ao banco pelo valor de recompra.
+    for (const o of ownedBy(this.s, id).filter((x) => x.level > 0)) {
+      const d = R.deed(this.s, o.deedId)
+      const value = Math.floor((R.buildingValue(this.s, o) * this.s.config.buildingBuybackPct) / 100)
+      this.setOwnership({ ...o, level: 0 }, o.deedId)
+      this.pay(BANK_ID, id, value, 'SELL_BUILDING', `Falência · construções de ${d.name} vendidas ao banco`)
     }
-    this.updatePlayer(playerId, (x) => ({ ...x, balance: 0, bankrupt: true, bankruptRound: this.s.round, recovery: null, jail: null, habeasCorpus: 0, compraLivre: 0 }))
+    // 2. Dívidas: cobranças abertas para ele, da mais antiga para a mais nova.
+    const equity = (o: Ownership) => { const d = R.deed(this.s, o.deedId); return o.mortgaged ? Math.max(0, d.price - R.mortgageReceive(this.s, d)) : d.price }
+    let props = ownedBy(this.s, id).sort((x, y) => equity(y) - equity(x))
+    for (const c of this.s.charges.filter((x) => x.status === 'OPEN' && x.payerId === id).sort((x, y) => x.createdAt - y.createdAt)) {
+      const creditor = c.receiverId
+      if (creditor !== BANK_ID && player(this.s, creditor).bankrupt) continue
+      let owed = c.amount
+      const cash = Math.min(player(this.s, id).balance, owed)
+      if (cash > 0) { this.pay(id, creditor, cash, 'BANKRUPTCY', `Falência · dívida com ${nameOf(this.s, creditor)}`); owed -= cash }
+      while (owed > 0 && props.length) {
+        const o = props.shift()!
+        const d = R.deed(this.s, o.deedId)
+        this.setOwnership(creditor === BANK_ID ? null : { ...o, ownerId: creditor }, o.deedId)
+        this.log(id, creditor, 0, 'BANKRUPTCY', `Falência · ${d.name} entregue a ${nameOf(this.s, creditor)}`)
+        owed -= equity(o)
+      }
+      this.s = { ...this.s, charges: this.s.charges.map((x) => (x.id === c.id ? { ...x, status: 'PAID' } : x)) }
+    }
+    // 3. O dinheiro que sobrar é dividido igualmente entre os outros jogadores.
+    const others = activePlayers(this.s).filter((p) => p.id !== id)
+    const rest = player(this.s, id).balance
+    if (rest > 0 && others.length) {
+      const share = Math.floor(rest / others.length)
+      for (const p of others) if (share > 0) this.pay(id, p.id, share, 'BANKRUPTCY', `Falência de ${name} · parte do saldo`)
+      const left = player(this.s, id).balance
+      if (left > 0) this.pay(id, BANK_ID, left, 'BANKRUPTCY', `Falência de ${name} · sobra da divisão`)
+    }
+    // 4. Os imóveis que sobrarem voltam ao banco e vão a leilão.
+    props = ownedBy(this.s, id)
+    for (const o of props) this.setOwnership(null, o.deedId)
+    this.updatePlayer(id, (x) => ({ ...x, balance: 0, bankrupt: true, bankruptRound: this.s.round, recovery: null, jail: null, habeasCorpus: 0, compraLivre: 0 }))
     this.s = {
       ...this.s,
-      charges: this.s.charges.map((c) => (c.status === 'OPEN' && (c.payerId === playerId || c.receiverId === playerId) ? { ...c, status: 'CANCELLED' } : c)),
-      proposals: this.s.proposals.map((x) => ((x.status === 'OPEN' || x.status === 'AWAITING_TAP') && (x.fromId === playerId || x.toId === playerId) ? { ...x, status: 'CANCELLED' } : x)),
+      charges: this.s.charges.map((c) => (c.status === 'OPEN' && (c.payerId === id || c.receiverId === id) ? { ...c, status: 'CANCELLED' } : c)),
+      proposals: this.s.proposals.map((x) => ((x.status === 'OPEN' || x.status === 'AWAITING_TAP') && (x.fromId === id || x.toId === id) ? { ...x, status: 'CANCELLED' } : x)),
+      requests: this.s.requests.map((r) => (r.status === 'PENDING' && r.playerId === id ? { ...r, status: 'REJECTED' } : r)),
     }
-    this.log(playerId, null, 0, 'BANKRUPTCY', 'Falência decretada')
-    if (activePlayers(this.s).length <= 1) this.finish(false)
+    this.log(id, null, 0, 'BANKRUPTCY', 'Declarou falência')
+    if (activePlayers(this.s).length <= 1) { this.finish(false); return }
+    const queue = [...(this.s.auctionQueue ?? []), ...props.map((o) => o.deedId)]
+    this.s = { ...this.s, auctionQueue: queue }
+    if (!this.s.auction) this.nextAuction()
   }
+  nextAuction() {
+    const [next, ...rest] = this.s.auctionQueue ?? []
+    this.s = { ...this.s, auctionQueue: rest, auction: next ? { deedId: next, highestBid: 0, highestBidderId: null } : null }
+  }
+
 
   // ---------- cobranças ----------
 
@@ -619,6 +666,7 @@ class Ctx {
   bid(amount: number) {
     const a = this.s.auction ?? fail('Não há leilão aberto')
     if (amount <= a.highestBid) fail(`O lance precisa superar ${a.highestBid}`)
+    if (this.actor.bankrupt) fail('Quem declarou falência não dá lance')
     if (amount > this.actor.balance) fail('Saldo insuficiente')
     this.s = { ...this.s, auction: { ...a, highestBid: amount, highestBidderId: this.actorId } }
   }
@@ -626,10 +674,12 @@ class Ctx {
     this.requireBanker()
     const a = this.s.auction ?? fail('Não há leilão aberto')
     this.s = { ...this.s, auction: null }
-    if (!a.highestBidderId) return
-    const d = R.deed(this.s, a.deedId)
-    this.payNow(a.highestBidderId, BANK_ID, a.highestBid, 'BUY', `Arrematou ${d.name} em leilão`)
-    this.setOwnership({ deedId: d.id, ownerId: a.highestBidderId, level: 0, mortgaged: false }, d.id)
+    if (a.highestBidderId) {
+      const d = R.deed(this.s, a.deedId)
+      this.payNow(a.highestBidderId, BANK_ID, a.highestBid, 'BUY', `Arrematou ${d.name} em leilão`)
+      this.setOwnership({ deedId: d.id, ownerId: a.highestBidderId, level: 0, mortgaged: false }, d.id)
+    }
+    this.nextAuction()
   }
 }
 

@@ -4,14 +4,14 @@ import { store, useStore } from './app/store'
 import { parseLink } from './device/qr'
 import { ApprovalsScreen, BankScreen, BuildScreen, BuyConfirmScreen } from './screens/Bank'
 import { DealsScreen, NewDealScreen } from './screens/Deals'
-import { EndScreen, EstateScreen } from './screens/Estate'
+import { BankruptcyScreen, EndScreen, EstateScreen } from './screens/Estate'
 import { ChargeScreen, PayScreen, ReceiptScreen, ScanScreen, StatementScreen } from './screens/Money'
 import { DeskShell } from './screens/Desk'
 import { BoardScreen, PanelScreen, SettingsScreen } from './screens/Panel'
 import { CardsScreen, ConfigureScreen, HomeScreen, JoinScreen, LobbyScreen } from './screens/Setup'
 
 let booted = false
-const inGame = new Set(['panel', 'charge', 'pay', 'scan', 'receipt', 'bank', 'approvals', 'build', 'deals', 'newDeal', 'statement', 'estate', 'settings', 'board', 'buyConfirm'])
+const inGame = new Set(['panel', 'charge', 'pay', 'scan', 'receipt', 'bank', 'approvals', 'build', 'deals', 'newDeal', 'statement', 'estate', 'settings', 'board', 'buyConfirm', 'bankruptcy'])
 
 /** Lê ?mesa= e ?cobranca= do endereço (QR da mesa ou de cobrança lido pela câmera do celular). */
 function readLink() {
@@ -91,6 +91,7 @@ export function App() {
     case 'estate': view = <EstateScreen />; break
     case 'settings': view = <SettingsScreen />; break
     case 'board': view = <BoardScreen />; break
+    case 'bankruptcy': view = <BankruptcyScreen />; break
     case 'buyConfirm': view = <BuyConfirmScreen deedId={screen.deedId} free={screen.free} />; break
   }
   if (s && s.phase === 'LOBBY' && inGame.has(screen.name)) view = <LobbyScreen />

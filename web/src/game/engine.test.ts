@@ -178,3 +178,38 @@ describe('sem recuperação judicial', () => {
     expect(player(s, 'a').recovery).toBeNull()
   })
 })
+
+describe('declarar falência', () => {
+  const setup = () => {
+    let s = newGame('g', '123456', defaultConfig())
+    s = reduce(s, 'bk', { t: 'join', name: 'Marlon' }, 1)
+    s = reduce(s, 'a', { t: 'join', name: 'Ana' }, 1)
+    s = reduce(s, 'c', { t: 'join', name: 'Caio' }, 1)
+    s = reduce(s, 'bk', { t: 'start' }, 2)
+    s = reduce(s, 'a', { t: 'requestBank', op: { t: 'buy', deedId: R.board(s).deeds[0].id } }, 3)
+    s = reduce(s, 'bk', { t: 'decideRequest', requestId: s.requests[0].id, approve: true }, 4)
+    return s
+  }
+  it('sem dívida: saldo dividido entre os outros e imóveis a leilão', () => {
+    let s = setup()
+    const deedId = R.board(s).deeds[0].id
+    const bal = player(s, 'a').balance
+    const before = player(s, 'bk').balance
+    s = reduce(s, 'a', { t: 'declareBankruptcy' }, 5)
+    expect(player(s, 'a').bankrupt).toBe(true)
+    expect(player(s, 'bk').balance).toBe(before + Math.floor(bal / 2))
+    expect(s.auction?.deedId).toBe(deedId)
+    expect(ownership(s, deedId)).toBeFalsy()
+  })
+  it('devendo: paga a dívida com dinheiro e imóveis', () => {
+    let s = setup()
+    const deedId = R.board(s).deeds[0].id
+    const bal = player(s, 'a').balance
+    s = reduce(s, 'bk', { t: 'createCharge', amount: bal + 10_000, reason: 'Aluguel', payerId: 'a' }, 5)
+    const before = player(s, 'bk').balance
+    s = reduce(s, 'a', { t: 'declareBankruptcy' }, 6)
+    expect(player(s, 'bk').balance).toBe(before + bal)
+    expect(ownership(s, deedId)?.ownerId).toBe('bk')
+    expect(s.auction).toBeNull()
+  })
+})
