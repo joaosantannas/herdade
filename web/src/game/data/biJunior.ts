@@ -4,7 +4,7 @@ import type { BoardPreset } from '../model'
 
 export const biJunior: BoardPreset = {
  "id": "bi-junior",
- "name": "Banco Imobiliário Júnior",
+ "name": "Banco Imobiliário",
  "groups": [
   {
    "id": "verde",

@@ -281,3 +281,5 @@ body:has(.desk-shell.has-aside) .toast { left: calc(248px + (100% - 608px) / 2);
 
 .privacy-text strong { color: var(--ink); font-weight: 600; }
 @media (min-width: 1024px) { .privacy-panel { max-width: 620px; } }
+
+.version { margin-top: 12px; color: var(--ink-muted); opacity: .7; font-size: 11px; letter-spacing: .04em; }

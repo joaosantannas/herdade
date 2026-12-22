@@ -35,6 +35,7 @@ export function HomeScreen() {
         <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'privacy' }) }}>Privacidade</a>
         <a href="#" onClick={(e) => { e.preventDefault(); if (confirm('Apagar tudo o que o Herdade guardou neste aparelho? Seu apelido e as partidas salvas serão apagados.')) app.wipe() }}>Apagar meus dados deste aparelho</a>
       </div>
+      <p className="caption center version">Versão {__APP_VERSION__}</p>
     </div>
     </div>
   )
@@ -54,7 +55,7 @@ export function ConfigureScreen() {
     if (inLobby) { app.dispatch({ t: 'updateConfig', config: cfg }); app.back() }
     else { app.draftConfig = cfg; app.host(cfg) }
   }
-  const boardLabel = (id: string, name: string) => (id === 'bi-junior' ? <>Banco Imob.<br />Júnior</> : name)
+  const boardLabel = (id: string, name: string) => (id === 'bi-junior' ? <>Banco<br />Imobiliário</> : name)
 
   return (
     <div className="home-hero side-hero">
@@ -77,7 +78,7 @@ export function ConfigureScreen() {
       {!cfg.moneyOnly && <>
       <div className="overline" style={{ marginTop: 20 }}>Estoque de construções</div>
       <div role="group" aria-label="Estoque de construções" style={{ marginTop: 8, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
-        <button aria-pressed={cfg.stockPreset === 'UNLIMITED'} className={'choice' + (cfg.stockPreset === 'UNLIMITED' ? ' sel' : '')} style={{ minHeight: 64 }} onClick={() => stock('UNLIMITED')}>Banco Imob.<small>sem limite</small></button>
+        <button aria-pressed={cfg.stockPreset === 'UNLIMITED'} className={'choice' + (cfg.stockPreset === 'UNLIMITED' ? ' sel' : '')} style={{ minHeight: 64 }} onClick={() => stock('UNLIMITED')}>Banco Imobiliário<small>sem limite</small></button>
         <button aria-pressed={cfg.stockPreset === 'MONOPOLY'} className={'choice' + (cfg.stockPreset === 'MONOPOLY' ? ' sel' : '')} style={{ minHeight: 64 }} onClick={() => stock('MONOPOLY')}>Monopoly<small>32 · 12</small></button>
         <button aria-pressed={cfg.stockPreset === 'CUSTOM'} className={'choice' + (cfg.stockPreset === 'CUSTOM' ? ' sel' : '')} style={{ minHeight: 64 }} onClick={() => stock('CUSTOM')}>Personalizada<small>você define</small></button>
       </div>
@@ -106,6 +107,7 @@ export function ConfigureScreen() {
 
       <div className="grow" style={{ minHeight: 24 }} />
       <button className="btn-primary" onClick={confirm}>{inLobby ? 'Salvar regras' : 'Abrir a mesa'}</button>
+      <p className="caption center version">Herdade · versão {__APP_VERSION__}</p>
     </div>
     </div>
   )

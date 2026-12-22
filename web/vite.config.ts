@@ -6,6 +6,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 // O site é servido pelo GitHub Pages em /herdade/.
 export default defineConfig({
   base: '/herdade/',
+  define: { __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '') },
   plugins: [
     react(),
     VitePWA({
