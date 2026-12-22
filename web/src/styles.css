@@ -225,7 +225,7 @@ html, body { overflow-x: clip; }
 .desk-main { min-width: 0; }
 .desk-main > main { min-height: 100%; }
 .desk-right { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow-y: auto; border-left: 1px solid var(--line); padding: 28px 24px; display: flex; flex-direction: column; gap: 24px; }
-.desk-shell .screen { max-width: 832px; margin: 0; padding: 28px 48px 40px; min-height: 100vh; min-height: 100dvh; }
+.desk-shell .screen { max-width: 832px; margin: 0 auto; padding: 28px 48px 40px; min-height: 100vh; min-height: 100dvh; }
 .desk-shell .screen.wide { max-width: 1200px; }
 .desk-shell .screen.with-tabs { padding-bottom: 40px; }
 .desk-shell .tabs { display: none; }
@@ -260,3 +260,6 @@ html, body { overflow-x: clip; }
   .lobby-panel { max-width: 840px; padding: 40px 0 56px; }
   .lobby-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; align-items: start; }
 }
+/* No computador, os avisos ficam centralizados na coluna do meio. */
+body:has(.desk-shell) .toast { left: calc(248px + (100% - 248px) / 2); bottom: 32px; }
+body:has(.desk-shell.has-aside) .toast { left: calc(248px + (100% - 608px) / 2); }
