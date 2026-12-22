@@ -65,7 +65,17 @@ export function reduce(state: GameState, actorId: string, a: Action, now: number
     if (actor.bankrupt && !(actor.isBanker && bankDuty)) fail('Você já saiu da partida')
     s = new Ctx(state, actorId, now).apply(a)
   }
-  return { ...s, version: state.version + 1 }
+  return withSeries(state, { ...s, version: state.version + 1 }, now)
+}
+
+const SERIES_MAX = 240
+/** Guarda um ponto do patrimônio de cada jogador sempre que o dinheiro ou os imóveis mudam. */
+function withSeries(before: GameState, s: GameState, now: number): GameState {
+  if (s.phase === 'LOBBY') return s
+  if (before.phase !== 'LOBBY' && s.txns === before.txns && s.ownerships === before.ownerships) return s
+  const v = Object.fromEntries(s.players.map((p) => [p.id, R.patrimony(s, p.id)]))
+  const series = [...(s.series ?? []), { at: now, v }]
+  return { ...s, series: series.length > SERIES_MAX ? [series[0], ...series.slice(-(SERIES_MAX - 1))] : series }
 }
 
 function join(s: GameState, id: string, name: string): GameState {

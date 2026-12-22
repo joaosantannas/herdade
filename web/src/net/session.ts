@@ -18,6 +18,8 @@ function peerOptions(): PeerOptions {
 type Wire =
   | { t: 'hello'; playerId: string; name: string; key?: string }
   | { t: 'act'; playerId: string; action: Action }
+  /** Telão: só assiste, não é jogador. */
+  | { t: 'watch' }
   | { t: 'state'; state: GameState }
   | { t: 'err'; message: string }
   /** O banqueiro fechou a mesa: todos saem. */
@@ -78,7 +80,7 @@ export function randomTableCode() {
 export class HostSession extends Base {
   readonly isHost = true
   private peer: Peer | null = null
-  private conns = new Map<string, { conn: DataConnection; playerId?: string }>()
+  private conns = new Map<string, { conn: DataConnection; playerId?: string; watcher?: boolean }>()
   private history: GameState[] = []
   private closed = false
   private keys: Record<string, string> = {}
@@ -132,6 +134,11 @@ export class HostSession extends Base {
   }
 
   private onMessage(conn: DataConnection, msg: Wire) {
+    if (msg.t === 'watch') {
+      this.conns.set(conn.peer, { conn, watcher: true })
+      conn.send({ t: 'state', state: this.state! } satisfies Wire)
+      return
+    }
     if (msg.t === 'hello') {
       const deny = (message: string) => conn.send({ t: 'err', message } satisfies Wire)
       // Ninguém entra como o banqueiro, e cada jogador só volta pelo aparelho que tem a chave dele.
@@ -180,7 +187,7 @@ export class HostSession extends Base {
 
   private broadcast() {
     const msg: Wire = { t: 'state', state: this.state! }
-    this.conns.forEach(({ conn, playerId }) => { if (playerId && conn.open) conn.send(msg) })
+    this.conns.forEach(({ conn, playerId, watcher }) => { if ((playerId || watcher) && conn.open) conn.send(msg) })
     this.emit()
   }
 
@@ -228,7 +235,7 @@ export class ClientSession extends Base {
   private closed = false
   private retry: ReturnType<typeof setTimeout> | null = null
 
-  constructor(myId: string, private myName: string, tableCode: string, onError: (m: string) => void, private onClosed: () => void = () => {}) {
+  constructor(myId: string, private myName: string, tableCode: string, onError: (m: string) => void, private onClosed: () => void = () => {}, private watcher = false) {
     super(myId, tableCode, onError)
     this.peer = new Peer(peerOptions())
     this.peer.on('open', () => this.connect())
@@ -250,7 +257,7 @@ export class ClientSession extends Base {
     this.conn = conn
     conn.on('open', () => {
       this.setStatus('online')
-      conn.send({ t: 'hello', playerId: this.myId, name: this.myName, key: deviceKey() } satisfies Wire)
+      conn.send((this.watcher ? { t: 'watch' } : { t: 'hello', playerId: this.myId, name: this.myName, key: deviceKey() }) satisfies Wire)
     })
     conn.on('data', (raw) => {
       const msg = raw as Wire

@@ -1,3 +1,4 @@
+import { isTv } from './Tv'
 import { useEffect, useRef, useState } from 'react'
 import { useDesk } from '../app/media'
 import { useStore } from '../app/store'
@@ -16,6 +17,7 @@ import { Dot, MoneyInput, Monogram, Sheet, Switch, TextInput, TopBar, money, pla
 /** Abertura: nome e escolha entre abrir ou entrar numa mesa. (Tela nova, não existe no design.) */
 export function HomeScreen() {
   const app = useStore()
+  const desk = useDesk()
   const [name, setName] = useState(app.myName)
   const go = (next: () => void) => { if (!name.trim()) return app.say('Digite seu apelido'); app.setName(name); next() }
   return (
@@ -34,6 +36,7 @@ export function HomeScreen() {
       <button className="btn-secondary" style={{ marginTop: 12 }} onClick={() => go(() => app.go({ name: 'join' }))}>Entrar numa mesa</button>
       <button style={{ marginTop: 4, height: 48, border: 'none', background: 'none', color: 'var(--gold)', fontSize: 15, fontWeight: 500 }}
         onClick={() => { if (name.trim()) app.setName(name); app.experiment() }}>Experimentar</button>
+      {(desk || isTv()) && <button style={{ height: 40, border: 'none', background: 'none', color: 'var(--gold)', fontSize: 15, fontWeight: 500 }} onClick={() => app.go({ name: 'tvJoin' })}>Abrir telão</button>}
       <p className="caption center" style={{ marginTop: 16 }}>Quem abre a mesa é o banqueiro: o aparelho dele guarda os saldos e aprova as operações com o banco.</p>
       <p className="caption center" style={{ marginTop: 8 }}>Para jogar em família: crianças devem usar com um adulto responsável.</p>
       <div className="caption center" style={{ marginTop: 12, display: 'flex', justifyContent: 'center', gap: 20, flexWrap: 'wrap' }}>

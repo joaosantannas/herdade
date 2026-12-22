@@ -1,3 +1,4 @@
+import { TvJoinScreen, TvScreen, isTv } from './screens/Tv'
 import { BoardEditorScreen } from './screens/BoardEditor'
 import { useEffect } from 'react'
 import { useDesk, useWide } from './app/media'
@@ -43,8 +44,12 @@ export function App() {
   useEffect(() => {
     if (booted) return
     booted = true
-    app.resume()
+    const resumed = app.resume()
     readLink()
+    // Smart TV reconhecida: abre direto no modo telão (dá para voltar ao início).
+    let skip = false
+    try { skip = !!sessionStorage.getItem('herdade.tvSkip') } catch { /* nada */ }
+    if (!resumed && store.screen.name === 'home' && isTv() && !skip) app.replace({ name: 'tvJoin' })
     // Botão voltar do Android/navegador volta uma tela dentro do app.
     history.pushState({ herdade: 1 }, '')
     const onPop = () => {
@@ -71,6 +76,8 @@ export function App() {
   }, [s?.version])
 
   let view: JSX.Element
+  if (screen.name === 'tv') return <TvScreen />
+  if (screen.name === 'tvJoin') return <TvJoinScreen />
   if (s?.phase === 'ENDED') view = <EndScreen />
   else if (!s && (inGame.has(screen.name) || screen.name === 'lobby' || screen.name === 'cards')) view = <HomeScreen />
   else switch (screen.name) {

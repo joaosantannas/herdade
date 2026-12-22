@@ -226,6 +226,8 @@ export interface GameState {
   /** Propriedades esperando a vez de ir a leilão (de quem declarou falência). */
   auctionQueue?: string[]
   freeMortgages?: FreeMortgage[]
+  /** Patrimônio de cada jogador ao longo da partida (para o gráfico do telão). */
+  series?: { at: number; v: Record<string, number> }[]
   winnerId: string | null
   endedByBanker: boolean
   version: number

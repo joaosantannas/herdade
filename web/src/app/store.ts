@@ -31,8 +31,10 @@ export type Screen =
   | { name: 'buyConfirm'; deedId: string; free: boolean }
   | { name: 'privacy' }
   | { name: 'boardEditor' }
+  | { name: 'tv' }
+  | { name: 'tvJoin' }
 
-const LS = { id: 'herdade.playerId', name: 'herdade.name', client: 'herdade.client' }
+const LS = { id: 'herdade.playerId', name: 'herdade.name', client: 'herdade.client', watch: 'herdade.watch' }
 
 /** Dados guardados neste aparelho somem depois de 30 dias sem uso (aviso de privacidade). */
 const RETENTION_MS = 30 * 24 * 60 * 60 * 1000
@@ -142,6 +144,15 @@ class AppStore {
     this.replace({ name: 'lobby' })
   }
 
+  /** Telão: acompanha a mesa sem ser jogador. */
+  watch(code: string) {
+    this.leave(false)
+    save(LS.watch, code)
+    this.attach(new ClientSession(this.myId, '', code, (m) => this.say(m), () => { this.leave(); this.say('O banqueiro fechou a mesa') }, true))
+    this.replace({ name: 'tv' })
+  }
+  get watching() { return !!load(LS.watch) && !!this.session }
+
   /** Volta para a partida depois de recarregar a página. */
   resume(): boolean {
     const saved = HostSession.saved()
@@ -150,6 +161,8 @@ class AppStore {
       this.replace({ name: saved.phase === 'LOBBY' ? 'lobby' : 'panel' })
       return true
     }
+    const watchCode = load(LS.watch)
+    if (watchCode) { this.watch(watchCode); return true }
     const code = load(LS.client)
     if (code && this.myName) {
       this.attach(new ClientSession(this.myId, this.myName, code, (m) => this.say(m), () => { this.leave(); this.say('O banqueiro fechou a mesa') }))
@@ -173,6 +186,7 @@ class AppStore {
     this.session?.close()
     this.session = null
     save(LS.client, null)
+    save(LS.watch, null)
     this.seenCharges.clear()
     if (goHome) this.replace({ name: 'home' })
     else this.emit()
