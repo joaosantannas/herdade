@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useStore } from '../app/store'
-import { BANK_ID, type Ownership, nameOf, ownedBy, recoveryTotal } from '../game/model'
+import { type Ownership, nameOf, ownedBy, recoveryTotal } from '../game/model'
 import * as R from '../game/rules'
-import { IBank, IDoc, ISwap } from '../ui/icons'
-import { KeyValue, MoneyInput, Monogram, TopBar, money } from '../ui/kit'
+import { IBank, ISwap } from '../ui/icons'
+import { KeyValue, Monogram, TopBar, money } from '../ui/kit'
 import { Tabs } from './Panel'
 
 /** 10 · Patrimônio */
@@ -84,7 +84,6 @@ export function RecoveryScreen() {
   const app = useStore()
   const s = app.state!
   const me = s.players.find((p) => p.id === app.myId)!
-  const [promFor, setPromFor] = useState<string | null>(null)
   const r = me.recovery
   if (!r) return (
     <div className="screen"><TopBar title="Plano de recuperação judicial" />
@@ -95,7 +94,6 @@ export function RecoveryScreen() {
   const missing = Math.max(0, total - me.balance)
   const mortgageable = s.config.mortgageEnabled ? ownedBy(s, app.myId).filter((o) => !o.mortgaged && o.level === 0) : []
   const best = [...mortgageable].sort((a, b) => R.deed(s, b.deedId).price - R.deed(s, a.deedId).price)[0]
-  const creditors = [...new Set(r.debts.map((d) => d.creditorId))]
   return (
     <div className="screen">
       <TopBar title="Plano de recuperação judicial" />
@@ -129,36 +127,11 @@ export function RecoveryScreen() {
           <ISwap color="#CDAE68" />
           <span className="fill"><span className="body" style={{ display: 'block', fontWeight: 500 }}>Negociar com a mesa</span><span className="caption">Venda propriedades ou cartões</span></span>
         </button>
-        {creditors.map((c) => (
-          <button key={c} className="row" onClick={() => setPromFor(promFor === c ? null : c)}>
-            <IDoc color="#CDAE68" />
-            <span className="fill"><span className="body" style={{ display: 'block', fontWeight: 500 }}>Emitir promissória{creditors.length > 1 ? (c === BANK_ID ? ' ao banco' : ` a ${nameOf(s, c)}`) : ''}</span><span className="caption">{c === BANK_ID ? (s.config.sandbox ? 'Na mesa de teste, você mesmo aceita' : me.isBanker ? 'Outro jogador aceita pelo banco' : 'O banqueiro precisa aceitar') : `${nameOf(s, c)} precisa aceitar`} valor e prazo</span></span>
-          </button>
-        ))}
       </div>
-      {promFor && <PromissoryForm creditorId={promFor} owed={r.debts.filter((d) => d.creditorId === promFor).reduce((a, d) => a + d.amount, 0)} onDone={() => setPromFor(null)} />}
     </div>
   )
 }
 
-function PromissoryForm({ creditorId, owed, onDone }: { creditorId: string; owed: number; onDone: () => void }) {
-  const app = useStore()
-  const s = app.state!
-  const [amount, setAmount] = useState(owed)
-  const [due, setDue] = useState(s.round + 2)
-  return (
-    <div className="panel" style={{ marginTop: 12, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <MoneyInput label={`Valor (até ${money(owed)})`} value={amount} onChange={(v) => setAmount(Math.min(v, owed))} />
-      <div className="field"><label>Pagar até a rodada</label>
-        <div style={{ display: 'flex', gap: 8 }}>
-          {[1, 2, 3, 4].map((n) => <button key={n} className={'chip' + (due === s.round + n ? ' sel' : '')} onClick={() => setDue(s.round + n)}>{s.round + n}</button>)}
-        </div>
-      </div>
-      <p className="caption">Sem juros. Se {creditorId === BANK_ID ? 'o banco' : nameOf(s, creditorId)} aceitar, a promissória substitui essa parte da dívida.</p>
-      <button className="btn-gold" disabled={amount <= 0} onClick={() => { app.dispatch({ t: 'proposePromissory', creditorId, amount, dueRound: due }); app.say(creditorId === BANK_ID ? 'Promissória enviada ao banco' : `Promissória enviada a ${nameOf(s, creditorId)}`); onDone() }}>Enviar promissória</button>
-    </div>
-  )
-}
 
 /** 14 · Fim de partida */
 export function EndScreen() {
