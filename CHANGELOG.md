@@ -4,6 +4,7 @@ Numeração: o primeiro número muda em reformulações completas (a 2 começou 
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| 2.21.1 | 22/12/2026 | Compatibilidade com navegadores de smart TV e aparelhos antigos (tela preta na TV LG) |
 | 2.21.0 | 22/12/2026 | Modo telão para computador e smart TV: placar, gráfico do patrimônio, mapa de imóveis, últimas operações, leilão em destaque e números da partida |
 | 2.20.0 | 22/12/2026 | Quando o banqueiro fecha a mesa, todos os jogadores saem automaticamente |
 | 2.19.0 | 22/12/2026 | Compra de propriedade: aluguéis, custo da obra e hipoteca impressos no título antes de confirmar |

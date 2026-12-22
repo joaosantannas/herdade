@@ -2,6 +2,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import legacy from '@vitejs/plugin-legacy'
 
 // O site é servido pelo GitHub Pages em /herdade/.
 export default defineConfig({
@@ -9,6 +10,13 @@ export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '') },
   plugins: [
     react(),
+    // Smart TVs (LG webOS, Samsung Tizen) e aparelhos antigos usam Chrome velho: o site sai em duas versões,
+    // uma moderna mais leve e outra compatível, e cada navegador carrega a que entende.
+    legacy({
+      targets: ['chrome >= 49', 'safari >= 11', 'firefox >= 60', 'samsung >= 5'],
+      modernTargets: ['chrome >= 64', 'safari >= 13', 'firefox >= 70', 'edge >= 79'],
+      modernPolyfills: true,
+    }),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['fonts/*.woff2', 'icon.svg'],
