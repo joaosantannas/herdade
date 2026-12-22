@@ -155,7 +155,7 @@ export function BankruptcyScreen() {
       <div className="overline" style={{ marginTop: 24 }}>O que acontece</div>
       <div className="panel" style={{ marginTop: 8, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
         {owed > 0 && <p className="body" style={{ margin: 0 }}>Suas dívidas com {[...new Set(debts.map((c) => c.receiverId))].map((id) => s.players.find((p) => p.id === id)?.name ?? 'o banco').join(', ')} são pagas primeiro com o seu dinheiro{cash < owed ? ' e, como ele não basta, com os seus imóveis' : ''}.</p>}
-        {leftCash > 0 && others.length > 0 && <p className="body" style={{ margin: 0 }}>{owed > 0 ? 'O dinheiro que sobrar' : 'Seu saldo'} é dividido igualmente entre {others.length === 1 ? others[0].name : `os ${others.length} jogadores`}: cerca de {money(share)} {others.length === 1 ? '' : 'para cada um'}.</p>}
+        {leftCash > 0 && others.length > 0 && <p className="body" style={{ margin: 0 }}>{owed > 0 ? 'O dinheiro que sobrar' : 'Seu saldo'} {others.length === 1 ? `vai para ${others[0].name}: ${money(share)}.` : `é dividido igualmente entre os ${others.length} jogadores: cerca de ${money(share)} para cada um.`}</p>}
         {owned.length > 0 && <p className="body" style={{ margin: 0 }}>{owed > 0 ? 'Os imóveis que sobrarem vão' : 'Seus imóveis vão'} a leilão, um de cada vez, sem construções.</p>}
         {others.length <= 1 && <p className="body" style={{ margin: 0 }}>Como só resta {others[0]?.name ?? 'um jogador'}, a partida termina.</p>}
       </div>

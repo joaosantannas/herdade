@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode, useEffect, useState } from 'react'
 import { type Screen, useStore } from '../app/store'
 import { nameOf } from '../game/model'
 import * as R from '../game/rules'
-import { IBank, IBuild, IEstate, IGear, IHome, IRealty, IStatement, ISwap } from '../ui/icons'
+import { IBank, IBuild, IClose, IEstate, IGavel, IGear, IHome, IRealty, IStatement, ISwap } from '../ui/icons'
 import { Chevron, Dot, Monogram, money, playerColor } from '../ui/kit'
 import { Incoming } from './Deals'
 import { pendingApprovalsFor } from './Panel'
@@ -16,7 +16,7 @@ const NAV: [NavId, string, (p: { size?: number }) => JSX.Element][] = [
 const SECTION: Partial<Record<Screen['name'], NavId>> = {
   panel: 'panel', charge: 'panel', pay: 'panel', scan: 'panel', receipt: 'panel',
   statement: 'statement', estate: 'estate', build: 'build', realty: 'realty', deals: 'deals', newDeal: 'deals',
-  bank: 'bank', approvals: 'bank', buyConfirm: 'realty', settings: 'settings', board: 'settings', bankruptcy: 'settings',
+  bank: 'bank', approvals: 'bank', buyConfirm: 'realty', settings: 'settings', board: 'settings', bankruptcy: undefined,
 }
 
 /** Versão para computador: menu lateral, tela no meio e, em telas largas, Mesa e avisos à direita. */
@@ -40,9 +40,17 @@ export function DeskShell({ children, wide }: { children: ReactNode; wide: boole
         </div>
         <nav aria-label="Navegação principal" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           {NAV.filter(([id]) => !me.bankrupt || (id !== 'deals' && id !== 'realty' && id !== 'build' && (id !== 'bank' || me.isBanker))).map(([id, label, Icon]) => (
-            <button key={id} className={'desk-nav' + (current === id ? ' on' : '')} aria-current={current === id ? 'page' : undefined} onClick={() => app.replace({ name: id })}>
-              <Icon size={20} />{label}{badge[id] && <span className="badge-dot" style={{ position: 'static', marginLeft: 'auto' }} />}
-            </button>
+            <Fragment key={id}>
+              {id === 'settings' && !me.bankrupt && !me.jail && s.phase === 'PLAYING' && <JailNav />}
+              {id === 'settings' && !me.bankrupt && !s.config.sandbox && s.phase === 'PLAYING' && (
+                <button className={'desk-nav danger' + (name === 'bankruptcy' ? ' on' : '')} onClick={() => app.replace({ name: 'bankruptcy' })}>
+                  <IClose size={20} />Declarar falência
+                </button>
+              )}
+              <button className={'desk-nav' + (current === id ? ' on' : '')} aria-current={current === id ? 'page' : undefined} onClick={() => app.replace({ name: id })}>
+                <Icon size={20} />{label}{badge[id] && <span className="badge-dot" style={{ position: 'static', marginLeft: 'auto' }} />}
+              </button>
+            </Fragment>
           ))}
         </nav>
         <div style={{ marginTop: 'auto', paddingTop: 16, borderTop: '1px solid var(--line)', display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -132,5 +140,25 @@ function DealsAside() {
         <button className="link" style={{ marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 4 }} onClick={() => app.replace({ name: 'deals' })}>Ver todos os negócios <Chevron /></button>
       </section>
     </>
+  )
+}
+
+/** Ir para a Detenção pelo menu lateral (pede um segundo clique). */
+function JailNav() {
+  const app = useStore()
+  const [armed, setArmed] = useState(false)
+  useEffect(() => {
+    if (!armed) return
+    const t = setTimeout(() => setArmed(false), 4000)
+    return () => clearTimeout(t)
+  }, [armed])
+  return (
+    <button className={'desk-nav jail' + (armed ? ' armed' : '')} onClick={() => {
+      if (!armed) { setArmed(true); return }
+      app.dispatch({ t: 'goToJail', reason: 'caiu na casa Vá para a Detenção' })
+      setArmed(false)
+    }}>
+      <IGavel size={20} />{armed ? 'Confirmar Detenção' : 'Ir para a Detenção'}
+    </button>
   )
 }
