@@ -46,7 +46,7 @@ export function PrivacyScreen() {
 
         <Section title="Onde os dados ficam e por quanto tempo">
           <p style={{ margin: 0 }}>O Herdade não tem servidor próprio nem banco de dados. A partida fica guardada no aparelho de quem abriu a mesa (o banqueiro) e é enviada diretamente, de forma criptografada, para os aparelhos dos jogadores daquela mesa.</p>
-          <p style={{ margin: 0 }}>Seu apelido e a partida ficam salvos no armazenamento do navegador do seu aparelho, para você voltar à mesa se fechar o site sem querer. A partida salva é apagada quando o banqueiro fecha a mesa ou quando você sai dela. Tudo o que o Herdade guardou no seu aparelho é apagado automaticamente depois de 30 dias sem uso, ou na hora, quando você usa “Apagar meus dados deste aparelho”.</p>
+          <p style={{ margin: 0 }}>Seu apelido, a partida e os tabuleiros personalizados que você criar ficam salvos no armazenamento do navegador do seu aparelho, para você voltar à mesa se fechar o site sem querer. A partida salva é apagada quando o banqueiro fecha a mesa ou quando você sai dela. Tudo o que o Herdade guardou no seu aparelho é apagado automaticamente depois de 30 dias sem uso, ou na hora, quando você usa “Apagar meus dados deste aparelho”.</p>
         </Section>
 
         <Section title="Cookies">

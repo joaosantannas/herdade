@@ -80,6 +80,8 @@ export interface GameConfig {
   sandbox?: boolean
   /** Apenas transações financeiras: sem imóveis, construções, negociação, Detenção nem falência. */
   moneyOnly?: boolean
+  /** Tabuleiro personalizado já montado; vai junto com as regras para todos os aparelhos. */
+  customBoard?: BoardPreset
 }
 
 export const defaultConfig = (): GameConfig => ({

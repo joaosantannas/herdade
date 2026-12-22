@@ -1,3 +1,4 @@
+import { BoardEditorScreen } from './screens/BoardEditor'
 import { useEffect } from 'react'
 import { useDesk, useWide } from './app/media'
 import { store, useStore } from './app/store'
@@ -94,6 +95,7 @@ export function App() {
     case 'board': view = <BoardScreen />; break
     case 'realty': view = <RealtyScreen />; break
     case 'privacy': view = <PrivacyScreen />; break
+    case 'boardEditor': view = <BoardEditorScreen />; break
     case 'bankruptcy': view = <BankruptcyScreen />; break
     case 'buyConfirm': view = <BuyConfirmScreen deedId={screen.deedId} free={screen.free} />; break
   }

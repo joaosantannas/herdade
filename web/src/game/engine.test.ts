@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { type Action, GameError, newGame, reduce } from './engine'
 import { defaultConfig, type GameConfig, type GameState, ownership, player, withStock } from './model'
 import * as R from './rules'
+import { blankSpec, decodeSpec, encodeSpec, refresh, templates, toPreset } from './custom'
 
 let t = 0
 const act = (s: GameState, who: string, a: Action) => reduce(s, who, a, ++t)
@@ -299,3 +300,35 @@ describe('depois da falência', () => {
     expect(() => approveLast(act(s, 'a', { t: 'requestBank', op: { t: 'mortgageValue', value: 1, label: 'x' } }))).toThrow(GameError)
   })
 })
+
+describe('tabuleiro personalizado', () => {
+  it('valores automáticos começam como no Banco Imobiliário', () => {
+    const sp = blankSpec()
+    expect(sp.groups[0].props[0]).toMatchObject({ price: 60_000, rents: [2000, 10000, 30000, 90000], buildCost: 50_000 })
+    const mono = refresh({ ...sp, mode: 'MONO' })
+    expect(mono.groups[0].props[0].rents).toEqual([2000, 10000, 30000, 90000, 120000, 150000])
+  })
+
+  it('a partida usa o tabuleiro personalizado', () => {
+    const sp = blankSpec()
+    sp.groups[0].props[0].name = 'Rua Um'
+    const b = toPreset(sp)
+    let s = started({ ...defaultConfig(), boardId: b.id, customBoard: b })
+    expect(R.board(s).name).toBe('Meu tabuleiro')
+    s = buy(s, 'a', 'p0-0')
+    expect(R.deed(s, 'p0-0').name).toBe('Rua Um')
+    expect(R.rent(s, 'p0-0')).toBe(2000)
+    s = buy(s, 'a', 'c0')
+    expect(R.rent(s, 'c0', 7)).toBe(7 * 40_000)
+  })
+
+  it('cópia do Monopoly fica na escala do Banco Imobiliário e o código vai e volta', async () => {
+    const sp = templates.mono()
+    expect(sp.groups[0].props[0].price).toBe(60_000)
+    expect(sp.railroads).toHaveLength(4)
+    const back = await decodeSpec(await encodeSpec(sp))
+    expect(back.groups).toEqual(sp.groups)
+    expect(back.id).not.toBe(sp.id)
+  })
+})
+

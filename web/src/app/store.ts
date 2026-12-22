@@ -1,4 +1,5 @@
 // Estado do aplicativo no navegador: sessão da mesa, pilha de telas e mensagens.
+import type { CustomSpec } from '../game/custom'
 import { useSyncExternalStore } from 'react'
 import type { Action } from '../game/engine'
 import { defaultConfig, type GameConfig, type GameState } from '../game/model'
@@ -28,6 +29,7 @@ export type Screen =
   | { name: 'bankruptcy' }
   | { name: 'buyConfirm'; deedId: string; free: boolean }
   | { name: 'privacy' }
+  | { name: 'boardEditor' }
 
 const LS = { id: 'herdade.playerId', name: 'herdade.name', client: 'herdade.client' }
 
@@ -61,6 +63,10 @@ class AppStore {
   stack: Screen[] = [{ name: 'home' }]
   toast: string | null = null
   draftConfig: GameConfig = defaultConfig()
+  /** Regras em edição enquanto o jogador monta um tabuleiro personalizado. */
+  editingConfig: GameConfig | null = null
+  /** Tabuleiro aberto no editor. */
+  editingSpec: CustomSpec | null = null
   /** Cobranças que já abriram a tela de pagar neste aparelho. */
   seenCharges = new Set<string>()
   private tick = 0

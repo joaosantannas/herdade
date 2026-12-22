@@ -34,15 +34,16 @@ function asFourHouses(b: BoardPreset): BoardPreset {
     }),
   }
 }
-const fourHouseCache = new Map<string, BoardPreset>()
-export function boardFor(boardId: string, stockPreset: string): BoardPreset {
-  const b = boardById(boardId)
+const fourHouseCache = new WeakMap<BoardPreset, BoardPreset>()
+export function boardFor(b: BoardPreset, stockPreset: string): BoardPreset {
   if (stockPreset === 'UNLIMITED') return b
-  let c = fourHouseCache.get(boardId)
-  if (!c) { c = asFourHouses(b); fourHouseCache.set(boardId, c) }
+  let c = fourHouseCache.get(b)
+  if (!c) { c = asFourHouses(b); fourHouseCache.set(b, c) }
   return c
 }
-export const board = (s: GameState): BoardPreset => boardFor(s.config.boardId, s.config.stockPreset)
+/** Tabuleiro da partida: o personalizado, se houver, ou um dos prontos. */
+export const baseBoard = (c: GameState['config']): BoardPreset => (c.customBoard && c.customBoard.id === c.boardId ? c.customBoard : boardById(c.boardId))
+export const board = (s: GameState): BoardPreset => boardFor(baseBoard(s.config), s.config.stockPreset)
 export const deed = (s: GameState, id: string): Deed => {
   const d = board(s).deeds.find((x) => x.id === id)
   if (!d) throw new Error('Título não encontrado')

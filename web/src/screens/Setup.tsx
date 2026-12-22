@@ -6,8 +6,12 @@ import { parseLink, qrSvg, scanQr, tableUrl } from '../device/qr'
 import { boards } from '../game/data/boards'
 import { type GameConfig, type StockPreset, withStock } from '../game/model'
 import { boardById } from '../game/data/boards'
+import { type CustomSpec, decodeSpec, templates } from '../game/custom'
+import { baseBoard } from '../game/rules'
+import { deleteBoard, loadBoards, saveBoard } from '../app/boards'
+import { applySpec } from './BoardEditor'
 import { IQr, NfcCardArt } from '../ui/icons'
-import { Dot, MoneyInput, Monogram, Switch, TextInput, TopBar, money, playerColor } from '../ui/kit'
+import { Dot, MoneyInput, Monogram, Sheet, Switch, TextInput, TopBar, money, playerColor } from '../ui/kit'
 
 /** Abertura: nome e escolha entre abrir ou entrar numa mesa. (Tela nova, não existe no design.) */
 export function HomeScreen() {
@@ -45,10 +49,12 @@ export function HomeScreen() {
 export function ConfigureScreen() {
   const app = useStore()
   const inLobby = !!app.state && app.state.phase === 'LOBBY'
-  const [cfg, setCfg] = useState<GameConfig>(inLobby ? app.state!.config : app.draftConfig)
+  const [cfg, setCfg] = useState<GameConfig>(() => { const c = app.editingConfig ?? (inLobby ? app.state!.config : app.draftConfig); app.editingConfig = null; return c })
+  const [picker, setPicker] = useState(false)
+  const custom = !cfg.moneyOnly && !!cfg.customBoard && cfg.customBoard.id === cfg.boardId
   const pickBoard = (id: string) => {
     const b = boardById(id)
-    setCfg({ ...cfg, moneyOnly: false, boardId: id, startMoney: b.startMoney, salary: b.salary, bail: b.bail, maxJailRounds: b.maxJailRounds })
+    setCfg({ ...cfg, moneyOnly: false, customBoard: undefined, boardId: id, startMoney: b.startMoney, salary: b.salary, bail: b.bail, maxJailRounds: b.maxJailRounds })
   }
   const stock = (p: StockPreset) => setCfg(withStock(cfg, p))
   const confirm = () => {
@@ -64,15 +70,18 @@ export function ConfigureScreen() {
       <h1 className="h1" style={{ marginTop: 20 }}>Regras da mesa</h1>
 
       <div className="overline" style={{ marginTop: 20 }}>Tabuleiro</div>
-      <div role="group" aria-label="Tabuleiro" style={{ marginTop: 8, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+      <div role="group" aria-label="Tabuleiro" style={{ marginTop: 8, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
         {boards.map((b) => (
-          <button key={b.id} aria-pressed={!cfg.moneyOnly && cfg.boardId === b.id} className={'choice' + (!cfg.moneyOnly && cfg.boardId === b.id ? ' sel' : '')} onClick={() => pickBoard(b.id)}>
+          <button key={b.id} aria-pressed={!cfg.moneyOnly && !custom && cfg.boardId === b.id} className={'choice' + (!cfg.moneyOnly && !custom && cfg.boardId === b.id ? ' sel' : '')} onClick={() => pickBoard(b.id)}>
             {boardLabel(b.id, b.name)}
           </button>
         ))}
+        <button aria-pressed={custom} className={'choice' + (custom ? ' sel' : '')} onClick={() => setPicker(true)}>Personalizado<small>{custom ? cfg.customBoard!.name : 'monte o seu'}</small></button>
         <button aria-pressed={!!cfg.moneyOnly} className={'choice' + (cfg.moneyOnly ? ' sel' : '')}
-          onClick={() => !cfg.moneyOnly && setCfg({ ...cfg, moneyOnly: true, mortgageEnabled: false, auctionEnabled: false })}>Apenas<br />transações<small>só dinheiro</small></button>
+          onClick={() => !cfg.moneyOnly && setCfg({ ...cfg, moneyOnly: true, mortgageEnabled: false, auctionEnabled: false })}>Apenas transações<small>só dinheiro</small></button>
       </div>
+      {custom && <p className="caption" style={{ marginTop: 8 }}>{cfg.customBoard!.deeds.length} títulos · <a href="#" onClick={(e) => { e.preventDefault(); const sp = loadBoards().find((b) => b.id === cfg.boardId); if (!sp) { app.say('Este tabuleiro não está guardado neste aparelho'); return } app.editingConfig = cfg; app.editingSpec = sp; app.go({ name: 'boardEditor' }) }}>Editar tabuleiro</a></p>}
+      {picker && <CustomPicker cfg={cfg} onClose={() => setPicker(false)} onPick={(c) => { setCfg(c); setPicker(false) }} />}
       {cfg.moneyOnly && <p className="caption" style={{ marginTop: 8 }}>Só as transações de dinheiro entre jogadores e com o banco. Imobiliária, Construtora, Negociar, Detenção e falência ficam desligadas.</p>}
 
       {!cfg.moneyOnly && <>
@@ -82,7 +91,7 @@ export function ConfigureScreen() {
         <button aria-pressed={cfg.stockPreset === 'MONOPOLY'} className={'choice' + (cfg.stockPreset === 'MONOPOLY' ? ' sel' : '')} style={{ minHeight: 64 }} onClick={() => stock('MONOPOLY')}>Monopoly<small>32 · 12</small></button>
         <button aria-pressed={cfg.stockPreset === 'CUSTOM'} className={'choice' + (cfg.stockPreset === 'CUSTOM' ? ' sel' : '')} style={{ minHeight: 64 }} onClick={() => stock('CUSTOM')}>Personalizada<small>você define</small></button>
       </div>
-      {cfg.stockPreset !== 'UNLIMITED' && cfg.boardId === 'bi-junior' && <p className="caption" style={{ marginTop: 8 }}>Com estoque limitado, cada terreno recebe até 4 casas e depois 1 hotel no lugar delas, com aluguéis na proporção do Monopoly.</p>}
+      {cfg.stockPreset !== 'UNLIMITED' && baseBoard(cfg).deeds.some((d) => d.levels?.some((l) => l.kind === 'SHOPPING')) && <p className="caption" style={{ marginTop: 8 }}>Com estoque limitado, cada terreno recebe até 4 casas e depois 1 hotel no lugar delas, com aluguéis na proporção do Monopoly.</p>}
       {cfg.stockPreset === 'CUSTOM' && (
         <div style={{ marginTop: 8, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
           <TextInput label="Casas" inputMode="numeric" value={String(cfg.houseStock ?? '')} onChange={(v) => setCfg({ ...cfg, houseStock: Number(v.replace(/\D/g, '')) || 0 })} />
@@ -113,7 +122,52 @@ export function ConfigureScreen() {
   )
 }
 
-function EditableRow({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+/** Lista de tabuleiros personalizados deste aparelho: escolher, criar, editar, importar ou apagar. */
+function CustomPicker({ cfg, onClose, onPick }: { cfg: GameConfig; onClose: () => void; onPick: (c: GameConfig) => void }) {
+  const app = useStore()
+  const [list, setList] = useState(loadBoards)
+  const [code, setCode] = useState('')
+  const [importing, setImporting] = useState(false)
+  const edit = (spec: CustomSpec) => { app.editingConfig = cfg; app.editingSpec = spec; app.go({ name: 'boardEditor' }) }
+  const doImport = async () => {
+    try { const sp = await decodeSpec(code); saveBoard(sp); setList(loadBoards()); onPick(applySpec(cfg, sp)); app.say(`“${sp.name}” importado`) }
+    catch { app.say('Código inválido. Confira se copiou tudo.') }
+  }
+  return (
+    <Sheet onClose={onClose}>
+      <div className="title">Tabuleiros personalizados</div>
+      <p className="caption" style={{ marginTop: 4 }}>Ficam guardados neste aparelho. Use “Compartilhar código” no editor para levar a outro.</p>
+      {list.length > 0 && (
+        <div className="panel" style={{ marginTop: 12 }}>
+          {list.map((b) => (
+            <div key={b.id} className="row" style={{ gap: 8 }}>
+              <button className="fill" style={{ background: 'none', border: 0, color: 'var(--ink)', textAlign: 'left', padding: 0 }} onClick={() => onPick(applySpec(cfg, b))}>
+                <span className="body" style={{ display: 'block', fontWeight: 500 }}>{b.name}</span>
+                <span className="caption">{b.groups.reduce((a, g) => a + g.props.length, 0)} propriedades · {b.mode === 'BI' ? 'Casa, Hotel, Shopping' : '4 casas e Hotel'}</span>
+              </button>
+              <button className="link" onClick={() => edit(b)}>Editar</button>
+              <button className="link" style={{ color: 'var(--ink-muted)' }} onClick={() => { if (confirm(`Apagar “${b.name}” deste aparelho?`)) { deleteBoard(b.id); setList(loadBoards()) } }}>Apagar</button>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="overline" style={{ marginTop: 16 }}>Criar novo</div>
+      <div style={{ marginTop: 8, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+        <button className="choice" onClick={() => edit(templates.bi())}>A partir do<br />Banco Imob.</button>
+        <button className="choice" onClick={() => edit(templates.mono())}>A partir do<br />Monopoly</button>
+        <button className="choice" onClick={() => edit(templates.blank())}>Do zero<small>8 grupos</small></button>
+      </div>
+      {importing ? (
+        <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div className="field"><label>Código do tabuleiro</label><textarea rows={3} value={code} onChange={(e) => setCode(e.target.value)} placeholder="HERDADE1:…" /></div>
+          <button className="btn-gold" disabled={!code.trim()} onClick={doImport}>Importar</button>
+        </div>
+      ) : <button className="link" style={{ marginTop: 12 }} onClick={() => setImporting(true)}>Importar código</button>}
+    </Sheet>
+  )
+}
+
+export function EditableRow({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
   const [editing, setEditing] = useState(false)
   if (editing) return (
     <div className="row" style={{ display: 'block' }}>
@@ -192,7 +246,7 @@ export function LobbyScreen() {
   const [svg, setSvg] = useState('')
   useEffect(() => { qrSvg(tableUrl(s.tableCode)).then(setSvg) }, [s.tableCode])
   const code = s.tableCode.slice(0, 3) + ' ' + s.tableCode.slice(3)
-  const board = boardById(s.config.boardId)
+  const board = baseBoard(s.config)
   const me = s.players.find((p) => p.id === app.myId)
   const desk = useDesk()
 
