@@ -154,6 +154,8 @@ function BuyPicker({ onPick, auction }: { onPick: (deedId: string, viaFreeBuy: b
   const s = app.state!
   const [free, setFree] = useState(false)
   const list = R.board(s).deeds.filter((d) => !ownership(s, d.id)).sort((a, b) => a.position - b.position)
+  const props = list.filter((d) => d.kind !== 'COMPANY')
+  const companies = list.filter((d) => d.kind === 'COMPANY')
   return (
     <div style={pickerStyle}>
       {!auction && (
@@ -163,10 +165,15 @@ function BuyPicker({ onPick, auction }: { onPick: (deedId: string, viaFreeBuy: b
         </label>
       )}
       {list.length === 0 && <p className="caption" style={{ padding: '8px 16px' }}>Não há propriedades livres.</p>}
-      {list.map((d) => (
-        <button key={d.id} style={pickRow} onClick={() => onPick(d.id, free)}>
-          <Dot color={R.group(s, d.groupId).color} /><span style={{ flex: 1 }}>{d.name}</span><span className="num" style={{ fontWeight: 600 }}>{money(d.price)}</span>
-        </button>
+      {[['Propriedades', props], ['Companhias', companies]].map(([title, items]) => (items as typeof list).length > 0 && (
+        <div key={title as string}>
+          <div className="overline" style={{ padding: '12px 16px 4px' }}>{title as string}</div>
+          {(items as typeof list).map((d) => (
+            <button key={d.id} style={pickRow} onClick={() => onPick(d.id, free)}>
+              <Dot color={R.group(s, d.groupId).color} /><span style={{ flex: 1 }}>{d.name}</span><span className="num" style={{ fontWeight: 600 }}>{money(d.price)}</span>
+            </button>
+          ))}
+        </div>
       ))}
     </div>
   )
