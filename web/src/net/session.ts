@@ -16,7 +16,7 @@ function peerOptions(): PeerOptions {
 }
 
 type Wire =
-  | { t: 'hello'; playerId: string; name: string }
+  | { t: 'hello'; playerId: string; name: string; key?: string }
   | { t: 'act'; playerId: string; action: Action }
   | { t: 'state'; state: GameState }
   | { t: 'err'; message: string }
@@ -25,6 +25,20 @@ export type ConnStatus = 'connecting' | 'online' | 'reconnecting' | 'offline'
 
 const PREFIX = 'herdade-mesa-'
 const HOST_KEY = 'herdade.host'
+/** Chaves secretas dos jogadores desta mesa: ficam só no aparelho do banqueiro. */
+const KEYS_KEY = 'herdade.hostKeys'
+const DEVICE_KEY = 'herdade.key'
+
+/** Chave secreta deste aparelho. Só ele e o banqueiro a conhecem; prova que o jogador é quem diz ser. */
+function deviceKey(): string {
+  try {
+    const k = localStorage.getItem(DEVICE_KEY)
+    if (k) return k
+  } catch { /* sem armazenamento */ }
+  const k = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')
+  try { localStorage.setItem(DEVICE_KEY, k) } catch { /* segue só nesta sessão */ }
+  return k
+}
 
 export interface Session {
   readonly myId: string
@@ -65,10 +79,17 @@ export class HostSession extends Base {
   private conns = new Map<string, { conn: DataConnection; playerId?: string }>()
   private history: GameState[] = []
   private closed = false
+  private keys: Record<string, string> = {}
 
   constructor(myId: string, myName: string, onError: (m: string) => void, config?: GameConfig, resume?: GameState) {
     super(myId, resume?.tableCode ?? randomTableCode(), onError)
     this.state = resume ?? newGame(crypto.randomUUID(), this.tableCode, config!)
+    if (resume) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEYS_KEY) || 'null') as { gameId: string; keys: Record<string, string> } | null
+        if (saved?.gameId === resume.id) this.keys = saved.keys
+      } catch { /* sem chaves guardadas */ }
+    }
     if (!resume) this.apply(myId, { t: 'join', name: myName })
     this.persist()
     // Mesa de teste: fica só neste aparelho, sem conexão.
@@ -110,10 +131,17 @@ export class HostSession extends Base {
 
   private onMessage(conn: DataConnection, msg: Wire) {
     if (msg.t === 'hello') {
-      this.conns.set(conn.peer, { conn, playerId: msg.playerId })
+      const deny = (message: string) => conn.send({ t: 'err', message } satisfies Wire)
+      // Ninguém entra como o banqueiro, e cada jogador só volta pelo aparelho que tem a chave dele.
+      if (!msg.key) return deny('Atualize o Herdade: feche o site e abra de novo.')
+      if (msg.playerId === this.myId) return deny('Este jogador já está na mesa em outro aparelho.')
+      const known = this.keys[msg.playerId]
+      if (known && known !== msg.key) return deny('Este jogador já está na mesa em outro aparelho.')
       const err = this.apply(msg.playerId, { t: 'join', name: msg.name })
-      if (err) conn.send({ t: 'err', message: err } satisfies Wire)
-      else conn.send({ t: 'state', state: this.state! } satisfies Wire)
+      if (err) return deny(err)
+      if (!known) { this.keys = { ...this.keys, [msg.playerId]: msg.key }; this.persistKeys() }
+      this.conns.set(conn.peer, { conn, playerId: msg.playerId })
+      conn.send({ t: 'state', state: this.state! } satisfies Wire)
     } else if (msg.t === 'act') {
       // Um aparelho só age em nome do jogador que se apresentou por ele.
       if (this.conns.get(conn.peer)?.playerId !== msg.playerId) return
@@ -138,6 +166,10 @@ export class HostSession extends Base {
       console.error(e)
       return 'Ação inválida'
     }
+  }
+
+  private persistKeys() {
+    try { localStorage.setItem(KEYS_KEY, JSON.stringify({ gameId: this.state!.id, keys: this.keys })) } catch { /* nada */ }
   }
 
   private persist() {
@@ -167,7 +199,7 @@ export class HostSession extends Base {
 
   close() {
     this.closed = true
-    try { localStorage.removeItem(HOST_KEY) } catch { /* nada */ }
+    try { localStorage.removeItem(HOST_KEY); localStorage.removeItem(KEYS_KEY) } catch { /* nada */ }
     this.peer?.destroy()
     this.state = null
     this.emit()
@@ -213,7 +245,7 @@ export class ClientSession extends Base {
     this.conn = conn
     conn.on('open', () => {
       this.setStatus('online')
-      conn.send({ t: 'hello', playerId: this.myId, name: this.myName } satisfies Wire)
+      conn.send({ t: 'hello', playerId: this.myId, name: this.myName, key: deviceKey() } satisfies Wire)
     })
     conn.on('data', (raw) => {
       const msg = raw as Wire

@@ -1,4 +1,5 @@
 // Estado do aplicativo no navegador: sessão da mesa, pilha de telas e mensagens.
+import { type AuditAlert, audit, dismissAudit } from './audit'
 import type { CustomSpec } from '../game/custom'
 import { useSyncExternalStore } from 'react'
 import type { Action } from '../game/engine'
@@ -67,6 +68,16 @@ class AppStore {
   editingConfig: GameConfig | null = null
   /** Tabuleiro aberto no editor. */
   editingSpec: CustomSpec | null = null
+  /** Saldos que mudaram sem linha no extrato (auditoria do cofre). */
+  auditAlerts: AuditAlert[] = []
+  private audited: GameState | null = null
+  private checkAudit() {
+    const s = this.session?.state ?? null
+    if (s === this.audited) return
+    this.audited = s
+    this.auditAlerts = s?.config.sandbox ? [] : audit(s)
+  }
+  dismissAudit() { dismissAudit(); this.auditAlerts = []; this.emit() }
   /** Cobranças que já abriram a tela de pagar neste aparelho. */
   seenCharges = new Set<string>()
   private tick = 0
@@ -104,7 +115,8 @@ class AppStore {
   private attach(s: HostSession | ClientSession) {
     this.unsub?.()
     this.session = s
-    this.unsub = s.subscribe(() => this.emit())
+    this.unsub = s.subscribe(() => { this.checkAudit(); this.emit() })
+    this.checkAudit()
     this.emit()
   }
 

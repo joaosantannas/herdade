@@ -270,6 +270,7 @@ class Ctx {
     // 3. O dinheiro que sobrar é dividido igualmente entre os outros jogadores.
     const others = activePlayers(this.s).filter((p) => p.id !== id)
     const rest = player(this.s, id).balance
+    if (rest > 0 && !others.length) this.pay(id, BANK_ID, rest, 'BANKRUPTCY', `Falência de ${name} · saldo ao banco`)
     if (rest > 0 && others.length) {
       const share = Math.floor(rest / others.length)
       for (const p of others) if (share > 0) this.pay(id, p.id, share, 'BANKRUPTCY', `Falência de ${name} · parte do saldo`)

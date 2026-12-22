@@ -39,6 +39,7 @@ export function PrivacyScreen() {
           <p style={{ margin: 0 }}><strong>Apelido</strong> que você digita: para os outros jogadores da mesa saberem quem é quem. Use um apelido, não seu nome completo.</p>
           <p style={{ margin: 0 }}><strong>Dados da partida</strong> (saldo, operações, imóveis, construções): para o jogo funcionar.</p>
           <p style={{ margin: 0 }}><strong>Identificação do cartão NFC</strong>, se a mesa usar cartões: para saber de quem é cada cartão. O número de série do cartão não é guardado; o site guarda só um código embaralhado derivado dele, que serve apenas para reconhecer o cartão.</p>
+          <p style={{ margin: 0 }}><strong>Chave de segurança do aparelho</strong>: um código aleatório criado no seu aparelho e enviado só ao banqueiro, para provar que é você quem está jogando e impedir que outro aparelho entre no seu lugar. Não tem nenhuma informação sobre você.</p>
           <p style={{ margin: 0 }}><strong>Câmera</strong>, só quando você toca em ler QR code: a imagem é processada no seu aparelho e não é gravada nem enviada a ninguém.</p>
           <p style={{ margin: 0 }}><strong>Endereço IP e dados técnicos de conexão</strong>: necessários para os aparelhos da mesa se conectarem (veja “Serviços de terceiros”).</p>
           <p style={{ margin: 0 }}>A base legal é a execução do serviço que você pediu ao abrir ou entrar numa mesa (art. 7º, V, da LGPD). Não pedimos dados sensíveis, documentos, e-mail, telefone ou localização.</p>

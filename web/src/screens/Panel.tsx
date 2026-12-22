@@ -122,6 +122,20 @@ export function PanelScreen() {
       </section>
 
       <div style={{ padding: '0 24px' }}>
+        {app.auditAlerts.length > 0 && (
+          <div className="alert danger audit-alert" role="alert" style={{ marginBottom: 12, cursor: 'default', alignItems: 'flex-start' }}>
+            <div style={{ flex: 1 }}>
+              <div className="body neg" style={{ fontWeight: 600 }}>Saldo alterado sem registro no extrato</div>
+              <div className="caption" style={{ marginTop: 4 }}>
+                {app.auditAlerts.flatMap((a) => a.changes).map((c, i) => (
+                  <span key={i} style={{ display: 'block' }}>{c.name}: {c.diff > 0 ? '+' : '−'}{money(Math.abs(c.diff))}</span>
+                ))}
+              </div>
+              <div className="caption" style={{ marginTop: 6 }}>Toda mudança de saldo deveria aparecer no extrato. Confira com a mesa antes de continuar.</div>
+              <button className="link" style={{ marginTop: 8 }} onClick={() => app.dismissAudit()}>Entendi</button>
+            </div>
+          </div>
+        )}
         {me.bankrupt && (
           <div className="alert danger" style={{ marginBottom: 12, cursor: 'default' }}>
             <div style={{ flex: 1 }}>
