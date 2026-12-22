@@ -126,6 +126,30 @@ describe('motor de regras', () => {
     expect(R.rent(s, 'mediterranean-avenue')).toBe(4)
   })
 
+  it('Júnior com estoque Monopoly: 4 casas por terreno e o hotel devolve as casas', () => {
+    const cfg = withStock({ ...defaultConfig(), startMoney: 5_000_000 }, 'MONOPOLY')
+    let s = buy(buy(started(cfg), 'a', 'av-niemeyer'), 'a', 'av-beira-mar')
+    expect(R.deed(s, 'av-niemeyer').levels!.map((l) => l.rent)).toEqual([2000, 10000, 30000, 90000, 120000, 150000])
+    const build = (st: GameState, id: string) => approveLast(act(st, 'a', { t: 'requestBank', op: { t: 'build', deedId: id } }))
+    for (let i = 0; i < 4; i++) s = build(s, 'av-niemeyer')
+    expect(R.housesLeft(s)).toBe(28)
+    expect(R.rent(s, 'av-niemeyer')).toBe(120000)
+    expect(last(s.txns).description).toBe('4ª casa em Av. Niemeyer')
+    s = build(s, 'av-niemeyer')
+    expect(R.housesLeft(s)).toBe(32)
+    expect(R.hotelsLeft(s)).toBe(11)
+    expect(R.rent(s, 'av-niemeyer')).toBe(150000)
+    expect(R.whyCannotBuild(s, 'a', 'av-niemeyer')).toBe('Já está no nível máximo')
+    // Sem casas no estoque, o hotel não pode ser desfeito.
+    s = { ...s, config: { ...s.config, houseStock: 3 } }
+    expect(() => approveLast(act(s, 'a', { t: 'requestBank', op: { t: 'sellBuilding', deedId: 'av-niemeyer' } }))).toThrow(GameError)
+  })
+
+  it('Júnior sem limite de estoque mantém Casa, Hotel e Shopping', () => {
+    const s = started()
+    expect(R.deed(s, 'av-niemeyer').levels!.map((l) => l.name)).toEqual(['Terreno', 'Casa', 'Hotel', 'Shopping'])
+  })
+
   it('banqueiro encerra e vence o maior patrimônio', () => {
     let s = approveLast(act(started(), 'a', { t: 'requestBank', op: { t: 'salary' } }))
     s = act(s, 'm', { t: 'endGame' })

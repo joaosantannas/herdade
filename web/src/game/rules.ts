@@ -5,7 +5,44 @@ import {
   ownership, ownedBy, player, recoveryTotal,
 } from './model'
 
-export const board = (s: GameState): BoardPreset => boardById(s.config.boardId)
+/** Arredonda para 2 algarismos significativos (121.500 → 120.000; 2.380.000 → 2.400.000). */
+const round2 = (v: number) => { const k = 10 ** Math.max(0, Math.floor(Math.log10(v)) - 1); return Math.round(v / k) * k }
+
+/**
+ * Com estoque limitado (Monopoly ou Personalizada), as cartas Casa → Hotel → Shopping viram
+ * Terreno → 1 a 4 casas → Hotel, como no Monopoly: cada casa consome uma peça do estoque e o hotel
+ * devolve as 4 casas. Aluguéis na proporção do Monopoly: 1 casa = Casa, 2 casas = antigo Hotel,
+ * 3 casas = antigo Shopping, 4 casas ≈ 1,35 × e Hotel ≈ 1,7 × o de 3 casas. Cada obra custa o mesmo.
+ */
+function asFourHouses(b: BoardPreset): BoardPreset {
+  return {
+    ...b,
+    deeds: b.deeds.map((d) => {
+      const L = d.levels
+      if (d.kind !== 'PROPERTY' || !L || !L.some((l) => l.kind === 'SHOPPING')) return d
+      const cost = L[1].buildCost
+      const r3 = L[3].rent
+      const rents = [L[1].rent, L[2].rent, r3, round2(r3 * 1.35)]
+      return {
+        ...d,
+        levels: [
+          L[0],
+          ...rents.map((rent, i) => ({ name: i === 0 ? '1 casa' : `${i + 1} casas`, rent, buildCost: cost, kind: 'HOUSE' as const })),
+          { name: 'Hotel', rent: round2(r3 * 1.7), buildCost: cost, kind: 'HOTEL' as const },
+        ],
+      }
+    }),
+  }
+}
+const fourHouseCache = new Map<string, BoardPreset>()
+export function boardFor(boardId: string, stockPreset: string): BoardPreset {
+  const b = boardById(boardId)
+  if (stockPreset === 'UNLIMITED') return b
+  let c = fourHouseCache.get(boardId)
+  if (!c) { c = asFourHouses(b); fourHouseCache.set(boardId, c) }
+  return c
+}
+export const board = (s: GameState): BoardPreset => boardFor(s.config.boardId, s.config.stockPreset)
 export const deed = (s: GameState, id: string): Deed => {
   const d = board(s).deeds.find((x) => x.id === id)
   if (!d) throw new Error('Título não encontrado')
@@ -120,3 +157,21 @@ export function auctionName(s: GameState, a: { deedId?: string; label?: string }
 }
 export const freeMortgageReceive = (s: GameState, value: Money) => Math.floor((value * s.config.mortgageReceivePct) / 100)
 export const freeMortgagePayoff = (s: GameState, value: Money) => Math.ceil((value * s.config.mortgagePayoffPct) / 100)
+
+/** Nome da obra de um nível: "2 casas" → "2ª casa"; Casa, Hotel e Shopping ficam como estão. */
+export function workName(name: string): string {
+  const m = /^(\d+) casas?$/.exec(name)
+  return m ? `${m[1]}ª casa` : name
+}
+
+/** Por que não dá para vender a construção mais alta daqui; null = pode. */
+export function whyCannotSell(s: GameState, playerId: string, deedId: string): string | null {
+  const o = ownership(s, deedId)
+  if (!o || o.ownerId !== playerId || o.level === 0) return 'Não há construção para vender'
+  const d = deed(s, deedId)
+  // Desfazer um hotel devolve as casas ao terreno: o banco precisa ter essas casas no estoque.
+  const back = housesIn(s, { ...o, level: o.level - 1 })
+  const left = housesLeft(s)
+  if (hotelsIn(s, o) > 0 && d.levels![o.level - 1].kind === 'HOUSE' && left != null && left < back) return `Faltam casas no estoque para desfazer o hotel (precisa de ${back})`
+  return null
+}

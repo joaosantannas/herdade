@@ -23,11 +23,11 @@ export function describe(s: GameState, op: BankOp): { title: string; detail?: st
     case 'buy': { const d = R.deed(s, op.deedId); return { title: `Comprar ${d.name}`, detail: op.viaFreeBuySpace ? 'Casa Compra livre' : R.group(s, d.groupId).name, value: -d.price } }
     case 'build': {
       const d = R.deed(s, op.deedId); const o = ownership(s, d.id); const next = d.levels?.[(o?.level ?? 0) + 1]
-      return { title: `${next?.name ?? 'Obra'} em ${d.name}`, detail: op.viaBuilderSpace ? 'Casa Construtora' : undefined, value: -(next?.buildCost ?? 0) }
+      return { title: `${next ? R.workName(next.name) : 'Obra'} em ${d.name}`, detail: op.viaBuilderSpace ? 'Casa Construtora' : undefined, value: -(next?.buildCost ?? 0) }
     }
     case 'sellBuilding': {
       const d = R.deed(s, op.deedId); const o = ownership(s, d.id); const lvl = o ? d.levels![o.level] : null
-      return { title: `Vender ${lvl?.name.toLowerCase() ?? 'construção'} de ${d.name}`, detail: `${c.buildingBuybackPct}% do custo da obra`, value: Math.floor(((lvl?.buildCost ?? 0) * c.buildingBuybackPct) / 100) }
+      return { title: `Vender ${lvl ? R.workName(lvl.name).toLowerCase() : 'construção'} de ${d.name}`, detail: `${c.buildingBuybackPct}% do custo da obra`, value: Math.floor(((lvl?.buildCost ?? 0) * c.buildingBuybackPct) / 100) }
     }
     case 'mortgage': { const d = R.deed(s, op.deedId); return { title: `Hipoteca da ${d.name}`, detail: `${c.mortgageReceivePct}% de ${money(d.price)} · para quitar: ${money(R.mortgagePayoff(s, d))}`, value: R.mortgageReceive(s, d) } }
     case 'unmortgage': { const d = R.deed(s, op.deedId); return { title: `Quitar hipoteca da ${d.name}`, detail: `${c.mortgagePayoffPct}% de ${money(d.price)}`, value: -R.mortgagePayoff(s, d) } }
@@ -330,7 +330,7 @@ export function BuildScreen({ deedId }: { deedId?: string }) {
     <div className="screen">
       <TopBar title="Construtora" />
       <h1 className="heading" style={{ marginTop: 20 }}>Construtora</h1>
-      <p className="caption">Casas, hotéis e shoppings nas suas propriedades.</p>
+      <p className="caption">{R.board(s).deeds.some((x) => x.levels?.some((l) => l.kind === 'SHOPPING')) ? 'Casas, hotéis e shoppings nas suas propriedades.' : 'Casas e hotéis nas suas propriedades.'}</p>
       <div className="overline" style={{ marginTop: 24 }}>{stock}</div>
       <p className="body" style={{ marginTop: 12 }}>Você ainda não tem propriedades para construir.</p>
       <button className="btn-secondary" style={{ marginTop: 16 }} onClick={() => app.replace({ name: 'realty' })}>Ir para a Imobiliária</button>
@@ -394,10 +394,11 @@ export function BuildScreen({ deedId }: { deedId?: string }) {
             <input type="checkbox" checked={builder} onChange={(e) => setBuilder(e.target.checked)} style={{ accentColor: '#CDAE68', width: 18, height: 18 }} />
             Caí na casa Construtora
           </label>
+          {next.kind === 'HOTEL' && d.levels![o.level].kind === 'HOUSE' && R.housesIn(s, o) > 1 && <p className="caption" style={{ marginTop: 10 }}>O hotel entra no lugar das {R.housesIn(s, o)} casas, que voltam ao estoque do banco.</p>}
           {blocked && <p className="caption neg" style={{ marginTop: 10 }}>{why}</p>}
           <div className="grow" style={{ minHeight: 20 }} />
           <button className="btn-primary" disabled={!!blocked} onClick={() => { app.dispatch({ t: 'requestBank', op: { t: 'build', deedId: d.id, viaBuilderSpace: builder } }); app.say(sentMsg(s, me.isBanker)) }}>
-            Construir {next.name.toLowerCase()} · {money(next.buildCost)}
+            Construir {R.workName(next.name).toLowerCase()} · {money(next.buildCost)}
           </button>
           <p className="caption center" style={{ marginTop: 8 }}>O banqueiro aprova antes de a obra valer.</p>
         </>
@@ -527,7 +528,7 @@ function SellBuildings() {
   return (
     <div className="panel" style={{ marginTop: 24 }}>
       <OpRow icon={<IUp color="#CDAE68" />} title="Vender construção" sub={`O banco paga ${s.config.buildingBuybackPct}% do custo`} expanded={open} onClick={() => setOpen(!open)} />
-      {open && <DeedPicker options={built} onPick={(id) => { app.dispatch({ t: 'requestBank', op: { t: 'sellBuilding', deedId: id } }); setOpen(false); app.say(sentMsg(s, me.isBanker)) }} />}
+      {open && <DeedPicker options={built} onPick={(id) => { const why = R.whyCannotSell(s, app.myId, id); if (why) { app.say(why); return } app.dispatch({ t: 'requestBank', op: { t: 'sellBuilding', deedId: id } }); setOpen(false); app.say(sentMsg(s, me.isBanker)) }} />}
     </div>
   )
 }

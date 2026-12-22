@@ -391,7 +391,7 @@ class Ctx {
         if (p.balance < R.deed(this.s, op.deedId).price) fail('Saldo insuficiente')
         return
       case 'build': { const why = R.whyCannotBuild(this.s, playerId, op.deedId); if (why) fail(why); return }
-      case 'sellBuilding': if (this.owned(playerId, op.deedId).level === 0) fail('Não há construção para vender'); return
+      case 'sellBuilding': { this.owned(playerId, op.deedId); const why = R.whyCannotSell(this.s, playerId, op.deedId); if (why) fail(why); return }
       case 'mortgage': {
         if (!cfg.mortgageEnabled) fail('Hipoteca desligada nesta partida')
         const o = this.owned(playerId, op.deedId)
@@ -429,7 +429,7 @@ class Ctx {
         const d = R.deed(this.s, op.deedId)
         const o = ownership(this.s, d.id)!
         const next = d.levels![o.level + 1]
-        this.payNow(playerId, BANK_ID, next.buildCost, 'BUILD', `${next.name} em ${d.name}` + (op.viaBuilderSpace ? ' · Construtora' : ''))
+        this.payNow(playerId, BANK_ID, next.buildCost, 'BUILD', `${R.workName(next.name)} em ${d.name}` + (op.viaBuilderSpace ? ' · Construtora' : ''))
         this.setOwnership({ ...o, level: o.level + 1 }, d.id)
         return
       }
@@ -438,7 +438,7 @@ class Ctx {
         const o = ownership(this.s, d.id)!
         const lvl = d.levels![o.level]
         this.setOwnership({ ...o, level: o.level - 1 }, d.id)
-        this.pay(BANK_ID, playerId, Math.floor((lvl.buildCost * cfg.buildingBuybackPct) / 100), 'SELL_BUILDING', `Vendeu ${lvl.name} de ${d.name}`)
+        this.pay(BANK_ID, playerId, Math.floor((lvl.buildCost * cfg.buildingBuybackPct) / 100), 'SELL_BUILDING', `Vendeu ${R.workName(lvl.name).toLowerCase()} de ${d.name}`)
         return
       }
       case 'mortgage': {

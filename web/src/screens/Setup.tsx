@@ -81,6 +81,7 @@ export function ConfigureScreen() {
         <button aria-pressed={cfg.stockPreset === 'MONOPOLY'} className={'choice' + (cfg.stockPreset === 'MONOPOLY' ? ' sel' : '')} style={{ minHeight: 64 }} onClick={() => stock('MONOPOLY')}>Monopoly<small>32 · 12</small></button>
         <button aria-pressed={cfg.stockPreset === 'CUSTOM'} className={'choice' + (cfg.stockPreset === 'CUSTOM' ? ' sel' : '')} style={{ minHeight: 64 }} onClick={() => stock('CUSTOM')}>Personalizada<small>você define</small></button>
       </div>
+      {cfg.stockPreset !== 'UNLIMITED' && cfg.boardId === 'bi-junior' && <p className="caption" style={{ marginTop: 8 }}>Com estoque limitado, cada terreno recebe até 4 casas e depois 1 hotel no lugar delas, com aluguéis na proporção do Monopoly.</p>}
       {cfg.stockPreset === 'CUSTOM' && (
         <div style={{ marginTop: 8, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
           <TextInput label="Casas" inputMode="numeric" value={String(cfg.houseStock ?? '')} onChange={(v) => setCfg({ ...cfg, houseStock: Number(v.replace(/\D/g, '')) || 0 })} />
