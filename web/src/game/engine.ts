@@ -573,9 +573,8 @@ class Ctx {
 
   proposePromissory(creditorId: string, amount: number, dueRound: number) {
     const r = this.actor.recovery ?? fail('Promissória só vale na Recuperação judicial')
-    if (creditorId === BANK_ID) fail('O banco não aceita promissória')
     const owed = r.debts.filter((d) => d.creditorId === creditorId).reduce((a, d) => a + d.amount, 0)
-    if (owed <= 0) fail('Você não deve a este jogador')
+    if (owed <= 0) fail(creditorId === BANK_ID ? 'Você não deve ao banco' : 'Você não deve a este jogador')
     if (!(amount > 0) || amount > owed) fail(`O valor deve ser de até ${owed}`)
     if (dueRound <= this.s.round) fail('O prazo deve ser uma rodada futura')
     const p: Promissory = { id: this.newId('n'), debtorId: this.actorId, creditorId, amount, dueRound, status: 'PROPOSED' }
@@ -584,7 +583,12 @@ class Ctx {
 
   respondPromissory(id: string, accept: boolean) {
     const p = this.s.promissories.find((n) => n.id === id) ?? fail('Promissória não encontrada')
-    if (p.creditorId !== this.actorId) fail('Só o credor responde')
+    if (p.creditorId === BANK_ID) {
+      // Promissória ao banco: o banqueiro decide; se o devedor for o banqueiro, outro jogador.
+      const debtorIsBanker = player(this.s, p.debtorId).isBanker
+      const can = debtorIsBanker ? this.actorId !== p.debtorId || !!this.s.config.sandbox : this.actor.isBanker
+      if (!can) fail(debtorIsBanker ? 'Outro jogador precisa responder' : 'Só o banqueiro responde pelo banco')
+    } else if (p.creditorId !== this.actorId) fail('Só o credor responde')
     if (p.status !== 'PROPOSED') fail('Já respondida')
     const setStatus = (status: Promissory['status']) => {
       this.s = { ...this.s, promissories: this.s.promissories.map((n) => (n.id === id ? { ...n, status } : n)) }

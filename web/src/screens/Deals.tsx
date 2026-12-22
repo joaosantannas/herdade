@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useDesk } from '../app/media'
 import { useStore } from '../app/store'
 import { nfcSupported } from '../device/nfc'
-import { type GameState, type MortgageChoice, type Offer, activePlayers, nameOf, offerIsEmpty, ownership, ownedBy } from '../game/model'
+import { type GameState, type MortgageChoice, type Offer, activePlayers, nameOf, offerIsEmpty, ownership, ownedBy, promissoriesFor } from '../game/model'
 import * as R from '../game/rules'
 import { IChevron, IClose, ISwap } from '../ui/icons'
 import { Bar, Dot, KeyValue, MoneyInput, TopBar, money, playerColor } from '../ui/kit'
@@ -58,7 +58,7 @@ export function DealsScreen() {
   const outgoing = s.proposals.filter((p) => p.status === 'OPEN' && p.fromId === app.myId)
   const toClose = s.proposals.filter((p) => p.status === 'AWAITING_TAP' && p.fromId === app.myId)
   const toTap = s.proposals.filter((p) => p.status === 'AWAITING_TAP' && p.toId === app.myId)
-  const proms = s.promissories.filter((p) => p.status === 'PROPOSED' && p.creditorId === app.myId)
+  const proms = promissoriesFor(s, app.myId)
   const empty = !incoming.length && !outgoing.length && !toClose.length && !toTap.length && !proms.length
   return (
     <div className="screen">
@@ -82,8 +82,8 @@ export function DealsScreen() {
           <div className="overline">Promissórias propostas a você</div>
           {proms.map((p) => (
             <div key={p.id} className="panel" style={{ marginTop: 8, padding: 16 }}>
-              <div className="body" style={{ fontWeight: 500 }}>{nameOf(s, p.debtorId)} promete pagar {money(p.amount)}</div>
-              <div className="caption">Até a rodada {p.dueRound}, sem juros. Substitui a dívida com você.</div>
+              <div className="body" style={{ fontWeight: 500 }}>{nameOf(s, p.debtorId)} promete pagar {money(p.amount)}{p.creditorId === 'bank' ? ' ao banco' : ''}</div>
+              <div className="caption">Até a rodada {p.dueRound}, sem juros. Substitui a dívida com {p.creditorId === 'bank' ? 'o banco' : 'você'}.</div>
               <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                 <button className="btn-secondary" style={{ height: 44 }} onClick={() => app.dispatch({ t: 'respondPromissory', promissoryId: p.id, accept: false })}>Recusar</button>
                 <button className="btn-gold" onClick={() => app.dispatch({ t: 'respondPromissory', promissoryId: p.id, accept: true })}>Aceitar</button>

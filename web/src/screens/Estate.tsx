@@ -95,7 +95,7 @@ export function RecoveryScreen() {
   const missing = Math.max(0, total - me.balance)
   const mortgageable = s.config.mortgageEnabled ? ownedBy(s, app.myId).filter((o) => !o.mortgaged && o.level === 0) : []
   const best = [...mortgageable].sort((a, b) => R.deed(s, b.deedId).price - R.deed(s, a.deedId).price)[0]
-  const playerCreditors = r.debts.filter((d) => d.creditorId !== BANK_ID)
+  const creditors = [...new Set(r.debts.map((d) => d.creditorId))]
   return (
     <div className="screen">
       <TopBar title="Plano de recuperação judicial" />
@@ -129,10 +129,10 @@ export function RecoveryScreen() {
           <ISwap color="#CDAE68" />
           <span className="fill"><span className="body" style={{ display: 'block', fontWeight: 500 }}>Negociar com a mesa</span><span className="caption">Venda propriedades ou cartões</span></span>
         </button>
-        {playerCreditors.map((d) => (
-          <button key={d.creditorId} className="row" onClick={() => setPromFor(promFor === d.creditorId ? null : d.creditorId)}>
+        {creditors.map((c) => (
+          <button key={c} className="row" onClick={() => setPromFor(promFor === c ? null : c)}>
             <IDoc color="#CDAE68" />
-            <span className="fill"><span className="body" style={{ display: 'block', fontWeight: 500 }}>Emitir promissória</span><span className="caption">{nameOf(s, d.creditorId)} precisa aceitar valor e prazo</span></span>
+            <span className="fill"><span className="body" style={{ display: 'block', fontWeight: 500 }}>Emitir promissória{creditors.length > 1 ? (c === BANK_ID ? ' ao banco' : ` a ${nameOf(s, c)}`) : ''}</span><span className="caption">{c === BANK_ID ? (s.config.sandbox ? 'Na mesa de teste, você mesmo aceita' : me.isBanker ? 'Outro jogador aceita pelo banco' : 'O banqueiro precisa aceitar') : `${nameOf(s, c)} precisa aceitar`} valor e prazo</span></span>
           </button>
         ))}
       </div>
@@ -154,8 +154,8 @@ function PromissoryForm({ creditorId, owed, onDone }: { creditorId: string; owed
           {[1, 2, 3, 4].map((n) => <button key={n} className={'chip' + (due === s.round + n ? ' sel' : '')} onClick={() => setDue(s.round + n)}>{s.round + n}</button>)}
         </div>
       </div>
-      <p className="caption">Sem juros. Se {nameOf(s, creditorId)} aceitar, a promissória substitui essa parte da dívida.</p>
-      <button className="btn-gold" disabled={amount <= 0} onClick={() => { app.dispatch({ t: 'proposePromissory', creditorId, amount, dueRound: due }); app.say(`Promissória enviada a ${nameOf(s, creditorId)}`); onDone() }}>Enviar promissória</button>
+      <p className="caption">Sem juros. Se {creditorId === BANK_ID ? 'o banco' : nameOf(s, creditorId)} aceitar, a promissória substitui essa parte da dívida.</p>
+      <button className="btn-gold" disabled={amount <= 0} onClick={() => { app.dispatch({ t: 'proposePromissory', creditorId, amount, dueRound: due }); app.say(creditorId === BANK_ID ? 'Promissória enviada ao banco' : `Promissória enviada a ${nameOf(s, creditorId)}`); onDone() }}>Enviar promissória</button>
     </div>
   )
 }

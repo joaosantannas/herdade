@@ -232,5 +232,16 @@ export const ownership = (s: GameState, deedId: string) => s.ownerships.find((o)
 export const ownedBy = (s: GameState, playerId: string) => s.ownerships.filter((o) => o.ownerId === playerId)
 export const banker = (s: GameState) => s.players.find((p) => p.isBanker) ?? null
 export const activePlayers = (s: GameState) => s.players.filter((p) => !p.bankrupt)
+/** Promissórias que esperam a resposta deste jogador (as dele e, para o banqueiro, as do banco). */
+export const promissoriesFor = (s: GameState, me: string) => {
+  const meP = playerOrNull(s, me)
+  return s.promissories.filter((n) => {
+    if (n.status !== 'PROPOSED') return false
+    if (n.creditorId !== BANK_ID) return n.creditorId === me
+    const debtorIsBanker = playerOrNull(s, n.debtorId)?.isBanker
+    return debtorIsBanker ? n.debtorId !== me || !!s.config.sandbox : !!meP?.isBanker
+  })
+}
+
 export const nameOf = (s: GameState, id: string | null | undefined) =>
   id == null ? '—' : id === BANK_ID ? 'Banco' : playerOrNull(s, id)?.name ?? '?'

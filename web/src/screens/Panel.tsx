@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useDesk } from '../app/media'
 import { store, useStore } from '../app/store'
 import { nfcSupported, scanCards } from '../device/nfc'
-import { type GameState, type Proposal, nameOf, ownedBy, recoveryTotal } from '../game/model'
+import { type GameState, type Proposal, nameOf, ownedBy, promissoriesFor, recoveryTotal } from '../game/model'
 import * as R from '../game/rules'
 import { IBank, IBell, IDown, IEstate, IGear, IHome, ISwap, IStatement, IUp, NfcCardArt } from '../ui/icons'
 import { Chevron, Dot, Monogram, TopBar, TxnLine, money, playerColor } from '../ui/kit'
@@ -85,7 +85,8 @@ export function PanelScreen() {
   const incomingDeals = s.proposals.filter((p) => p.status === 'OPEN' && p.toId === app.myId)
   const toClose = s.proposals.filter((p) => p.status === 'AWAITING_TAP' && p.fromId === app.myId)
   const pending = pendingApprovalsFor(s, app.myId)
-  const proms = s.promissories.filter((p) => p.status === 'PROPOSED' && p.creditorId === app.myId)
+  const proms = promissoriesFor(s, app.myId)
+  const myNotes = s.promissories.filter((n) => n.status === 'ACTIVE' && n.debtorId === app.myId)
   const notifications = pending.length + incomingDeals.length + toClose.length + proms.length
   const myTxns = s.txns.filter((t) => (t.fromId === app.myId || t.toId === app.myId) && t.amount > 0).slice(desk ? -5 : -3).reverse()
   const others = s.players.filter((p) => p.id !== app.myId)
@@ -123,11 +124,20 @@ export function PanelScreen() {
         {proms.map((p) => (
           <button key={p.id} className="alert" style={{ marginBottom: 12 }} onClick={() => app.go({ name: 'deals' })}>
             <div style={{ flex: 1, textAlign: 'left' }}>
-              <div className="body" style={{ fontWeight: 600 }}>Promissória de {nameOf(s, p.debtorId)}</div>
+              <div className="body" style={{ fontWeight: 600 }}>Promissória de {nameOf(s, p.debtorId)}{p.creditorId === 'bank' ? ' ao banco' : ''}</div>
               <div className="caption">{money(p.amount)} até a rodada {p.dueRound} · aceite ou recuse</div>
             </div>
             <Chevron />
           </button>
+        ))}
+        {myNotes.map((n) => (
+          <div key={n.id} className="alert" style={{ marginBottom: 12, cursor: 'default', borderColor: n.dueRound <= s.round ? 'var(--negative)' : undefined }}>
+            <div style={{ flex: 1 }}>
+              <div className="body" style={{ fontWeight: 600 }}>Promissória {n.creditorId === 'bank' ? 'ao banco' : `a ${nameOf(s, n.creditorId)}`}</div>
+              <div className={'caption' + (n.dueRound <= s.round ? ' neg' : '')}>{money(n.amount)} · {n.dueRound < s.round ? `venceu na rodada ${n.dueRound}` : n.dueRound === s.round ? 'vence nesta rodada' : `vence na rodada ${n.dueRound}`}</div>
+            </div>
+            <button className="btn-gold sm" style={{ height: 44 }} disabled={me.balance < n.amount} onClick={() => app.dispatch({ t: 'payPromissory', promissoryId: n.id })}>Pagar</button>
+          </div>
         ))}
         {me.recovery && (
           <button className="alert danger" onClick={() => app.go({ name: 'recovery' })}>

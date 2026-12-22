@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { type Screen, useStore } from '../app/store'
-import { nameOf } from '../game/model'
+import { nameOf, promissoriesFor } from '../game/model'
 import { IBank, IEstate, IGear, IHome, IStatement, ISwap } from '../ui/icons'
 import { Chevron, Dot, Monogram, money, playerColor } from '../ui/kit'
 import { Incoming } from './Deals'
@@ -27,7 +27,7 @@ export function DeskShell({ children, wide }: { children: ReactNode; wide: boole
   const current = SECTION[name]
   const aside = wide && name !== 'charge'
   const badge: Partial<Record<NavId, boolean>> = {
-    deals: s.proposals.some((p) => (p.status === 'OPEN' && p.toId === app.myId) || (p.status === 'AWAITING_TAP' && p.fromId === app.myId)) || s.promissories.some((p) => p.status === 'PROPOSED' && p.creditorId === app.myId),
+    deals: s.proposals.some((p) => (p.status === 'OPEN' && p.toId === app.myId) || (p.status === 'AWAITING_TAP' && p.fromId === app.myId)) || promissoriesFor(s, app.myId).length > 0,
     bank: pendingApprovalsFor(s, app.myId).length > 0,
   }
   return (
@@ -75,7 +75,7 @@ function TableAside() {
   const forMe = [
     ...charges.map((c) => card(c.id, `Cobrança de ${nameOf(s, c.receiverId)}`, `${money(c.amount)} · ${c.reason}`, 'Pagar', () => app.go({ name: 'pay', chargeId: c.id }), true)),
     ...(pending.length ? [card('pend', pending.length === 1 ? '1 pedido aguardando aprovação' : `${pending.length} pedidos aguardando aprovação`, [...new Set(pending.map((r) => nameOf(s, r.playerId)))].join(', '), 'Conferir pedidos', () => app.go({ name: 'approvals' }), true)] : []),
-    ...s.promissories.filter((p) => p.status === 'PROPOSED' && p.creditorId === app.myId).map((p) => card(p.id, `Promissória de ${nameOf(s, p.debtorId)}`, `${money(p.amount)} até a rodada ${p.dueRound}`, 'Aceitar ou recusar', () => app.go({ name: 'deals' }), true)),
+    ...promissoriesFor(s, app.myId).map((p) => card(p.id, `Promissória de ${nameOf(s, p.debtorId)}${p.creditorId === 'bank' ? ' ao banco' : ''}`, `${money(p.amount)} até a rodada ${p.dueRound}`, 'Aceitar ou recusar', () => app.go({ name: 'deals' }), true)),
     ...incoming.map((p) => card(p.id, `Proposta de ${nameOf(s, p.fromId)}`, p.counterOf ? 'Contraproposta' : 'Toque para ver o que ele oferece', 'Ver proposta', () => app.go({ name: 'deals' }))),
   ]
   return (

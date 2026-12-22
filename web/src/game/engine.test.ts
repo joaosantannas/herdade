@@ -177,3 +177,27 @@ describe('mesa de teste', () => {
     expect(() => reduce(s, 'me', { t: 'decideRequest', requestId: s.requests[0].id, approve: true }, 4)).toThrow(GameError)
   })
 })
+
+describe('promissória ao banco', () => {
+  it('o banqueiro aceita e a dívida com o banco sai da recuperação', () => {
+    let s = newGame('g', '123456', defaultConfig())
+    s = reduce(s, 'bk', { t: 'join', name: 'Marlon' }, 1)
+    s = reduce(s, 'a', { t: 'join', name: 'Ana' }, 1)
+    s = reduce(s, 'bk', { t: 'start' }, 2)
+    s = reduce(s, 'a', { t: 'requestBank', op: { t: 'payBank', amount: 3_000_000, reason: 'Imposto' } }, 3)
+    s = reduce(s, 'bk', { t: 'decideRequest', requestId: s.requests[0].id, approve: true }, 4)
+    expect(player(s, 'a').recovery).not.toBeNull()
+    s = reduce(s, 'a', { t: 'proposePromissory', creditorId: 'bank', amount: 3_000_000, dueRound: s.round + 2 }, 5)
+    expect(() => reduce(s, 'a', { t: 'respondPromissory', promissoryId: s.promissories[0].id, accept: true }, 6)).toThrow(GameError)
+    s = reduce(s, 'bk', { t: 'respondPromissory', promissoryId: s.promissories[0].id, accept: true }, 6)
+    expect(player(s, 'a').recovery).toBeNull()
+    expect(s.promissories[0].status).toBe('ACTIVE')
+  })
+  it('vai para a Detenção pela casa do tabuleiro', () => {
+    let s = newGame('g', '123456', { ...defaultConfig(), sandbox: true })
+    s = reduce(s, 'me', { t: 'join', name: 'Marlon' }, 1)
+    s = reduce(s, 'me', { t: 'start' }, 2)
+    s = reduce(s, 'me', { t: 'goToJail', reason: 'caiu na casa Vá para a Detenção' }, 3)
+    expect(player(s, 'me').jail).not.toBeNull()
+  })
+})
