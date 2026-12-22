@@ -32,6 +32,8 @@ export function describe(s: GameState, op: BankOp): { title: string; detail?: st
     case 'mortgage': { const d = R.deed(s, op.deedId); return { title: `Hipoteca da ${d.name}`, detail: `${c.mortgageReceivePct}% de ${money(d.price)} · para quitar: ${money(R.mortgagePayoff(s, d))}`, value: R.mortgageReceive(s, d) } }
     case 'unmortgage': { const d = R.deed(s, op.deedId); return { title: `Quitar hipoteca da ${d.name}`, detail: `${c.mortgagePayoffPct}% de ${money(d.price)}`, value: -R.mortgagePayoff(s, d) } }
     case 'bail': return { title: 'Fiança da Detenção', value: -c.bail }
+    case 'mortgageValue': return { title: `Hipoteca de ${op.label.trim() || 'propriedade'}`, detail: `${c.mortgageReceivePct}% de ${money(op.value)} · para quitar: ${money(R.freeMortgagePayoff(s, op.value))}`, value: R.freeMortgageReceive(s, op.value) }
+    case 'unmortgageValue': { const m = (s.freeMortgages ?? []).find((x) => x.id === op.mortgageId); return { title: `Quitar hipoteca de ${m?.label ?? 'propriedade'}`, detail: m ? `${c.mortgagePayoffPct}% de ${money(m.value)}` : undefined, value: -(m?.payoff ?? 0) } }
     case 'payBank': return { title: op.reason, detail: 'Pagamento ao banco', value: -op.amount }
     case 'receiveFromBank': return { title: op.reason, detail: 'Recebimento do banco', value: op.amount }
   }
@@ -54,6 +56,9 @@ export function BankScreen() {
   const mine = s.requests.filter((r) => r.playerId === app.myId && r.status === 'PENDING')
   const owned = ownedBy(s, app.myId)
   const cards = R.board(s).cards
+  const myMortgages = (s.freeMortgages ?? []).filter((m) => m.playerId === app.myId && m.open)
+  /** Hipotecas que já têm pedido de quitação esperando. */
+  const busy = new Set(mine.flatMap((r) => (r.op.t === 'unmortgageValue' ? [r.op.mortgageId] : [])))
 
   return (
     <div className="screen">
@@ -75,16 +80,30 @@ export function BankScreen() {
       {me.bankrupt ? <p className="caption" style={{ marginTop: 16 }}>Depois da falência você não faz mais operações próprias, só cuida dos pedidos e leilões da mesa.</p> : <>
       <div className="panel" style={{ marginTop: 16 }}>
         <OpRow icon={<IDown color="#CDAE68" />} title="Receber pró-labore" sub={`Passou pela casa Início · ${money(s.config.salary)}`} onClick={() => request({ t: 'salary' })} />
-        {cards.length > 0 && <OpRow icon={<IDoc color="#CDAE68" />} title="Carta de Sorte ou Revés" sub="Escolha a carta que você tirou" expanded={open === 'card'} onClick={() => toggle('card')} />}
+        {cards.length > 0 && !s.config.moneyOnly && <OpRow icon={<IDoc color="#CDAE68" />} title="Carta de Sorte ou Revés" sub="Escolha a carta que você tirou" expanded={open === 'card'} onClick={() => toggle('card')} />}
         {open === 'card' && <CardPicker onPick={request} />}
-        {s.config.mortgageEnabled && <OpRow icon={<IBank color="#CDAE68" />} title="Hipotecar" sub={`Recebe ${s.config.mortgageReceivePct}% do preço`} expanded={open === 'mortgage'} onClick={() => toggle('mortgage')} />}
+        {s.config.moneyOnly && s.config.mortgageEnabled && <OpRow icon={<IBank color="#CDAE68" />} title="Hipotecar" sub={`Recebe ${s.config.mortgageReceivePct}% do valor da propriedade`} expanded={open === 'mvalue'} onClick={() => toggle('mvalue')} />}
+        {open === 'mvalue' && <MortgageByValue onSend={(value, label) => request({ t: 'mortgageValue', value, label })} />}
+        {s.config.moneyOnly && myMortgages.length > 0 && <OpRow icon={<ICheck color="#CDAE68" />} title="Quitar hipoteca" sub={`Paga ${s.config.mortgagePayoffPct}% do valor`} expanded={open === 'uvalue'} onClick={() => toggle('uvalue')} />}
+        {open === 'uvalue' && (
+          <div style={pickerStyle}>
+            {myMortgages.map((m) => (
+              <button key={m.id} style={pickRow} disabled={busy.has(m.id)} onClick={() => request({ t: 'unmortgageValue', mortgageId: m.id })}>
+                <span style={{ flex: 1 }}>{m.label} · valor {money(m.value)}{busy.has(m.id) ? ' · pedido enviado' : ''}</span>
+                <span className="num neg" style={{ fontWeight: 600 }}>{signed(-m.payoff)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {!s.config.moneyOnly && s.config.mortgageEnabled && <OpRow icon={<IBank color="#CDAE68" />} title="Hipotecar" sub={`Recebe ${s.config.mortgageReceivePct}% do preço`} expanded={open === 'mortgage'} onClick={() => toggle('mortgage')} />}
         {open === 'mortgage' && <DeedPicker options={owned.filter((o) => !o.mortgaged && o.level === 0)} onPick={(id) => request({ t: 'mortgage', deedId: id })} />}
-        {s.config.mortgageEnabled && owned.some((o) => o.mortgaged) && <OpRow icon={<ICheck color="#CDAE68" />} title="Quitar hipoteca" sub={`Paga ${s.config.mortgagePayoffPct}% do preço`} expanded={open === 'unmortgage'} onClick={() => toggle('unmortgage')} />}
+        {!s.config.moneyOnly && s.config.mortgageEnabled && owned.some((o) => o.mortgaged) && <OpRow icon={<ICheck color="#CDAE68" />} title="Quitar hipoteca" sub={`Paga ${s.config.mortgagePayoffPct}% do preço`} expanded={open === 'unmortgage'} onClick={() => toggle('unmortgage')} />}
         {open === 'unmortgage' && <DeedPicker options={owned.filter((o) => o.mortgaged)} onPick={(id) => request({ t: 'unmortgage', deedId: id })} />}
         <OpRow icon={<IStatement color="#CDAE68" />} title="Pagar ou receber outro valor" sub="Impostos, taxas e cartas sem cadastro" expanded={open === 'other'} onClick={() => toggle('other')} />
         {open === 'other' && <OtherValue onSend={(pay, amount, reason) => request(pay ? { t: 'payBank', amount, reason } : { t: 'receiveFromBank', amount, reason })} />}
-        {me.isBanker && s.config.auctionEnabled && !s.auction && <OpRow icon={<IGavel color="#CDAE68" />} title="Leiloar propriedade" sub="Para propriedade recusada na compra" expanded={open === 'auction'} onClick={() => toggle('auction')} />}
-        {open === 'auction' && <BuyPicker auction onPick={(id) => { app.dispatch({ t: 'startAuction', deedId: id }); setOpen(null) }} />}
+        {me.isBanker && s.config.auctionEnabled && !s.auction && <OpRow icon={<IGavel color="#CDAE68" />} title={s.config.moneyOnly ? 'Abrir leilão' : 'Leiloar propriedade'} sub={s.config.moneyOnly ? 'Diga o que vai a leilão e o lance mínimo' : 'Para propriedade recusada na compra'} expanded={open === 'auction'} onClick={() => toggle('auction')} />}
+        {open === 'auction' && s.config.moneyOnly && <FreeAuction onStart={(label, minBid) => { app.dispatch({ t: 'startAuction', label, minBid }); setOpen(null) }} />}
+        {open === 'auction' && !s.config.moneyOnly && <BuyPicker auction onPick={(id) => { app.dispatch({ t: 'startAuction', deedId: id }); setOpen(null) }} />}
       </div>
       </>}
 
@@ -211,18 +230,45 @@ function OtherValue({ onSend }: { onSend: (pay: boolean, amount: number, reason:
   )
 }
 
+function MortgageByValue({ onSend }: { onSend: (value: number, label: string) => void }) {
+  const app = useStore()
+  const c = app.state!.config
+  const [value, setValue] = useState(0)
+  const [label, setLabel] = useState('')
+  return (
+    <div style={{ ...pickerStyle, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <TextInput label="Qual propriedade" value={label} onChange={(v) => setLabel(v.slice(0, 40))} />
+      <MoneyInput label="Valor da propriedade (escritura)" value={value} onChange={setValue} />
+      {value > 0 && <div className="caption">Você recebe {money(R.freeMortgageReceive(app.state!, value))} ({c.mortgageReceivePct}%). Para quitar: {money(R.freeMortgagePayoff(app.state!, value))} ({c.mortgagePayoffPct}%).</div>}
+      <button className="btn-gold" disabled={value <= 0} onClick={() => onSend(value, label)}>Enviar pedido</button>
+    </div>
+  )
+}
+
+function FreeAuction({ onStart }: { onStart: (label: string, minBid: number) => void }) {
+  const [label, setLabel] = useState('')
+  const [minBid, setMinBid] = useState(0)
+  return (
+    <div style={{ ...pickerStyle, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <TextInput label="O que vai a leilão" value={label} onChange={(v) => setLabel(v.slice(0, 40))} />
+      <MoneyInput label="Lance mínimo (opcional)" value={minBid} onChange={setMinBid} />
+      <button className="btn-gold" disabled={!label.trim()} onClick={() => onStart(label.trim(), minBid)}>Abrir leilão</button>
+    </div>
+  )
+}
+
 function AuctionBox() {
   const app = useStore()
   const s = app.state!
   const a = s.auction!
   const me = s.players.find((p) => p.id === app.myId)!
-  const d = R.deed(s, a.deedId)
-  const [bid, setBid] = useState(a.highestBid + 10_000)
+  const d = a.deedId ? R.deed(s, a.deedId) : null
+  const [bid, setBid] = useState(Math.max(a.highestBid + 10_000, a.minBid ?? 0))
   return (
     <div className="panel gold" style={{ marginTop: 16, padding: 16 }}>
       <div className="overline" style={{ color: 'var(--gold)' }}>Leilão aberto</div>
-      <div className="title" style={{ marginTop: 4 }}>{d.name}</div>
-      <div className="caption">Preço de tabela {money(d.price)} · lance atual {money(a.highestBid)}{a.highestBidderId ? ` de ${nameOf(s, a.highestBidderId)}` : ''}</div>
+      <div className="title" style={{ marginTop: 4 }}>{R.auctionName(s, a)}</div>
+      <div className="caption">{d ? `Preço de tabela ${money(d.price)}` : a.minBid ? `Lance mínimo ${money(a.minBid)}` : 'Sem lance mínimo'} · lance atual {money(a.highestBid)}{a.highestBidderId ? ` de ${nameOf(s, a.highestBidderId)}` : ''}</div>
       <div style={{ marginTop: 10, display: 'flex', gap: 8, alignItems: 'flex-end' }}>
         <div style={{ flex: 1 }}><MoneyInput label="Seu lance" value={bid} onChange={setBid} /></div>
         <button className="btn-gold sm" style={{ height: 48 }} onClick={() => app.dispatch({ t: 'bid', amount: bid })}>Dar lance</button>

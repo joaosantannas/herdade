@@ -17,7 +17,7 @@ export function ChargeScreen() {
   const desk = useDesk()
   const s = app.state!
   const mine = ownedBy(s, app.myId).map((o) => R.deed(s, o.deedId)).sort((a, b) => a.position - b.position)
-  const [reason, setReason] = useState<Reason>('rent')
+  const [reason, setReason] = useState<Reason>(s.config.moneyOnly ? 'other' : 'rent')
   const [deedId, setDeedId] = useState<string | null>(null)
   const [dice, setDice] = useState(0)
   const [manual, setManual] = useState<number | null>(null)
@@ -98,12 +98,12 @@ export function ChargeScreen() {
       <TopBar title="Cobrar" onBack={cancelAndBack} />
       <div className={desk ? 'charge-desk' : 'contents'}>
       <div className={desk ? '' : 'contents'}>
-      <div role="group" aria-label="Motivo" style={{ marginTop: 24, display: 'flex', gap: 8 }}>
+      {!s.config.moneyOnly && <div role="group" aria-label="Motivo" style={{ marginTop: 24, display: 'flex', gap: 8 }}>
         {([['rent', 'Aluguel'], ['company', 'Companhia'], ['other', 'Outro valor']] as const).map(([k, l]) => (
           <button key={k} aria-pressed={reason === k} className={'chip' + (reason === k ? ' sel' : '')} disabled={!!charge?.payerId}
             onClick={() => { setReason(k); setManual(null); setDeedId(null) }}>{l}</button>
         ))}
-      </div>
+      </div>}
 
       {reason !== 'other' && (
         selected && desk ? (
@@ -320,7 +320,7 @@ export function PayScreen({ chargeId }: { chargeId: string }) {
           <KeyValue k="Saldo após pagar" v={after >= 0 ? money(after) : 'insuficiente'} strong />
         </div>
       </div>
-      {after < 0 && <p className="caption neg" style={{ marginTop: 12 }}>Seu saldo não cobre este valor. Hipoteque ou negocie para levantar {money(-after)} e volte para pagar: a cobrança fica esperando no seu painel.</p>}
+      {after < 0 && <p className="caption neg" style={{ marginTop: 12 }}>Seu saldo não cobre este valor. {s.config.moneyOnly ? (s.config.mortgageEnabled ? 'Hipoteque para levantar' : 'Faltam') : 'Hipoteque ou negocie para levantar'} {money(-after)}{s.config.moneyOnly && !s.config.mortgageEnabled ? '.' : ' e volte para pagar.'} A cobrança fica esperando no seu painel.</p>}
 
       <div className="grow" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, minHeight: 160 }}>
         {after >= 0 ? (
@@ -329,10 +329,13 @@ export function PayScreen({ chargeId }: { chargeId: string }) {
             <div className="body" style={{ fontWeight: 500 }}>Segure para confirmar</div>
           </>
         ) : (
+          s.config.moneyOnly ? (
+            s.config.mortgageEnabled ? <button className="btn-gold" onClick={() => app.go({ name: 'bank' })}>Hipotecar</button> : null
+          ) : (
           <div style={{ width: '100%', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
             <button className="btn-gold" onClick={() => app.go({ name: 'bank' })}>Hipotecar</button>
             <button className="btn-gold" onClick={() => app.go({ name: 'deals' })}>Negociar</button>
-          </div>
+          </div>)
         )}
       </div>
       <button className="btn-secondary" onClick={() => app.dispatch({ t: 'rejectCharge', chargeId: c.id })}>Recusar cobrança</button>

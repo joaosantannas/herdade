@@ -78,6 +78,8 @@ export interface GameConfig {
   maxPlayers: number
   /** Mesa de teste: um jogador só, sem internet, banqueiro aprova os próprios pedidos. */
   sandbox?: boolean
+  /** Apenas transações financeiras: sem imóveis, construções, negociação, Detenção nem falência. */
+  moneyOnly?: boolean
 }
 
 export const defaultConfig = (): GameConfig => ({
@@ -151,6 +153,9 @@ export type BankOp =
   | { t: 'mortgage'; deedId: string }
   | { t: 'unmortgage'; deedId: string }
   | { t: 'bail' }
+  /** Modo só transações: hipoteca da escritura de papel pelo valor digitado. */
+  | { t: 'mortgageValue'; value: Money; label: string }
+  | { t: 'unmortgageValue'; mortgageId: string }
   | { t: 'payBank'; amount: Money; reason: string }
   | { t: 'receiveFromBank'; amount: Money; reason: string }
 
@@ -193,7 +198,9 @@ export interface Proposal {
 export type PromissoryStatus = 'PROPOSED' | 'ACTIVE' | 'PAID' | 'REJECTED'
 export interface Promissory { id: string; debtorId: string; creditorId: string; amount: Money; dueRound: number; status: PromissoryStatus }
 
-export interface Auction { deedId: string; highestBid: Money; highestBidderId: string | null }
+export interface Auction { deedId?: string; /** Modo só transações: o que o banqueiro está leiloando. */ label?: string; minBid?: Money; highestBid: Money; highestBidderId: string | null }
+/** Hipoteca pelo valor digitado (modo só transações). */
+export interface FreeMortgage { id: string; playerId: string; label: string; value: Money; received: Money; payoff: Money; open: boolean }
 
 export type Phase = 'LOBBY' | 'PLAYING' | 'ENDED'
 
@@ -216,6 +223,7 @@ export interface GameState {
   auction: Auction | null
   /** Propriedades esperando a vez de ir a leilão (de quem declarou falência). */
   auctionQueue?: string[]
+  freeMortgages?: FreeMortgage[]
   winnerId: string | null
   endedByBanker: boolean
   version: number

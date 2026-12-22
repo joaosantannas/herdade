@@ -113,3 +113,10 @@ export function ranking(s: GameState) {
     .map((p) => ({ player: p, value: patrimony(s, p.id) }))
     .sort((a, b) => Number(a.player.bankrupt) - Number(b.player.bankrupt) || b.value - a.value)
 }
+
+/** Nome do que está em leilão. */
+export function auctionName(s: GameState, a: { deedId?: string; label?: string }): string {
+  return a.deedId ? deed(s, a.deedId).name : a.label || 'Leilão'
+}
+export const freeMortgageReceive = (s: GameState, value: Money) => Math.floor((value * s.config.mortgageReceivePct) / 100)
+export const freeMortgagePayoff = (s: GameState, value: Money) => Math.ceil((value * s.config.mortgagePayoffPct) / 100)

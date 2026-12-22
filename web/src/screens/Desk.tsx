@@ -40,10 +40,11 @@ export function DeskShell({ children, wide }: { children: ReactNode; wide: boole
           <span style={{ fontFamily: 'var(--display)', fontSize: 26, color: 'var(--gold)' }}>Herdade</span>
         </div>
         <nav aria-label="Navegação principal" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          {NAV.filter(([id]) => !me.bankrupt || (id !== 'deals' && id !== 'realty' && id !== 'build' && (id !== 'bank' || me.isBanker))).map(([id, label, Icon]) => (
+          {NAV.filter(([id]) => !(s.config.moneyOnly && (id === 'estate' || id === 'deals' || id === 'realty' || id === 'build')))
+            .filter(([id]) => !me.bankrupt || (id !== 'deals' && id !== 'realty' && id !== 'build' && (id !== 'bank' || me.isBanker))).map(([id, label, Icon]) => (
             <Fragment key={id}>
-              {id === 'settings' && !me.bankrupt && !me.jail && s.phase === 'PLAYING' && <JailNav />}
-              {id === 'settings' && !me.bankrupt && !s.config.sandbox && s.phase === 'PLAYING' && (
+              {id === 'settings' && !me.bankrupt && !me.jail && !s.config.moneyOnly && s.phase === 'PLAYING' && <JailNav />}
+              {id === 'settings' && !me.bankrupt && !s.config.sandbox && !s.config.moneyOnly && s.phase === 'PLAYING' && (
                 <button className={'desk-nav danger' + (name === 'bankruptcy' ? ' on' : '')} onClick={() => app.replace({ name: 'bankruptcy' })}>
                   <IClose size={20} />Declarar falência
                 </button>
@@ -84,7 +85,7 @@ function TableAside() {
     </button>
   )
   const forMe = [
-    ...(s.auction && !me.bankrupt ? [card('auction', `Leilão aberto · ${R.deed(s, s.auction.deedId).name}`, s.auction.highestBidderId ? `Lance atual ${money(s.auction.highestBid)} de ${nameOf(s, s.auction.highestBidderId)}` : 'Ainda sem lances', 'Dar lance', () => app.go({ name: 'bank' }), true)] : []),
+    ...(s.auction && !me.bankrupt ? [card('auction', `Leilão aberto · ${R.auctionName(s, s.auction)}`, s.auction.highestBidderId ? `Lance atual ${money(s.auction.highestBid)} de ${nameOf(s, s.auction.highestBidderId)}` : 'Ainda sem lances', 'Dar lance', () => app.go({ name: 'bank' }), true)] : []),
     ...charges.map((c) => card(c.id, `Cobrança de ${nameOf(s, c.receiverId)}`, `${money(c.amount)} · ${c.reason}`, 'Pagar', () => app.go({ name: 'pay', chargeId: c.id }), true)),
     ...incoming.map((p) => card(p.id, `Proposta de ${nameOf(s, p.fromId)}`, p.counterOf ? 'Contraproposta' : 'Toque para ver o que ele oferece', 'Ver proposta', () => app.go({ name: 'deals' }))),
   ]
@@ -94,7 +95,7 @@ function TableAside() {
         <div className="overline" style={{ marginBottom: 8 }}>Mesa</div>
         <div className="panel">
           {others.map((p) => (
-            <button key={p.id} className="row" disabled={p.bankrupt || me.bankrupt} onClick={() => app.go({ name: 'newDeal', toId: p.id })} aria-label={`${p.name}, ${money(p.balance)}. Propor negócio`}>
+            <button key={p.id} className="row" disabled={p.bankrupt || me.bankrupt || !!s.config.moneyOnly} onClick={() => app.go({ name: 'newDeal', toId: p.id })} aria-label={`${p.name}, ${money(p.balance)}${s.config.moneyOnly ? '' : '. Propor negócio'}`}>
               <Dot color={playerColor(p.colorIndex)} />
               <span className="fill" style={{ display: 'flex', flexDirection: p.bankrupt ? 'column' : 'row', gap: p.bankrupt ? 2 : 6, alignItems: p.bankrupt ? 'flex-start' : 'center', flexWrap: 'wrap' }}>
                 <span className="body" style={{ color: p.bankrupt ? 'var(--ink-muted)' : undefined }}>

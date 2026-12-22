@@ -47,7 +47,7 @@ export function ConfigureScreen() {
   const [cfg, setCfg] = useState<GameConfig>(inLobby ? app.state!.config : app.draftConfig)
   const pickBoard = (id: string) => {
     const b = boardById(id)
-    setCfg({ ...cfg, boardId: id, startMoney: b.startMoney, salary: b.salary, bail: b.bail, maxJailRounds: b.maxJailRounds })
+    setCfg({ ...cfg, moneyOnly: false, boardId: id, startMoney: b.startMoney, salary: b.salary, bail: b.bail, maxJailRounds: b.maxJailRounds })
   }
   const stock = (p: StockPreset) => setCfg(withStock(cfg, p))
   const confirm = () => {
@@ -65,13 +65,16 @@ export function ConfigureScreen() {
       <div className="overline" style={{ marginTop: 20 }}>Tabuleiro</div>
       <div role="group" aria-label="Tabuleiro" style={{ marginTop: 8, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
         {boards.map((b) => (
-          <button key={b.id} aria-pressed={cfg.boardId === b.id} className={'choice' + (cfg.boardId === b.id ? ' sel' : '')} onClick={() => pickBoard(b.id)}>
+          <button key={b.id} aria-pressed={!cfg.moneyOnly && cfg.boardId === b.id} className={'choice' + (!cfg.moneyOnly && cfg.boardId === b.id ? ' sel' : '')} onClick={() => pickBoard(b.id)}>
             {boardLabel(b.id, b.name)}
           </button>
         ))}
-        <button className="choice" aria-disabled="true" style={{ color: 'var(--ink-muted)' }} onClick={() => app.say('Tabuleiro personalizado: em breve')}>Personalizado<small>em breve</small></button>
+        <button aria-pressed={!!cfg.moneyOnly} className={'choice' + (cfg.moneyOnly ? ' sel' : '')}
+          onClick={() => !cfg.moneyOnly && setCfg({ ...cfg, moneyOnly: true, mortgageEnabled: false, auctionEnabled: false })}>Apenas<br />transações<small>só dinheiro</small></button>
       </div>
+      {cfg.moneyOnly && <p className="caption" style={{ marginTop: 8 }}>Só as transações de dinheiro entre jogadores e com o banco. Imobiliária, Construtora, Negociar, Detenção e falência ficam desligadas.</p>}
 
+      {!cfg.moneyOnly && <>
       <div className="overline" style={{ marginTop: 20 }}>Estoque de construções</div>
       <div role="group" aria-label="Estoque de construções" style={{ marginTop: 8, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
         <button aria-pressed={cfg.stockPreset === 'UNLIMITED'} className={'choice' + (cfg.stockPreset === 'UNLIMITED' ? ' sel' : '')} style={{ minHeight: 64 }} onClick={() => stock('UNLIMITED')}>Banco Imob.<small>sem limite</small></button>
@@ -84,17 +87,18 @@ export function ConfigureScreen() {
           <TextInput label="Hotéis" inputMode="numeric" value={String(cfg.hotelStock ?? '')} onChange={(v) => setCfg({ ...cfg, hotelStock: Number(v.replace(/\D/g, '')) || 0 })} />
         </div>
       )}
+      </>}
 
       <div className="panel" style={{ marginTop: 20 }}>
         <EditableRow label="Saldo inicial" value={cfg.startMoney} onChange={(v) => setCfg({ ...cfg, startMoney: v })} />
         <EditableRow label="Pró-labore no Início" value={cfg.salary} onChange={(v) => setCfg({ ...cfg, salary: v })} />
-        <EditableRow label="Fiança da Detenção" value={cfg.bail} onChange={(v) => setCfg({ ...cfg, bail: v })} />
+        {!cfg.moneyOnly && <EditableRow label="Fiança da Detenção" value={cfg.bail} onChange={(v) => setCfg({ ...cfg, bail: v })} />}
         <div className="row" style={{ padding: '10px 16px' }}>
-          <div className="fill"><div className="body">Hipoteca</div><div className="caption">Recebe {cfg.mortgageReceivePct}% · quita com {cfg.mortgagePayoffPct}%</div></div>
+          <div className="fill"><div className="body">Hipoteca</div><div className="caption">{cfg.moneyOnly ? `Recebe ${cfg.mortgageReceivePct}% do valor digitado · quita com ${cfg.mortgagePayoffPct}%` : `Recebe ${cfg.mortgageReceivePct}% · quita com ${cfg.mortgagePayoffPct}%`}</div></div>
           <Switch label="Hipoteca" checked={cfg.mortgageEnabled} onChange={(v) => setCfg({ ...cfg, mortgageEnabled: v })} />
         </div>
         <div className="row" style={{ padding: '10px 16px' }}>
-          <div className="fill"><div className="body">Leilão</div><div className="caption">Propriedade recusada vai a lance</div></div>
+          <div className="fill"><div className="body">Leilão</div><div className="caption">{cfg.moneyOnly ? 'O banqueiro leiloa o que quiser' : 'Propriedade recusada vai a lance'}</div></div>
           <Switch label="Leilão" checked={cfg.auctionEnabled} onChange={(v) => setCfg({ ...cfg, auctionEnabled: v })} />
         </div>
       </div>
@@ -218,7 +222,7 @@ export function LobbyScreen() {
           </div>
         ))}
       </div>
-      <div className="caption" style={{ marginTop: 8 }}>{board.name}</div>
+      <div className="caption" style={{ marginTop: 8 }}>{s.config.moneyOnly ? 'Apenas transações financeiras' : board.name}</div>
     </>
   )
   const actions = me?.isBanker ? (

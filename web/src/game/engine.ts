@@ -1,6 +1,7 @@
 // O motor de regras. Função pura: recebe o estado, quem age e a ação; devolve o novo estado
 // ou lança GameError com uma mensagem pronta para mostrar. Só o navegador do banqueiro (o cofre) executa.
 import {
+  type FreeMortgage,
   BANK_ID, type Auction, type BankOp, type BankRequest, type Charge, type ChargeStatus, type Debt,
   type GameConfig, type GameState, type LuckCard, type MortgageChoice, type Offer, type Ownership,
   type PayVia, type Player, type Promissory, type Proposal, type TxnKind,
@@ -35,7 +36,7 @@ export type Action =
   | { t: 'proposePromissory'; creditorId: string; amount: number; dueRound: number }
   | { t: 'respondPromissory'; promissoryId: string; accept: boolean }
   | { t: 'payPromissory'; promissoryId: string }
-  | { t: 'startAuction'; deedId: string }
+  | { t: 'startAuction'; deedId?: string; label?: string; minBid?: number }
   | { t: 'bid'; amount: number }
   | { t: 'closeAuction' }
   | { t: 'declareBankruptcy' }
@@ -79,11 +80,19 @@ function join(s: GameState, id: string, name: string): GameState {
   return { ...s, players: [...s.players, p] }
 }
 
+/** Ações desligadas no modo Apenas transações financeiras. */
+const MONEY_ONLY_BLOCKED = new Set<Action['t']>([
+  'propose', 'respondProposal', 'closeDeal', 'cancelProposal', 'useCompraLivre', 'goToJail', 'leaveJailByDoubles', 'jailAttemptFailed',
+  'useHabeasCorpus', 'payDebts', 'proposePromissory', 'respondPromissory', 'payPromissory', 'declareBankruptcy',
+])
+const MONEY_ONLY_OPS = new Set<BankOp['t']>(['salary', 'payBank', 'receiveFromBank', 'mortgageValue', 'unmortgageValue'])
+
 class Ctx {
   constructor(public s: GameState, readonly actorId: string, readonly now: number) {}
   get actor() { return player(this.s, this.actorId) }
 
   apply(a: Action): GameState {
+    if (this.s.config.moneyOnly && MONEY_ONLY_BLOCKED.has(a.t)) fail('Esta mesa é só de transações financeiras')
     switch (a.t) {
       case 'join': break
       case 'updateConfig': this.updateConfig(a.config); break
@@ -111,7 +120,7 @@ class Ctx {
       case 'proposePromissory': this.proposePromissory(a.creditorId, a.amount, a.dueRound); break
       case 'respondPromissory': this.respondPromissory(a.promissoryId, a.accept); break
       case 'payPromissory': this.payPromissory(a.promissoryId); break
-      case 'startAuction': this.startAuction(a.deedId); break
+      case 'startAuction': this.startAuction(a.deedId, a.label, a.minBid); break
       case 'bid': this.bid(a.amount); break
       case 'closeAuction': this.closeAuction(); break
       case 'declareBankruptcy': this.declareBankruptcy(); break
@@ -152,7 +161,7 @@ class Ctx {
       this.log(from, to, amount, kind, desc, via)
       return true
     }
-    return fail(from === this.actorId ? 'Saldo insuficiente. Hipoteque ou negocie antes de pagar.' : `${nameOf(this.s, from)} não tem saldo suficiente`)
+    return fail(from === this.actorId ? (this.s.config.moneyOnly ? 'Saldo insuficiente.' : 'Saldo insuficiente. Hipoteque ou negocie antes de pagar.') : `${nameOf(this.s, from)} não tem saldo suficiente`)
   }
   /** Para o que exige dinheiro em mãos (comprar, construir). */
   payNow(from: string, to: string, amount: number, kind: TxnKind, desc: string) {
@@ -292,6 +301,7 @@ class Ctx {
   // ---------- cobranças ----------
 
   createCharge(a: Extract<Action, { t: 'createCharge' }>) {
+    if (this.s.config.moneyOnly && a.deedId) fail('Esta mesa é só de transações financeiras')
     if (!(a.amount > 0)) fail('Informe um valor')
     if (a.payerId === this.actorId) fail('Você não pode cobrar de si mesmo')
     if (a.payerId && player(this.s, a.payerId).bankrupt) fail('Jogador fora da partida')
@@ -357,7 +367,18 @@ class Ctx {
   validateOp(playerId: string, op: BankOp) {
     const p = player(this.s, playerId)
     const cfg = this.s.config
+    if (cfg.moneyOnly && !MONEY_ONLY_OPS.has(op.t)) fail('Esta mesa é só de transações financeiras')
+    if (!cfg.moneyOnly && (op.t === 'mortgageValue' || op.t === 'unmortgageValue')) fail('Operação indisponível nesta mesa')
     switch (op.t) {
+      case 'mortgageValue':
+        if (!cfg.mortgageEnabled) fail('Hipoteca desligada nesta partida')
+        if (!(op.value > 0)) fail('Informe o valor da propriedade')
+        return
+      case 'unmortgageValue': {
+        const m = (this.s.freeMortgages ?? []).find((x) => x.id === op.mortgageId && x.playerId === playerId && x.open) ?? fail('Hipoteca não encontrada')
+        if (p.balance < m.payoff) fail('Saldo insuficiente')
+        return
+      }
       case 'salary': return
       case 'card': {
         const c = R.card(this.s, op.number) ?? fail('Carta não encontrada')
@@ -438,6 +459,19 @@ class Ctx {
         return
       case 'payBank': this.pay(playerId, BANK_ID, op.amount, 'OTHER', op.reason); return
       case 'receiveFromBank': this.pay(BANK_ID, playerId, op.amount, 'OTHER', op.reason); return
+      case 'mortgageValue': {
+        const label = op.label.trim().slice(0, 40) || 'propriedade'
+        const m: FreeMortgage = { id: this.newId('h'), playerId, label, value: Math.floor(op.value), received: R.freeMortgageReceive(this.s, op.value), payoff: R.freeMortgagePayoff(this.s, op.value), open: true }
+        this.s = { ...this.s, freeMortgages: [...(this.s.freeMortgages ?? []), m] }
+        this.pay(BANK_ID, playerId, m.received, 'MORTGAGE', `Hipoteca de ${label}`)
+        return
+      }
+      case 'unmortgageValue': {
+        const m = this.s.freeMortgages!.find((x) => x.id === op.mortgageId)!
+        this.payNow(playerId, BANK_ID, m.payoff, 'UNMORTGAGE', `Quitou a hipoteca de ${m.label}`)
+        this.s = { ...this.s, freeMortgages: this.s.freeMortgages!.map((x) => (x.id === m.id ? { ...x, open: false } : x)) }
+        return
+      }
     }
   }
 
@@ -658,17 +692,26 @@ class Ctx {
 
   // ---------- leilão ----------
 
-  startAuction(deedId: string) {
+  startAuction(deedId?: string, label?: string, minBid?: number) {
     this.requireBanker()
     if (!this.s.config.auctionEnabled) fail('Leilão desligado nesta partida')
     if (this.s.auction) fail('Já há um leilão aberto')
-    if (ownership(this.s, deedId)) fail('Esta propriedade já tem dono')
-    const a: Auction = { deedId, highestBid: 0, highestBidderId: null }
+    let a: Auction
+    if (this.s.config.moneyOnly) {
+      const name = (label ?? '').trim().slice(0, 40)
+      if (!name) fail('Diga o que está sendo leiloado')
+      a = { label: name, minBid: minBid && minBid > 0 ? Math.floor(minBid) : undefined, highestBid: 0, highestBidderId: null }
+    } else {
+      const id = deedId ?? fail('Escolha a propriedade')
+      if (ownership(this.s, id)) fail('Esta propriedade já tem dono')
+      a = { deedId: id, highestBid: 0, highestBidderId: null }
+    }
     this.s = { ...this.s, auction: a }
   }
   bid(amount: number) {
     const a = this.s.auction ?? fail('Não há leilão aberto')
     if (amount <= a.highestBid) fail(`O lance precisa superar ${a.highestBid}`)
+    if (a.minBid && amount < a.minBid) fail(`O lance mínimo é ${a.minBid}`)
     if (this.actor.bankrupt) fail('Quem declarou falência não dá lance')
     if (amount > this.actor.balance) fail('Saldo insuficiente')
     this.s = { ...this.s, auction: { ...a, highestBid: amount, highestBidderId: this.actorId } }
@@ -677,7 +720,9 @@ class Ctx {
     this.requireBanker()
     const a = this.s.auction ?? fail('Não há leilão aberto')
     this.s = { ...this.s, auction: null }
-    if (a.highestBidderId) {
+    if (a.highestBidderId && !a.deedId) {
+      this.payNow(a.highestBidderId, BANK_ID, a.highestBid, 'OTHER', `Arrematou ${a.label} em leilão`)
+    } else if (a.highestBidderId && a.deedId) {
       const d = R.deed(this.s, a.deedId)
       this.payNow(a.highestBidderId, BANK_ID, a.highestBid, 'BUY', `Arrematou ${d.name} em leilão`)
       this.setOwnership({ deedId: d.id, ownerId: a.highestBidderId, level: 0, mortgaged: false }, d.id)

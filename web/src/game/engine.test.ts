@@ -236,4 +236,42 @@ describe('depois da falência', () => {
     expect(s.requests[s.requests.length - 1].status).toBe('APPROVED')
     expect(() => reduce(s, 'bk', { t: 'requestBank', op: { t: 'salary' } }, 6)).toThrow(GameError)
   })
+
+  it('mesa só de transações: bloqueia imóveis, negócios, Detenção e falência', () => {
+    let s = started({ ...defaultConfig(), moneyOnly: true, mortgageEnabled: true, auctionEnabled: true })
+    const deedId = R.board(s).deeds[0].id
+    expect(() => act(s, 'a', { t: 'requestBank', op: { t: 'buy', deedId } })).toThrow(GameError)
+    expect(() => act(s, 'a', { t: 'goToJail', reason: 'casa' })).toThrow(GameError)
+    expect(() => act(s, 'a', { t: 'declareBankruptcy' })).toThrow(GameError)
+    expect(() => act(s, 'm', { t: 'startAuction', deedId })).toThrow(GameError)
+    // Dinheiro entre jogadores e com o banco continua.
+    s = act(s, 'a', { t: 'createCharge', amount: 50_000, reason: 'Cobrança', payerId: 'b' })
+    s = act(s, 'b', { t: 'payCharge', chargeId: last(s.charges).id })
+    expect(player(s, 'a').balance).toBe(2_608_000)
+    s = approveLast(act(s, 'a', { t: 'requestBank', op: { t: 'salary' } }))
+    expect(player(s, 'a').balance).toBe(2_808_000)
+  })
+
+  it('mesa só de transações: hipoteca pelo valor digitado e leilão livre', () => {
+    let s = started({ ...defaultConfig(), moneyOnly: true, mortgageEnabled: true, auctionEnabled: true })
+    s = approveLast(act(s, 'a', { t: 'requestBank', op: { t: 'mortgageValue', value: 200_000, label: 'Av. Paulista' } }))
+    expect(player(s, 'a').balance).toBe(2_558_000 + 180_000)
+    const h = last(s.freeMortgages!)
+    expect(h).toMatchObject({ label: 'Av. Paulista', payoff: 220_000, open: true })
+    s = approveLast(act(s, 'a', { t: 'requestBank', op: { t: 'unmortgageValue', mortgageId: h.id } }))
+    expect(player(s, 'a').balance).toBe(2_558_000 - 40_000)
+    expect(last(s.freeMortgages!).open).toBe(false)
+
+    s = act(s, 'm', { t: 'startAuction', label: 'Lote da praia', minBid: 100_000 })
+    expect(() => act(s, 'b', { t: 'bid', amount: 50_000 })).toThrow(GameError)
+    s = act(s, 'b', { t: 'bid', amount: 120_000 })
+    s = act(s, 'm', { t: 'closeAuction' })
+    expect(player(s, 'b').balance).toBe(2_558_000 - 120_000)
+    expect(s.ownerships).toHaveLength(0)
+  })
+
+  it('hipoteca pelo valor só existe na mesa só de transações', () => {
+    const s = started()
+    expect(() => approveLast(act(s, 'a', { t: 'requestBank', op: { t: 'mortgageValue', value: 1, label: 'x' } }))).toThrow(GameError)
+  })
 })
