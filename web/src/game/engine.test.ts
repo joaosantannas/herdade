@@ -156,3 +156,24 @@ describe('motor de regras', () => {
     expect(s.winnerId).toBe('a')
   })
 })
+
+describe('mesa de teste', () => {
+  it('começa com um jogador e o banqueiro aprova os próprios pedidos', () => {
+    let s = newGame('g', '123456', { ...defaultConfig(), sandbox: true })
+    s = reduce(s, 'me', { t: 'join', name: 'Marlon' }, 1)
+    s = reduce(s, 'me', { t: 'start' }, 2)
+    expect(s.phase).toBe('PLAYING')
+    s = reduce(s, 'me', { t: 'requestBank', op: { t: 'salary' } }, 3)
+    const before = player(s, 'me').balance
+    s = reduce(s, 'me', { t: 'decideRequest', requestId: s.requests[0].id, approve: true }, 4)
+    expect(player(s, 'me').balance).toBe(before + s.config.salary)
+  })
+  it('numa mesa normal o banqueiro não aprova os próprios pedidos', () => {
+    let s = newGame('g', '123456', defaultConfig())
+    s = reduce(s, 'me', { t: 'join', name: 'Marlon' }, 1)
+    s = reduce(s, 'b', { t: 'join', name: 'Ana' }, 1)
+    s = reduce(s, 'me', { t: 'start' }, 2)
+    s = reduce(s, 'me', { t: 'requestBank', op: { t: 'salary' } }, 3)
+    expect(() => reduce(s, 'me', { t: 'decideRequest', requestId: s.requests[0].id, approve: true }, 4)).toThrow(GameError)
+  })
+})

@@ -71,7 +71,9 @@ export class HostSession extends Base {
     this.state = resume ?? newGame(crypto.randomUUID(), this.tableCode, config!)
     if (!resume) this.apply(myId, { t: 'join', name: myName })
     this.persist()
-    this.open()
+    // Mesa de teste: fica só neste aparelho, sem conexão.
+    if (this.state.config.sandbox) this.setStatus('online')
+    else this.open()
   }
 
   private open(attempt = 0) {

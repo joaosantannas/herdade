@@ -49,7 +49,7 @@ export function BankScreen() {
   const me = s.players.find((p) => p.id === app.myId)!
   const [open, setOpen] = useState<string | null>(null)
   const toggle = (id: string) => setOpen(open === id ? null : id)
-  const request = (op: BankOp) => { app.dispatch({ t: 'requestBank', op }); setOpen(null); app.say(me.isBanker ? 'Pedido enviado para outro jogador aprovar' : 'Pedido enviado ao banqueiro') }
+  const request = (op: BankOp) => { app.dispatch({ t: 'requestBank', op }); setOpen(null); app.say(sentMsg(s, me.isBanker)) }
   const pendingForMe = pendingApprovalsFor(s, app.myId)
   const mine = s.requests.filter((r) => r.playerId === app.myId && r.status === 'PENDING')
   const owned = ownedBy(s, app.myId)
@@ -59,7 +59,7 @@ export function BankScreen() {
     <div className="screen">
       <TopBar title="Banco" right={me.isBanker ? <span className="seal">Você é o banqueiro</span> : undefined} />
       <h1 className="heading" style={{ marginTop: 20 }}>Operações com o banco</h1>
-      <p className="caption">{me.isBanker ? 'Seus pedidos são aprovados por outro jogador.' : 'Cada pedido vai para o banqueiro aprovar.'}</p>
+      <p className="caption">{s.config.sandbox ? 'Mesa de teste: você mesmo aprova seus pedidos.' : me.isBanker ? 'Seus pedidos são aprovados por outro jogador.' : 'Cada pedido vai para o banqueiro aprovar.'}</p>
 
       {pendingForMe.length > 0 && (
         <button className="alert" style={{ marginTop: 16 }} onClick={() => app.go({ name: 'approvals' })}>
@@ -348,7 +348,7 @@ export function BuildScreen({ deedId }: { deedId?: string }) {
           </label>
           {blocked && <p className="caption neg" style={{ marginTop: 10 }}>{why}</p>}
           <div className="grow" style={{ minHeight: 20 }} />
-          <button className="btn-primary" disabled={!!blocked} onClick={() => { app.dispatch({ t: 'requestBank', op: { t: 'build', deedId: d.id, viaBuilderSpace: builder } }); app.say(me.isBanker ? 'Pedido enviado para outro jogador aprovar' : 'Pedido enviado ao banqueiro') }}>
+          <button className="btn-primary" disabled={!!blocked} onClick={() => { app.dispatch({ t: 'requestBank', op: { t: 'build', deedId: d.id, viaBuilderSpace: builder } }); app.say(sentMsg(s, me.isBanker)) }}>
             Construir {next.name.toLowerCase()} · {money(next.buildCost)}
           </button>
           <p className="caption center" style={{ marginTop: 8 }}>O banqueiro aprova antes de a obra valer.</p>
@@ -375,7 +375,7 @@ export function BuyConfirmScreen({ deedId, free }: { deedId: string; free: boole
   const confirm = () => {
     app.dispatch({ t: 'requestBank', op: { t: 'buy', deedId, viaFreeBuySpace: free } })
     app.back()
-    app.say(me.isBanker ? 'Pedido enviado para outro jogador aprovar' : 'Pedido enviado ao banqueiro')
+    app.say(sentMsg(s, me.isBanker))
   }
   return (
     <div className="screen">
@@ -417,7 +417,7 @@ export function BuyConfirmScreen({ deedId, free }: { deedId: string; free: boole
           <>
             <HoldButton label={`Segure para confirmar a compra de ${d.name} por ${money(d.price)}`} onConfirm={confirm} />
             <div className="body" style={{ fontWeight: 500 }}>Segure para confirmar</div>
-            <div className="caption">{me.isBanker ? 'Outro jogador aprova' : 'O banqueiro aprova'} antes de a compra valer.</div>
+            <div className="caption">{s.config.sandbox ? 'Na mesa de teste, você mesmo aprova' : me.isBanker ? 'Outro jogador aprova' : 'O banqueiro aprova'} antes de a compra valer.</div>
           </>
         ) : null}
       </div>
@@ -436,4 +436,9 @@ function inkOn(hex: string) {
   const dark = (L + 0.05) / (lum('#0E1512') + 0.05)
   const light = (lum('#F2EDE3') + 0.05) / (L + 0.05)
   return dark >= light ? '#0E1512' : '#F2EDE3'
+}
+
+function sentMsg(s: GameState, isBanker: boolean) {
+  if (s.config.sandbox) return 'Pedido enviado. Aprove em “pedidos aguardando sua aprovação”'
+  return isBanker ? 'Pedido enviado para outro jogador aprovar' : 'Pedido enviado ao banqueiro'
 }

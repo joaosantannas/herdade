@@ -86,6 +86,15 @@ class AppStore {
     this.replace({ name: 'lobby' })
   }
 
+  /** Mesa de teste com um jogador só, neste aparelho. */
+  experiment() {
+    this.leave(false)
+    const session = new HostSession(this.myId, this.myName || 'Você', (m) => this.say(m), { ...defaultConfig(), sandbox: true })
+    this.attach(session)
+    session.dispatch({ t: 'start' })
+    this.replace({ name: 'panel' })
+  }
+
   join(code: string) {
     this.leave(false)
     save(LS.client, code)

@@ -28,7 +28,7 @@ export function Tabs({ current }: { current: 'panel' | 'statement' | 'estate' | 
 
 export function pendingApprovalsFor(s: GameState, me: string) {
   const amBanker = s.players.find((p) => p.id === me)?.isBanker
-  return s.requests.filter((r) => r.status === 'PENDING' && (s.players.find((p) => p.id === r.playerId)?.isBanker ? r.playerId !== me : amBanker))
+  return s.requests.filter((r) => r.status === 'PENDING' && (s.players.find((p) => p.id === r.playerId)?.isBanker ? r.playerId !== me || !!s.config.sandbox : amBanker))
 }
 
 /** 2 · Painel (e 13 · Detenção, que é um estado do painel). */
@@ -52,7 +52,7 @@ export function PanelScreen() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <span className="panel-monogram"><Monogram /></span>
           <div>
-            <div style={{ fontSize: 13, lineHeight: '18px', fontWeight: 600 }}>Partida de {s.players.find((p) => p.isBanker)?.name}</div>
+            <div style={{ fontSize: 13, lineHeight: '18px', fontWeight: 600 }}>{s.config.sandbox ? 'Mesa de teste' : `Partida de ${s.players.find((p) => p.isBanker)?.name}`}</div>
             <div style={{ fontSize: 12, lineHeight: '16px', color: 'var(--ink-muted)' }}>Rodada {s.round} · {b.name}</div>
           </div>
         </div>
@@ -106,7 +106,7 @@ export function PanelScreen() {
         <button onClick={() => app.go({ name: 'bank' })}><IBank size={22} color="#CDAE68" />Banco{pending.length > 0 && <span className="badge-dot" />}</button>
       </nav>
 
-      <section className="panel-mesa" style={{ padding: '24px 24px 0' }}>
+      {s.players.length > 1 && <section className="panel-mesa" style={{ padding: '24px 24px 0' }}>
         <div className="overline" style={{ marginBottom: 8 }}>Mesa</div>
         <div className="panel">
           {others.map((p) => (
@@ -124,7 +124,7 @@ export function PanelScreen() {
             </button>
           ))}
         </div>
-      </section>
+      </section>}
 
       <section style={{ padding: '20px 24px 0' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>

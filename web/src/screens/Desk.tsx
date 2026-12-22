@@ -79,7 +79,7 @@ function TableAside() {
   ]
   return (
     <>
-      <section>
+      {others.length > 0 && <section>
         <div className="overline" style={{ marginBottom: 8 }}>Mesa</div>
         <div className="panel">
           {others.map((p) => (
@@ -97,7 +97,7 @@ function TableAside() {
             </button>
           ))}
         </div>
-      </section>
+      </section>}
       <section>
         <div className="overline" style={{ marginBottom: 8 }}>Para você</div>
         {forMe.length ? <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>{forMe}</div> : <p className="caption">Nada pendente.</p>}

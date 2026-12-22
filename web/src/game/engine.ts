@@ -188,7 +188,7 @@ class Ctx {
   start() {
     this.requireBanker()
     if (this.s.phase !== 'LOBBY') fail('A partida já começou')
-    if (this.s.players.length < 2) fail('São precisos pelo menos 2 jogadores')
+    if (this.s.players.length < (this.s.config.sandbox ? 1 : 2)) fail('São precisos pelo menos 2 jogadores')
     const money = this.s.config.startMoney
     this.s = { ...this.s, phase: 'PLAYING', players: this.s.players.map((p) => ({ ...p, balance: money })), turnPlayerId: this.s.players[0].id }
     this.s.players.forEach((p) => this.log(BANK_ID, p.id, money, 'OTHER', 'Saldo inicial'))
@@ -305,7 +305,7 @@ class Ctx {
     if (r.status !== 'PENDING') fail('Este pedido já foi decidido')
     const requester = player(this.s, r.playerId)
     // Pedidos do banqueiro são aprovados por outro jogador; os demais, pelo banqueiro.
-    const can = requester.isBanker ? this.actorId !== requester.id : this.actor.isBanker
+    const can = requester.isBanker ? this.actorId !== requester.id || !!this.s.config.sandbox : this.actor.isBanker
     if (!can) fail(requester.isBanker ? 'Outro jogador precisa aprovar' : 'Só o banqueiro aprova pedidos')
     if (approve) {
       if (requester.bankrupt) fail('Jogador fora da partida')

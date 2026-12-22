@@ -26,6 +26,8 @@ export function HomeScreen() {
       <div className="grow" />
       <button className="btn-primary" onClick={() => go(() => app.go({ name: 'configure' }))}>Abrir uma mesa</button>
       <button className="btn-secondary" style={{ marginTop: 12 }} onClick={() => go(() => app.go({ name: 'join' }))}>Entrar numa mesa</button>
+      <button style={{ marginTop: 4, height: 48, border: 'none', background: 'none', color: 'var(--gold)', fontSize: 15, fontWeight: 500 }}
+        onClick={() => { if (name.trim()) app.setName(name); app.experiment() }}>Experimentar</button>
       <p className="caption center" style={{ marginTop: 16 }}>Quem abre a mesa é o banqueiro: o aparelho dele guarda os saldos e aprova as operações com o banco.</p>
     </div>
     </div>

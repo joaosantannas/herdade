@@ -76,6 +76,8 @@ export interface GameConfig {
   buildingBuybackPct: number
   requireFullGroupToBuild: boolean
   maxPlayers: number
+  /** Mesa de teste: um jogador só, sem internet, banqueiro aprova os próprios pedidos. */
+  sandbox?: boolean
 }
 
 export const defaultConfig = (): GameConfig => ({
