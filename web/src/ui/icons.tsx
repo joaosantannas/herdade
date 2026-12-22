@@ -18,6 +18,8 @@ export const IBank = mk(['M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18']
 export const IHome = mk(['M4 11l8-7 8 7v9H4z'])
 export const IStatement = mk(['M5 4h14v16H5zM8 9h8M8 13h8M8 17h5'])
 export const IEstate = mk(['M3 21V10l6-4 6 4v11M15 21V13h6v8M7 14h4M7 17h4'])
+/** Imobiliária: placa de "vende-se" com uma casa. */
+export const IRealty = mk(['M5 21V3', 'M5 5h14', 'M9 5v2.5M17 5v2.5', 'M7.5 7.5h11v8h-11z', 'M10.5 13.5v-2.2l2.5-2 2.5 2v2.2z'])
 export const IBuild = mk(['M4 21V10l8-6 8 6v11M9 21v-6h6v6'])
 export const IBell = mk(['M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8', 'M10 20a2 2 0 0 0 4 0'])
 export const ICheck = mk(['M5 12.5l4.5 4.5L19 7.5'])

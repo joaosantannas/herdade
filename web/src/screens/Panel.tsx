@@ -4,7 +4,7 @@ import { store, useStore } from '../app/store'
 import { nfcSupported, scanCards } from '../device/nfc'
 import { type GameState, type Proposal, nameOf, ownedBy } from '../game/model'
 import * as R from '../game/rules'
-import { IBank, IBell, IBuild, IDown, IEstate, IGear, IHome, ISwap, IStatement, IUp, NfcCardArt } from '../ui/icons'
+import { IBank, IBell, IBuild, IDown, IRealty, IEstate, IGear, IHome, ISwap, IStatement, IUp, NfcCardArt } from '../ui/icons'
 import { Chevron, Dot, Monogram, TopBar, TxnLine, money, playerColor } from '../ui/kit'
 
 const TAB_ORDER = ['panel', 'statement', 'estate', 'settings'] as const
@@ -156,7 +156,7 @@ export function PanelScreen() {
         </button>
         <button onClick={() => app.go({ name: 'deals' })}><ISwap size={22} color="#CDAE68" />Negociar{incomingDeals.length > 0 && <span className="badge-dot" />}</button>
         <button onClick={() => app.go({ name: 'bank' })}><IBank size={22} color="#CDAE68" />Banco{pending.length > 0 && <span className="badge-dot" />}</button>
-        <button onClick={() => app.go({ name: 'realty' })}><IEstate size={22} color="#CDAE68" />Imobiliária</button>
+        <button onClick={() => app.go({ name: 'realty' })}><IRealty size={22} color="#CDAE68" />Imobiliária</button>
         <button onClick={() => app.go({ name: 'build' })}><IBuild size={22} color="#CDAE68" />Construtora</button>
       </nav>}
       {me.bankrupt && me.isBanker && (

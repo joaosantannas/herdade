@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { type Screen, useStore } from '../app/store'
 import { nameOf } from '../game/model'
-import { IBank, IBuild, IEstate, IGear, IHome, IStatement, ISwap } from '../ui/icons'
+import { IBank, IBuild, IEstate, IGear, IHome, IRealty, IStatement, ISwap } from '../ui/icons'
 import { Chevron, Dot, Monogram, money, playerColor } from '../ui/kit'
 import { Incoming } from './Deals'
 import { pendingApprovalsFor } from './Panel'
@@ -9,7 +9,7 @@ import { pendingApprovalsFor } from './Panel'
 type NavId = 'panel' | 'statement' | 'estate' | 'deals' | 'bank' | 'realty' | 'build' | 'settings'
 const NAV: [NavId, string, (p: { size?: number }) => JSX.Element][] = [
   ['panel', 'Início', IHome], ['statement', 'Extrato', IStatement], ['estate', 'Patrimônio', IEstate],
-  ['deals', 'Negócios', ISwap], ['bank', 'Banco', IBank], ['realty', 'Imobiliária', IEstate], ['build', 'Construtora', IBuild], ['settings', 'Ajustes', IGear],
+  ['deals', 'Negócios', ISwap], ['bank', 'Banco', IBank], ['realty', 'Imobiliária', IRealty], ['build', 'Construtora', IBuild], ['settings', 'Ajustes', IGear],
 ]
 /** A qual item do menu cada tela pertence. */
 const SECTION: Partial<Record<Screen['name'], NavId>> = {
