@@ -86,7 +86,8 @@ export function EndScreen() {
   const winner = rank[0]
   const [summary, setSummary] = useState(false)
   return (
-    <div className="screen">
+    <div className="home-hero side-hero">
+    <div className="screen home-panel config-panel">
       <div className="overline center" style={{ marginTop: 32 }}>{s.endedByBanker ? 'Encerrada pelo banqueiro' : 'Último jogador de pé'} · {s.round} {s.round === 1 ? 'rodada' : 'rodadas'}</div>
       <div style={{ marginTop: 28, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
         <Monogram size={64} />
@@ -119,6 +120,7 @@ export function EndScreen() {
       <div className="grow" style={{ minHeight: 24 }} />
       <button className="btn-primary" onClick={() => { app.leave(); app.replace({ name: 'home' }) }}>Nova partida</button>
       <button style={{ marginTop: 10, height: 48, border: 'none', background: 'none', color: 'var(--gold)', fontSize: 15, fontWeight: 500 }} onClick={() => setSummary(!summary)}>{summary ? 'Ocultar resumo' : 'Ver resumo da partida'}</button>
+    </div>
     </div>
   )
 }

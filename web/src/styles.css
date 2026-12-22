@@ -238,7 +238,7 @@ html, body { overflow-x: clip; }
 .desk-shell .end-turn .btn-gold { width: auto; padding: 0 32px; }
 .charge-desk { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 48px; flex: 1; align-items: stretch; }
 .charge-pay { display: flex; flex-direction: column; padding-top: 24px; }
-.charge-pay .sunken-box { margin-top: 0 !important; }
+.charge-pay .sunken-box { margin-top: 0 !important; flex: none; min-height: 340px; }
 .deal-sides { display: grid; grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr); align-items: start; }
 .deal-foot { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .desk-shell .end-turn .btn-primary { width: auto; padding: 0 32px; }

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { type Screen, useStore } from '../app/store'
 import { nameOf } from '../game/model'
+import * as R from '../game/rules'
 import { IBank, IBuild, IEstate, IGear, IHome, IRealty, IStatement, ISwap } from '../ui/icons'
 import { Chevron, Dot, Monogram, money, playerColor } from '../ui/kit'
 import { Incoming } from './Deals'
@@ -74,6 +75,7 @@ function TableAside() {
     </button>
   )
   const forMe = [
+    ...(s.auction && !me.bankrupt ? [card('auction', `Leilão aberto · ${R.deed(s, s.auction.deedId).name}`, s.auction.highestBidderId ? `Lance atual ${money(s.auction.highestBid)} de ${nameOf(s, s.auction.highestBidderId)}` : 'Ainda sem lances', 'Dar lance', () => app.go({ name: 'bank' }), true)] : []),
     ...charges.map((c) => card(c.id, `Cobrança de ${nameOf(s, c.receiverId)}`, `${money(c.amount)} · ${c.reason}`, 'Pagar', () => app.go({ name: 'pay', chargeId: c.id }), true)),
     ...(pending.length ? [card('pend', pending.length === 1 ? '1 pedido aguardando aprovação' : `${pending.length} pedidos aguardando aprovação`, [...new Set(pending.map((r) => nameOf(s, r.playerId)))].join(', '), 'Conferir pedidos', () => app.go({ name: 'approvals' }), true)] : []),
     ...incoming.map((p) => card(p.id, `Proposta de ${nameOf(s, p.fromId)}`, p.counterOf ? 'Contraproposta' : 'Toque para ver o que ele oferece', 'Ver proposta', () => app.go({ name: 'deals' }))),

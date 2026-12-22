@@ -159,7 +159,7 @@ export function ChargeScreen() {
         ) : (
           <>
             <div className="display-xl" style={{ marginTop: 6 }}>{money(amount)}</div>
-            {!charge?.payerId && <button className="link" style={{ marginTop: 6 }} onClick={() => setManual(suggested)}>Editar valor</button>}
+            {!charge?.payerId && (selected || reason === 'other') && <button className="link" style={{ marginTop: 6 }} onClick={() => setManual(suggested)}>Editar valor</button>}
           </>
         )}
       </div>
@@ -360,7 +360,7 @@ export function ScanScreen() {
     <div className="screen">
       <TopBar title="Pagar" />
       <h1 className="h1" style={{ marginTop: 24 }}>Ler cobrança</h1>
-      <p className="lead">Aponte a câmera para o QR code na tela de quem está cobrando. Quem cobra também pode encostar o seu cartão no celular dele.</p>
+      <p className="lead">Aponte a câmera para o QR code na tela de quem está cobrando. {nfcSupported() ? 'Quem cobra também pode encostar o seu cartão no celular dele.' : 'Se este aparelho não tiver câmera, peça para quem cobra escolher você na lista.'}</p>
       <div className="sunken-box" style={{ marginTop: 24, aspectRatio: '1 / 1', overflow: 'hidden', position: 'relative' }}>
         <video ref={video} muted playsInline style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
         <div aria-hidden="true" style={{ position: 'absolute', inset: '15%', border: '1px solid var(--hairline-gold)', borderRadius: 6 }} />
