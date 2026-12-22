@@ -66,7 +66,7 @@ export function TxnLine({ s, t, me }: { s: GameState; t: Txn; me: string }) {
   )
 }
 
-export function MoneyInput({ label, value, onChange, autoFocus }: { label: string; value: number; onChange: (v: number) => void; autoFocus?: boolean }) {
+export function MoneyInput({ label, value, onChange, autoFocus, selectOnFocus }: { label: string; value: number; onChange: (v: number) => void; autoFocus?: boolean; selectOnFocus?: boolean }) {
   return (
     <div className="field">
       <label>{label}</label>
@@ -74,6 +74,7 @@ export function MoneyInput({ label, value, onChange, autoFocus }: { label: strin
         inputMode="numeric" autoFocus={autoFocus}
         value={value ? '$ ' + fmt.format(value) : ''}
         placeholder="$ 0"
+        onFocus={selectOnFocus ? (e) => { const el = e.target; setTimeout(() => el.select(), 0) } : undefined}
         onChange={(e) => onChange(Number(e.target.value.replace(/\D/g, '').slice(0, 10)) || 0)}
       />
     </div>

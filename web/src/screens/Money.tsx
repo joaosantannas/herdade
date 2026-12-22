@@ -143,9 +143,9 @@ export function ChargeScreen() {
       {reason === 'company' && selected && (
         <div style={{ marginTop: 12 }}>
           <div className="field"><label>Soma dos dados</label>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(11, minmax(0, 1fr))', gap: 4 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gap: 8 }}>
               {Array.from({ length: 11 }, (_, i) => i + 2).map((n) => (
-                <button key={n} className={'chip' + (dice === n ? ' sel' : '')} style={{ padding: 0 }} onClick={() => setDice(n)}>{n}</button>
+                <button key={n} aria-pressed={dice === n} className={'chip' + (dice === n ? ' sel' : '')} style={{ padding: 0, height: 48, fontSize: 17 }} onClick={() => { setDice(n); setManual(null) }}>{n}</button>
               ))}
             </div>
           </div>
@@ -155,7 +155,7 @@ export function ChargeScreen() {
       <div className={desk ? '' : 'center'} style={{ marginTop: 32 }}>
         <div className="overline">Valor a receber</div>
         {(reason === 'other' || manual != null) && !charge?.payerId ? (
-          <div style={{ marginTop: 8, textAlign: 'left' }}><MoneyInput label="Valor" value={amount} onChange={setManual} autoFocus /></div>
+          <div style={{ marginTop: 8, textAlign: 'left' }}><MoneyInput label="Valor" value={amount} onChange={setManual} autoFocus selectOnFocus /></div>
         ) : (
           <>
             <div className="display-xl" style={{ marginTop: 6 }}>{money(amount)}</div>
