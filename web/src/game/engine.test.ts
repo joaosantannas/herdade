@@ -213,3 +213,27 @@ describe('declarar falência', () => {
     expect(s.auction).toBeNull()
   })
 })
+
+describe('depois da falência', () => {
+  const setup = () => {
+    let s = newGame('g', '123456', defaultConfig())
+    s = reduce(s, 'bk', { t: 'join', name: 'Marlon' }, 1)
+    s = reduce(s, 'a', { t: 'join', name: 'Ana' }, 1)
+    s = reduce(s, 'c', { t: 'join', name: 'Caio' }, 1)
+    return reduce(s, 'bk', { t: 'start' }, 2)
+  }
+  it('quem faliu não age e ninguém cobra ou negocia com ele', () => {
+    let s = reduce(setup(), 'a', { t: 'declareBankruptcy' }, 3)
+    expect(() => reduce(s, 'a', { t: 'createCharge', amount: 1000, reason: 'x', payerId: 'c' }, 4)).toThrow(GameError)
+    expect(() => reduce(s, 'a', { t: 'requestBank', op: { t: 'salary' } }, 4)).toThrow(GameError)
+    expect(() => reduce(s, 'c', { t: 'createCharge', amount: 1000, reason: 'x', payerId: 'a' }, 4)).toThrow(GameError)
+    expect(() => reduce(s, 'c', { t: 'propose', toId: 'a', give: { cash: 1000, deedIds: [], habeasCorpus: 0 }, take: { cash: 0, deedIds: [], habeasCorpus: 0 } }, 4)).toThrow(GameError)
+  })
+  it('o banqueiro falido ainda aprova pedidos, mas não faz operações próprias', () => {
+    let s = reduce(setup(), 'bk', { t: 'declareBankruptcy' }, 3)
+    s = reduce(s, 'a', { t: 'requestBank', op: { t: 'salary' } }, 4)
+    s = reduce(s, 'bk', { t: 'decideRequest', requestId: s.requests[s.requests.length - 1].id, approve: true }, 5)
+    expect(s.requests[s.requests.length - 1].status).toBe('APPROVED')
+    expect(() => reduce(s, 'bk', { t: 'requestBank', op: { t: 'salary' } }, 6)).toThrow(GameError)
+  })
+})

@@ -38,7 +38,7 @@ export function DeskShell({ children, wide }: { children: ReactNode; wide: boole
           <span style={{ fontFamily: 'var(--display)', fontSize: 26, color: 'var(--gold)' }}>Herdade</span>
         </div>
         <nav aria-label="Navegação principal" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          {NAV.map(([id, label, Icon]) => (
+          {NAV.filter(([id]) => !me.bankrupt || (id !== 'deals' && (id !== 'bank' || me.isBanker))).map(([id, label, Icon]) => (
             <button key={id} className={'desk-nav' + (current === id ? ' on' : '')} aria-current={current === id ? 'page' : undefined} onClick={() => app.replace({ name: id })}>
               <Icon size={20} />{label}{badge[id] && <span className="badge-dot" style={{ position: 'static', marginLeft: 'auto' }} />}
             </button>
@@ -61,6 +61,7 @@ export function DeskShell({ children, wide }: { children: ReactNode; wide: boole
 function TableAside() {
   const app = useStore()
   const s = app.state!
+  const me = s.players.find((p) => p.id === app.myId)!
   const others = s.players.filter((p) => p.id !== app.myId)
   const pending = pendingApprovalsFor(s, app.myId)
   const incoming = s.proposals.filter((p) => p.status === 'OPEN' && p.toId === app.myId)
@@ -83,7 +84,7 @@ function TableAside() {
         <div className="overline" style={{ marginBottom: 8 }}>Mesa</div>
         <div className="panel">
           {others.map((p) => (
-            <button key={p.id} className="row" disabled={p.bankrupt} onClick={() => app.go({ name: 'newDeal', toId: p.id })} aria-label={`${p.name}, ${money(p.balance)}. Propor negócio`}>
+            <button key={p.id} className="row" disabled={p.bankrupt || me.bankrupt} onClick={() => app.go({ name: 'newDeal', toId: p.id })} aria-label={`${p.name}, ${money(p.balance)}. Propor negócio`}>
               <Dot color={playerColor(p.colorIndex)} />
               <span className="fill" style={{ display: 'flex', flexDirection: p.bankrupt ? 'column' : 'row', gap: p.bankrupt ? 2 : 6, alignItems: p.bankrupt ? 'flex-start' : 'center', flexWrap: 'wrap' }}>
                 <span className="body" style={{ color: p.bankrupt ? 'var(--ink-muted)' : undefined }}>

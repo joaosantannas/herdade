@@ -72,6 +72,7 @@ export function BankScreen() {
 
       {s.auction && <AuctionBox />}
 
+      {me.bankrupt ? <p className="caption" style={{ marginTop: 16 }}>Depois da falência você não faz mais operações próprias, só cuida dos pedidos e leilões da mesa.</p> : <>
       <div className="panel" style={{ marginTop: 16 }}>
         <OpRow icon={<IDown color="#CDAE68" />} title="Receber pró-labore" sub={`Passou pela casa Início · ${money(s.config.salary)}`} onClick={() => request({ t: 'salary' })} />
         {cards.length > 0 && <OpRow icon={<IDoc color="#CDAE68" />} title="Carta de Sorte ou Revés" sub="Escolha a carta que você tirou" expanded={open === 'card'} onClick={() => toggle('card')} />}
@@ -99,6 +100,7 @@ export function BankScreen() {
         {me.isBanker && s.config.auctionEnabled && !s.auction && <OpRow icon={<IGavel color="#CDAE68" />} title="Leiloar propriedade" sub="Para propriedade recusada na compra" expanded={open === 'auction'} onClick={() => toggle('auction')} />}
         {open === 'auction' && <BuyPicker auction onPick={(id) => { app.dispatch({ t: 'startAuction', deedId: id }); setOpen(null) }} />}
       </div>
+      </>}
 
       {mine.length > 0 && (
         <section style={{ marginTop: 24 }}>

@@ -58,7 +58,10 @@ export function reduce(state: GameState, actorId: string, a: Action, now: number
     const lobbyOk = a.t === 'updateConfig' || a.t === 'start' || a.t === 'registerCard'
     if (!lobbyOk && state.phase !== 'PLAYING') fail('A partida não está em andamento')
     const actor = playerOrNull(state, actorId) ?? fail('Jogador fora da mesa')
-    if (actor.bankrupt) fail('Você já saiu da partida')
+    // Depois da falência ninguém age mais. Só o banqueiro segue cuidando do banco (aprovar pedidos,
+    // leilões, passar a vez e encerrar), senão a mesa ficaria travada.
+    const bankDuty = a.t === 'decideRequest' || a.t === 'closeAuction' || a.t === 'startAuction' || a.t === 'endGame' || a.t === 'endTurn'
+    if (actor.bankrupt && !(actor.isBanker && bankDuty)) fail('Você já saiu da partida')
     s = new Ctx(state, actorId, now).apply(a)
   }
   return { ...s, version: state.version + 1 }

@@ -123,7 +123,7 @@ export function PanelScreen() {
           <div className="alert danger" style={{ marginBottom: 12, cursor: 'default' }}>
             <div style={{ flex: 1 }}>
               <div className="body neg" style={{ fontWeight: 600 }}>Você declarou falência</div>
-              <div className="caption">Você saiu da disputa e acompanha a mesa até o fim.</div>
+              <div className="caption">{me.isBanker ? 'Você saiu da disputa, mas como banqueiro continua aprovando os pedidos e cuidando dos leilões.' : 'Você saiu da disputa e acompanha a mesa até o fim. Ninguém pode cobrar, pagar ou negociar com você.'}</div>
             </div>
           </div>
         )}
@@ -149,20 +149,25 @@ export function PanelScreen() {
         {me.jail && <JailBox />}
       </div>
 
-      <nav aria-label="Ações" className="quick" style={{ padding: '0 24px' }}>
+      {!me.bankrupt && <nav aria-label="Ações" className="quick" style={{ padding: '0 24px' }}>
         <button onClick={() => app.go({ name: 'charge' })}><IDown size={22} color="#CDAE68" />Cobrar</button>
         <button onClick={() => (openForMe[0] ? app.go({ name: 'pay', chargeId: openForMe[0].id }) : app.go({ name: 'scan' }))}>
           <IUp size={22} color="#CDAE68" />Pagar{openForMe.length > 0 && <span className="badge-dot" />}
         </button>
         <button onClick={() => app.go({ name: 'deals' })}><ISwap size={22} color="#CDAE68" />Negociar{incomingDeals.length > 0 && <span className="badge-dot" />}</button>
         <button onClick={() => app.go({ name: 'bank' })}><IBank size={22} color="#CDAE68" />Banco{pending.length > 0 && <span className="badge-dot" />}</button>
-      </nav>
+      </nav>}
+      {me.bankrupt && me.isBanker && (
+        <div style={{ padding: '0 24px' }}>
+          <button className="btn-secondary" onClick={() => app.go({ name: 'bank' })}>Cuidar do banco{pending.length > 0 ? ` · ${pending.length} ${pending.length === 1 ? 'pedido' : 'pedidos'}` : ''}</button>
+        </div>
+      )}
 
       {s.players.length > 1 && <section className="panel-mesa" style={{ padding: '24px 24px 0' }}>
         <div className="overline" style={{ marginBottom: 8 }}>Mesa</div>
         <div className="panel">
           {others.map((p) => (
-            <button key={p.id} className="row" disabled={p.bankrupt} onClick={() => app.go({ name: 'newDeal', toId: p.id })} aria-label={`${p.name}, ${money(p.balance)}. Propor negócio`}>
+            <button key={p.id} className="row" onClick={() => app.go({ name: 'newDeal', toId: p.id })} disabled={p.bankrupt || me.bankrupt} aria-label={`${p.name}, ${money(p.balance)}. Propor negócio`}>
               <Dot color={playerColor(p.colorIndex)} />
               <span className="fill" style={{ display: 'flex', flexDirection: p.bankrupt ? 'column' : 'row', gap: p.bankrupt ? 2 : 6, alignItems: p.bankrupt ? 'flex-start' : 'center', flexWrap: 'wrap' }}>
                 <span className="body" style={{ color: p.bankrupt ? 'var(--ink-muted)' : undefined }}>
@@ -187,7 +192,7 @@ export function PanelScreen() {
       </section>
 
       <div className="end-turn" style={{ padding: '20px 24px 0' }}>
-        {s.turnPlayerId === app.myId ? (
+        {s.turnPlayerId === app.myId && !me.bankrupt ? (
           <button className={desk ? 'btn-primary' : 'btn-gold'} onClick={() => app.dispatch({ t: 'endTurn' })}>Encerrar minha vez</button>
         ) : me.isBanker && s.turnPlayerId ? (
           <button className="link" onClick={() => app.dispatch({ t: 'endTurn' })}>Encerrar a vez de {nameOf(s, s.turnPlayerId)}</button>
