@@ -160,6 +160,11 @@ export function PanelScreen() {
         <button onClick={() => app.go({ name: 'build' })}><IBuild size={22} color="#CDAE68" />Construtora</button>
       </nav>}
       {!me.bankrupt && !me.jail && <JailButton />}
+      {!me.bankrupt && !s.config.sandbox && (
+        <div className="jail-row" style={{ padding: '8px 24px 0' }}>
+          <button className="btn-bankrupt" onClick={() => app.go({ name: 'bankruptcy' })}>Declarar falência</button>
+        </div>
+      )}
       {me.bankrupt && me.isBanker && (
         <div style={{ padding: '0 24px' }}>
           <button className="btn-secondary" onClick={() => app.go({ name: 'bank' })}>Cuidar do banco{pending.length > 0 ? ` · ${pending.length} ${pending.length === 1 ? 'pedido' : 'pedidos'}` : ''}</button>
