@@ -10,8 +10,8 @@ import { Chevron, Dot, Monogram, TopBar, TxnLine, money, playerColor } from '../
 export function Tabs({ current }: { current: 'panel' | 'statement' | 'estate' | 'settings' }) {
   const app = useStore()
   const tab = (id: typeof current, label: string, Icon: (p: { size?: number }) => JSX.Element) => (
-    <button className={current === id ? 'on' : ''} aria-current={current === id ? 'page' : undefined} onClick={() => app.replace({ name: id })}>
-      <Icon size={22} />{label}
+    <button className={current === id ? 'on' : ''} aria-current={current === id ? 'page' : undefined} title={label} onClick={() => app.replace({ name: id })}>
+      <Icon size={22} /><span className="tab-label">{label}</span>
     </button>
   )
   return (

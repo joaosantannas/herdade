@@ -48,7 +48,7 @@ button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
   display: flex; flex-direction: column;
   padding: calc(20px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));
 }
-.screen.with-tabs { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.screen.with-tabs { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
 .grow { flex: 1; }
 
 /* Tipografia */
@@ -163,14 +163,22 @@ a.btn-primary { color: var(--on-gold); }
 .switch[aria-checked='false'] { background: var(--surface-sunken); border: 1px solid var(--line-strong); }
 .switch[aria-checked='false']::after { right: auto; left: 3px; width: 20px; height: 20px; background: var(--ink-muted); }
 
-/* Barra inferior */
+/* Barra inferior flutuante */
 .tabs {
-  position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface-sunken); border-top: 1px solid var(--line);
-  padding: 8px 8px calc(20px + env(safe-area-inset-bottom));
+  position: fixed; left: 0; right: 0; bottom: calc(16px + env(safe-area-inset-bottom));
+  display: flex; justify-content: center; pointer-events: none; z-index: 20;
 }
-.tabs nav { max-width: 440px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.tabs button { background: none; border: none; color: var(--ink-muted); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; font-size: 11px; font-weight: 500; }
-.tabs button.on { color: var(--gold); font-weight: 600; }
+.tabs nav {
+  pointer-events: auto; display: flex; gap: 4px; padding: 6px;
+  background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: 999px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+.tabs button {
+  width: 60px; height: 52px; border-radius: 999px; background: none; border: none; color: var(--ink-muted);
+  display: flex; align-items: center; justify-content: center; transition: background-color .15s, color .15s;
+}
+.tabs button.on { background: var(--gold-soft); color: var(--gold); }
+.tabs .tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Mensagens */
 .toast {
