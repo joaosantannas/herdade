@@ -20,6 +20,8 @@ type Wire =
   | { t: 'act'; playerId: string; action: Action }
   | { t: 'state'; state: GameState }
   | { t: 'err'; message: string }
+  /** O banqueiro fechou a mesa: todos saem. */
+  | { t: 'closed' }
 
 export type ConnStatus = 'connecting' | 'online' | 'reconnecting' | 'offline'
 
@@ -200,7 +202,10 @@ export class HostSession extends Base {
   close() {
     this.closed = true
     try { localStorage.removeItem(HOST_KEY); localStorage.removeItem(KEYS_KEY) } catch { /* nada */ }
-    this.peer?.destroy()
+    // Avisa todos os aparelhos e dá um instante para a mensagem sair antes de desligar.
+    for (const { conn } of this.conns.values()) { try { if (conn.open) conn.send({ t: 'closed' } satisfies Wire) } catch { /* já caiu */ } }
+    const peer = this.peer
+    setTimeout(() => peer?.destroy(), 600)
     this.state = null
     this.emit()
   }
@@ -223,7 +228,7 @@ export class ClientSession extends Base {
   private closed = false
   private retry: ReturnType<typeof setTimeout> | null = null
 
-  constructor(myId: string, private myName: string, tableCode: string, onError: (m: string) => void) {
+  constructor(myId: string, private myName: string, tableCode: string, onError: (m: string) => void, private onClosed: () => void = () => {}) {
     super(myId, tableCode, onError)
     this.peer = new Peer(peerOptions())
     this.peer.on('open', () => this.connect())
@@ -253,6 +258,7 @@ export class ClientSession extends Base {
         const cur = this.state
         if (!cur || msg.state.id !== cur.id || msg.state.version >= cur.version) { this.state = msg.state; this.emit() }
       } else if (msg.t === 'err') this.onError(msg.message)
+      else if (msg.t === 'closed') { this.close(); this.onClosed() }
     })
     conn.on('close', () => { if (!this.closed) { this.setStatus('reconnecting'); this.scheduleRetry() } })
   }

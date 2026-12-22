@@ -138,7 +138,7 @@ class AppStore {
   join(code: string) {
     this.leave(false)
     save(LS.client, code)
-    this.attach(new ClientSession(this.myId, this.myName, code, (m) => this.say(m)))
+    this.attach(new ClientSession(this.myId, this.myName, code, (m) => this.say(m), () => { this.leave(); this.say('O banqueiro fechou a mesa') }))
     this.replace({ name: 'lobby' })
   }
 
@@ -152,7 +152,7 @@ class AppStore {
     }
     const code = load(LS.client)
     if (code && this.myName) {
-      this.attach(new ClientSession(this.myId, this.myName, code, (m) => this.say(m)))
+      this.attach(new ClientSession(this.myId, this.myName, code, (m) => this.say(m), () => { this.leave(); this.say('O banqueiro fechou a mesa') }))
       this.replace({ name: 'lobby' })
       return true
     }
