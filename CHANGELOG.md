@@ -4,6 +4,7 @@ Numeração: o primeiro número muda em reformulações completas (a 2 começou 
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| 2.17.1 | 22/12/2026 | Verificação do Google Search Console, mapa do site, título e descrição para a busca |
 | 2.17.0 | 22/12/2026 | Tabuleiro personalizado: grupos, nomes, cores, modo das construções, companhias, ferrovias e código para compartilhar |
 | 2.16.1 | 22/12/2026 | Nome "Banco Imobiliário" no lugar de "Banco Imob. Júnior"; versão na tela inicial, nas regras da mesa e em Ajustes |
 | 2.16.0 | 22/12/2026 | Estoque Monopoly no Banco Imobiliário: até 4 casas por terreno, hotel devolve as casas, aluguéis na proporção do Monopoly |
