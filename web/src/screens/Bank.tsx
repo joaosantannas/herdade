@@ -81,13 +81,6 @@ export function BankScreen() {
         {open === 'mortgage' && <DeedPicker options={owned.filter((o) => !o.mortgaged && o.level === 0)} onPick={(id) => request({ t: 'mortgage', deedId: id })} />}
         {s.config.mortgageEnabled && owned.some((o) => o.mortgaged) && <OpRow icon={<ICheck color="#CDAE68" />} title="Quitar hipoteca" sub={`Paga ${s.config.mortgagePayoffPct}% do preço`} expanded={open === 'unmortgage'} onClick={() => toggle('unmortgage')} />}
         {open === 'unmortgage' && <DeedPicker options={owned.filter((o) => o.mortgaged)} onPick={(id) => request({ t: 'unmortgage', deedId: id })} />}
-        {!me.jail && <OpRow icon={<IGavel color="#CDAE68" />} title="Ir para a Detenção" sub="Caí na casa Vá para a Detenção" expanded={open === 'jail'} onClick={() => toggle('jail')} />}
-        {open === 'jail' && (
-          <div style={{ ...pickerStyle, padding: 16 }}>
-            <p className="caption" style={{ marginTop: 0 }}>Vale na hora, sem aprovação do banqueiro. Na Detenção você ainda pode negociar e construir.</p>
-            <button className="btn-gold" onClick={() => { app.dispatch({ t: 'goToJail', reason: 'caiu na casa Vá para a Detenção' }); setOpen(null); app.back() }}>Confirmar ida para a Detenção</button>
-          </div>
-        )}
         <OpRow icon={<IStatement color="#CDAE68" />} title="Pagar ou receber outro valor" sub="Impostos, taxas e cartas sem cadastro" expanded={open === 'other'} onClick={() => toggle('other')} />
         {open === 'other' && <OtherValue onSend={(pay, amount, reason) => request(pay ? { t: 'payBank', amount, reason } : { t: 'receiveFromBank', amount, reason })} />}
         {me.isBanker && s.config.auctionEnabled && !s.auction && <OpRow icon={<IGavel color="#CDAE68" />} title="Leiloar propriedade" sub="Para propriedade recusada na compra" expanded={open === 'auction'} onClick={() => toggle('auction')} />}

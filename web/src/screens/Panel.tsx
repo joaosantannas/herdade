@@ -159,6 +159,7 @@ export function PanelScreen() {
         <button onClick={() => app.go({ name: 'realty' })}><IRealty size={22} color="#CDAE68" />Imobiliária</button>
         <button onClick={() => app.go({ name: 'build' })}><IBuild size={22} color="#CDAE68" />Construtora</button>
       </nav>}
+      {!me.bankrupt && !me.jail && <JailButton />}
       {me.bankrupt && me.isBanker && (
         <div style={{ padding: '0 24px' }}>
           <button className="btn-secondary" onClick={() => app.go({ name: 'bank' })}>Cuidar do banco{pending.length > 0 ? ` · ${pending.length} ${pending.length === 1 ? 'pedido' : 'pedidos'}` : ''}</button>
@@ -341,3 +342,23 @@ export function BoardScreen() {
 }
 
 export { store }
+
+/** Botão verde do painel para ir à Detenção (casa "Vá para a Detenção"). Pede um segundo toque. */
+function JailButton() {
+  const app = useStore()
+  const [armed, setArmed] = useState(false)
+  useEffect(() => {
+    if (!armed) return
+    const t = setTimeout(() => setArmed(false), 4000)
+    return () => clearTimeout(t)
+  }, [armed])
+  return (
+    <div className="jail-row" style={{ padding: '12px 24px 0' }}>
+      <button className="btn-jail" onClick={() => {
+        if (!armed) { setArmed(true); return }
+        app.dispatch({ t: 'goToJail', reason: 'caiu na casa Vá para a Detenção' })
+        setArmed(false)
+      }}>{armed ? 'Toque de novo para confirmar' : 'Ir para a Detenção'}</button>
+    </div>
+  )
+}

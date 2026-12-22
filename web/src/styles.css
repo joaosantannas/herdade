@@ -120,6 +120,10 @@ a.btn-primary { color: var(--on-gold); }
 }
 .btn-secondary:disabled { color: var(--ink-muted); }
 .btn-gold { height: 44px; border: 1px solid var(--gold); border-radius: var(--radius-md); background: none; color: var(--gold); font-size: 15px; font-weight: 600; width: 100%; }
+.btn-jail { height: 44px; border: 1px solid #2F6E5C; border-radius: var(--radius-md); background: var(--emerald); color: var(--on-emerald); font-size: 15px; font-weight: 600; width: 100%; }
+.btn-jail:active { background: #1D4A3D; }
+.desk-shell .jail-row { display: flex; justify-content: flex-end; }
+.desk-shell .jail-row .btn-jail { width: auto; padding: 0 32px; height: 52px; }
 .btn-gold.soft { background: var(--gold-soft); height: 48px; }
 .btn-gold.sm { height: 36px; width: auto; padding: 0 14px; font-size: 13px; }
 .btn-gold:disabled { border-color: var(--line); color: var(--ink-muted); background: none; }
