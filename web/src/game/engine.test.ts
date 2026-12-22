@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { type Action, GameError, newGame, reduce } from './engine'
-import { defaultConfig, type GameConfig, type GameState, ownership, player, recoveryTotal, withStock } from './model'
+import { defaultConfig, type GameConfig, type GameState, ownership, player, withStock } from './model'
 import * as R from './rules'
 
 let t = 0
@@ -87,29 +87,6 @@ describe('motor de regras', () => {
     expect(player(s, 'a').balance).toBe(before + 360_000 - 440_000)
   })
 
-  it('sem saldo abre recuperação em vez de falhar', () => {
-    const s = approveLast(act(started(), 'b', { t: 'requestBank', op: { t: 'payBank', amount: 3_000_000, reason: 'Teste' } }))
-    expect(recoveryTotal(player(s, 'b').recovery!)).toBe(3_000_000)
-    expect(player(s, 'b').balance).toBe(2_558_000)
-  })
-
-  it('prazo da recuperação termina em falência', () => {
-    let s = approveLast(act(started(), 'b', { t: 'requestBank', op: { t: 'payBank', amount: 3_000_000, reason: 'Teste' } }))
-    s = act(act(s, 'm', { t: 'endTurn' }), 'a', { t: 'endTurn' })
-    expect(s.turnPlayerId).toBe('b')
-    s = act(s, 'b', { t: 'endTurn' })
-    expect(player(s, 'b').bankrupt).toBe(true)
-  })
-
-  it('promissória substitui a dívida', () => {
-    let s = act(started(), 'a', { t: 'createCharge', amount: 3_000_000, reason: 'Aluguel', payerId: 'b' })
-    s = act(s, 'b', { t: 'payCharge', chargeId: last(s.charges).id })
-    s = act(s, 'b', { t: 'proposePromissory', creditorId: 'a', amount: 3_000_000, dueRound: 3 })
-    s = act(s, 'a', { t: 'respondPromissory', promissoryId: last(s.promissories).id, accept: true })
-    expect(player(s, 'b').recovery).toBeNull()
-    expect(last(s.promissories).status).toBe('ACTIVE')
-  })
-
   it('negócio só fecha com o cartão de quem aceitou', () => {
     let s = buy(started(), 'm', 'av-beira-mar')
     s = approveLast(act(s, 'm', { t: 'requestBank', op: { t: 'card', number: 5 } }), 'a') // Habeas Corpus
@@ -178,26 +155,26 @@ describe('mesa de teste', () => {
   })
 })
 
-describe('promissória ao banco', () => {
-  it('o banqueiro aceita e a dívida com o banco sai da recuperação', () => {
-    let s = newGame('g', '123456', defaultConfig())
-    s = reduce(s, 'bk', { t: 'join', name: 'Marlon' }, 1)
-    s = reduce(s, 'a', { t: 'join', name: 'Ana' }, 1)
-    s = reduce(s, 'bk', { t: 'start' }, 2)
-    s = reduce(s, 'a', { t: 'requestBank', op: { t: 'payBank', amount: 3_000_000, reason: 'Imposto' } }, 3)
-    s = reduce(s, 'bk', { t: 'decideRequest', requestId: s.requests[0].id, approve: true }, 4)
-    expect(player(s, 'a').recovery).not.toBeNull()
-    s = reduce(s, 'a', { t: 'proposePromissory', creditorId: 'bank', amount: 3_000_000, dueRound: s.round + 2 }, 5)
-    expect(() => reduce(s, 'a', { t: 'respondPromissory', promissoryId: s.promissories[0].id, accept: true }, 6)).toThrow(GameError)
-    s = reduce(s, 'bk', { t: 'respondPromissory', promissoryId: s.promissories[0].id, accept: true }, 6)
-    expect(player(s, 'a').recovery).toBeNull()
-    expect(s.promissories[0].status).toBe('ACTIVE')
-  })
+describe('detenção', () => {
   it('vai para a Detenção pela casa do tabuleiro', () => {
     let s = newGame('g', '123456', { ...defaultConfig(), sandbox: true })
     s = reduce(s, 'me', { t: 'join', name: 'Marlon' }, 1)
     s = reduce(s, 'me', { t: 'start' }, 2)
     s = reduce(s, 'me', { t: 'goToJail', reason: 'caiu na casa Vá para a Detenção' }, 3)
     expect(player(s, 'me').jail).not.toBeNull()
+  })
+})
+
+describe('sem recuperação judicial', () => {
+  it('sem saldo, o pagamento é bloqueado e nada muda', () => {
+    let s = newGame('g', '123456', defaultConfig())
+    s = reduce(s, 'bk', { t: 'join', name: 'Marlon' }, 1)
+    s = reduce(s, 'a', { t: 'join', name: 'Ana' }, 1)
+    s = reduce(s, 'bk', { t: 'start' }, 2)
+    s = reduce(s, 'bk', { t: 'createCharge', amount: 3_000_000, reason: 'Teste', payerId: 'a' }, 3)
+    expect(() => reduce(s, 'a', { t: 'payCharge', chargeId: s.charges[0].id }, 4)).toThrow(GameError)
+    s = reduce(s, 'a', { t: 'requestBank', op: { t: 'payBank', amount: 3_000_000, reason: 'Imposto' } }, 5)
+    expect(() => reduce(s, 'bk', { t: 'decideRequest', requestId: s.requests[0].id, approve: true }, 6)).toThrow(GameError)
+    expect(player(s, 'a').recovery).toBeNull()
   })
 })

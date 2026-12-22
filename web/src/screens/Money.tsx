@@ -281,7 +281,7 @@ export function PayScreen({ chargeId }: { chargeId: string }) {
     if (c.status === 'PAID' && c.payerId === app.myId) {
       const t = [...s.txns].reverse().find((x) => x.fromId === app.myId && x.toId === c.receiverId && x.at >= c.createdAt)
       app.back()
-      app.go(t ? { name: 'receipt', txnId: t.id } : { name: 'recovery' })
+      if (t) app.go({ name: 'receipt', txnId: t.id })
     } else if (c.status !== 'OPEN') { app.say('Cobrança encerrada'); app.back() }
   }, [c?.status])
   if (!c) return null
@@ -320,11 +320,20 @@ export function PayScreen({ chargeId }: { chargeId: string }) {
           <KeyValue k="Saldo após pagar" v={after >= 0 ? money(after) : 'insuficiente'} strong />
         </div>
       </div>
-      {after < 0 && <p className="caption neg" style={{ marginTop: 12 }}>Seu saldo não cobre este valor. Se confirmar, a dívida entra em recuperação judicial e você terá até o fim da próxima vez para levantar o dinheiro.</p>}
+      {after < 0 && <p className="caption neg" style={{ marginTop: 12 }}>Seu saldo não cobre este valor. Hipoteque ou negocie para levantar {money(-after)} e volte para pagar: a cobrança fica esperando no seu painel.</p>}
 
       <div className="grow" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, minHeight: 160 }}>
-        <HoldButton label={`Segure para confirmar o pagamento de ${money(c.amount)}`} onConfirm={() => { if (!sent.current) { sent.current = true; app.dispatch({ t: 'payCharge', chargeId: c.id }) } }} />
-        <div className="body" style={{ fontWeight: 500 }}>Segure para confirmar</div>
+        {after >= 0 ? (
+          <>
+            <HoldButton label={`Segure para confirmar o pagamento de ${money(c.amount)}`} onConfirm={() => { if (!sent.current) { sent.current = true; setTimeout(() => { sent.current = false }, 2500); app.dispatch({ t: 'payCharge', chargeId: c.id }) } }} />
+            <div className="body" style={{ fontWeight: 500 }}>Segure para confirmar</div>
+          </>
+        ) : (
+          <div style={{ width: '100%', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+            <button className="btn-gold" onClick={() => app.go({ name: 'bank' })}>Hipotecar</button>
+            <button className="btn-gold" onClick={() => app.go({ name: 'deals' })}>Negociar</button>
+          </div>
+        )}
       </div>
       <button className="btn-secondary" onClick={() => app.dispatch({ t: 'rejectCharge', chargeId: c.id })}>Recusar cobrança</button>
     </div>

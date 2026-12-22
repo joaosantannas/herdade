@@ -137,10 +137,7 @@ class Ctx {
     if (id !== BANK_ID) this.updatePlayer(id, (p) => ({ ...p, balance: p.balance + amount }))
   }
 
-  /**
-   * Move dinheiro. Sem saldo, a dívida inteira vai para a Recuperação judicial em vez de falhar.
-   * Devolve true se pagou na hora.
-   */
+  /** Move dinheiro. Sem saldo, a operação não acontece: o jogador hipoteca ou negocia antes. */
   pay(from: string, to: string, amount: number, kind: TxnKind, desc: string, via?: PayVia): boolean {
     if (amount <= 0) return true
     if (from === BANK_ID) { this.credit(to, amount); this.log(from, to, amount, kind, desc, via); return true }
@@ -150,8 +147,7 @@ class Ctx {
       this.log(from, to, amount, kind, desc, via)
       return true
     }
-    this.addDebt(from, { creditorId: to, amount, reason: desc })
-    return false
+    return fail(from === this.actorId ? 'Saldo insuficiente. Hipoteque ou negocie antes de pagar.' : `${nameOf(this.s, from)} não tem saldo suficiente`)
   }
   /** Para o que exige dinheiro em mãos (comprar, construir). */
   payNow(from: string, to: string, amount: number, kind: TxnKind, desc: string) {
@@ -198,13 +194,6 @@ class Ctx {
     const current = this.s.turnPlayerId
     if (current !== this.actorId && !this.actor.isBanker) fail('Não é a sua vez')
     const who = current ?? this.actorId
-    const r = player(this.s, who).recovery
-    if (r) {
-      const left = r.turnEndsLeft - 1
-      if (left <= 0) this.bankrupt(who)
-      else this.updatePlayer(who, (p) => ({ ...p, recovery: { ...r, turnEndsLeft: left } }))
-    }
-    if (this.s.phase !== 'PLAYING') return
     const order = this.s.players
     const idx = order.findIndex((p) => p.id === who)
     let next = idx

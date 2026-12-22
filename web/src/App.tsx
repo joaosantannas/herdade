@@ -4,14 +4,14 @@ import { store, useStore } from './app/store'
 import { parseLink } from './device/qr'
 import { ApprovalsScreen, BankScreen, BuildScreen, BuyConfirmScreen } from './screens/Bank'
 import { DealsScreen, NewDealScreen } from './screens/Deals'
-import { EndScreen, EstateScreen, RecoveryScreen } from './screens/Estate'
+import { EndScreen, EstateScreen } from './screens/Estate'
 import { ChargeScreen, PayScreen, ReceiptScreen, ScanScreen, StatementScreen } from './screens/Money'
 import { DeskShell } from './screens/Desk'
 import { BoardScreen, PanelScreen, SettingsScreen } from './screens/Panel'
 import { CardsScreen, ConfigureScreen, HomeScreen, JoinScreen, LobbyScreen } from './screens/Setup'
 
 let booted = false
-const inGame = new Set(['panel', 'charge', 'pay', 'scan', 'receipt', 'bank', 'approvals', 'build', 'deals', 'newDeal', 'statement', 'estate', 'recovery', 'settings', 'board', 'buyConfirm'])
+const inGame = new Set(['panel', 'charge', 'pay', 'scan', 'receipt', 'bank', 'approvals', 'build', 'deals', 'newDeal', 'statement', 'estate', 'settings', 'board', 'buyConfirm'])
 
 /** Lê ?mesa= e ?cobranca= do endereço (QR da mesa ou de cobrança lido pela câmera do celular). */
 function readLink() {
@@ -89,7 +89,6 @@ export function App() {
     case 'newDeal': view = <NewDealScreen toId={screen.toId} counterOf={screen.counterOf} />; break
     case 'statement': view = <StatementScreen />; break
     case 'estate': view = <EstateScreen />; break
-    case 'recovery': view = <RecoveryScreen />; break
     case 'settings': view = <SettingsScreen />; break
     case 'board': view = <BoardScreen />; break
     case 'buyConfirm': view = <BuyConfirmScreen deedId={screen.deedId} free={screen.free} />; break

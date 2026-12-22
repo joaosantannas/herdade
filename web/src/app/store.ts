@@ -22,7 +22,6 @@ export type Screen =
   | { name: 'newDeal'; toId?: string; counterOf?: string }
   | { name: 'statement' }
   | { name: 'estate' }
-  | { name: 'recovery' }
   | { name: 'settings' }
   | { name: 'board' }
   | { name: 'buyConfirm'; deedId: string; free: boolean }

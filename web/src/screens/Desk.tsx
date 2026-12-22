@@ -13,7 +13,7 @@ const NAV: [NavId, string, (p: { size?: number }) => JSX.Element][] = [
 ]
 /** A qual item do menu cada tela pertence. */
 const SECTION: Partial<Record<Screen['name'], NavId>> = {
-  panel: 'panel', charge: 'panel', pay: 'panel', scan: 'panel', receipt: 'panel', recovery: 'panel',
+  panel: 'panel', charge: 'panel', pay: 'panel', scan: 'panel', receipt: 'panel',
   statement: 'statement', estate: 'estate', build: 'estate', deals: 'deals', newDeal: 'deals',
   bank: 'bank', approvals: 'bank', buyConfirm: 'bank', settings: 'settings', board: 'settings',
 }
@@ -85,13 +85,13 @@ function TableAside() {
           {others.map((p) => (
             <button key={p.id} className="row" disabled={p.bankrupt} onClick={() => app.go({ name: 'newDeal', toId: p.id })} aria-label={`${p.name}, ${money(p.balance)}. Propor negócio`}>
               <Dot color={playerColor(p.colorIndex)} />
-              <span className="fill" style={{ display: 'flex', flexDirection: p.recovery || p.bankrupt ? 'column' : 'row', gap: p.recovery || p.bankrupt ? 2 : 6, alignItems: p.recovery || p.bankrupt ? 'flex-start' : 'center', flexWrap: 'wrap' }}>
+              <span className="fill" style={{ display: 'flex', flexDirection: p.bankrupt ? 'column' : 'row', gap: p.bankrupt ? 2 : 6, alignItems: p.bankrupt ? 'flex-start' : 'center', flexWrap: 'wrap' }}>
                 <span className="body" style={{ color: p.bankrupt ? 'var(--ink-muted)' : undefined }}>
                   {p.name}
                   {p.jail && <span className="seal outline" style={{ marginLeft: 6 }}>Detido</span>}
                   {!p.connected && <span className="caption" style={{ marginLeft: 6 }}>offline</span>}
                 </span>
-                {p.bankrupt ? <span className="seal-text-danger">Falência decretada</span> : p.recovery ? <span className="seal-text-danger">Em recuperação judicial</span> : null}
+                {p.bankrupt ? <span className="seal-text-danger">Falência decretada</span> : null}
               </span>
               <span className="body num" style={{ fontWeight: 500 }}>{p.bankrupt ? '—' : money(p.balance)}</span>
             </button>

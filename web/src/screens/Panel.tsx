@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useDesk } from '../app/media'
 import { store, useStore } from '../app/store'
 import { nfcSupported, scanCards } from '../device/nfc'
-import { type GameState, type Proposal, nameOf, ownedBy, recoveryTotal } from '../game/model'
+import { type GameState, type Proposal, nameOf, ownedBy } from '../game/model'
 import * as R from '../game/rules'
 import { IBank, IBell, IDown, IEstate, IGear, IHome, ISwap, IStatement, IUp, NfcCardArt } from '../ui/icons'
 import { Chevron, Dot, Monogram, TopBar, TxnLine, money, playerColor } from '../ui/kit'
@@ -119,15 +119,6 @@ export function PanelScreen() {
       </section>
 
       <div style={{ padding: '0 24px' }}>
-        {me.recovery && (
-          <button className="alert danger" onClick={() => app.go({ name: 'recovery' })}>
-            <div style={{ flex: 1 }}>
-              <div className="body neg" style={{ fontWeight: 600 }}>Em recuperação judicial</div>
-              <div className="caption">Falta cobrir {money(Math.max(0, recoveryTotal(me.recovery) - me.balance))} · prazo: {me.recovery.turnEndsLeft > 1 ? 'até o fim da sua próxima vez' : 'até o fim desta vez'}</div>
-            </div>
-            <Chevron />
-          </button>
-        )}
         {openForMe.map((c) => (
           <button key={c.id} className="alert" onClick={() => app.go({ name: 'pay', chargeId: c.id })}>
             <div style={{ flex: 1 }}>
@@ -156,13 +147,13 @@ export function PanelScreen() {
           {others.map((p) => (
             <button key={p.id} className="row" disabled={p.bankrupt} onClick={() => app.go({ name: 'newDeal', toId: p.id })} aria-label={`${p.name}, ${money(p.balance)}. Propor negócio`}>
               <Dot color={playerColor(p.colorIndex)} />
-              <span className="fill" style={{ display: 'flex', flexDirection: p.recovery || p.bankrupt ? 'column' : 'row', gap: p.recovery || p.bankrupt ? 2 : 6, alignItems: p.recovery || p.bankrupt ? 'flex-start' : 'center', flexWrap: 'wrap' }}>
+              <span className="fill" style={{ display: 'flex', flexDirection: p.bankrupt ? 'column' : 'row', gap: p.bankrupt ? 2 : 6, alignItems: p.bankrupt ? 'flex-start' : 'center', flexWrap: 'wrap' }}>
                 <span className="body" style={{ color: p.bankrupt ? 'var(--ink-muted)' : undefined }}>
                   {p.name}
                   {p.jail && <span className="seal outline" style={{ marginLeft: 6 }}>Detido</span>}
                   {!p.connected && <span className="caption" style={{ marginLeft: 6 }}>offline</span>}
                 </span>
-                {p.bankrupt ? <span className="seal-text-danger">Falência decretada</span> : p.recovery ? <span className="seal-text-danger">Em recuperação judicial</span> : null}
+                {p.bankrupt ? <span className="seal-text-danger">Falência decretada</span> : null}
               </span>
               <span className="body num" style={{ fontWeight: 500 }}>{p.bankrupt ? '—' : money(p.balance)}</span>
             </button>

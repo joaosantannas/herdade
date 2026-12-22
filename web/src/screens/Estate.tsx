@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { useStore } from '../app/store'
-import { type Ownership, nameOf, ownedBy, recoveryTotal } from '../game/model'
+import { type Ownership, ownedBy } from '../game/model'
 import * as R from '../game/rules'
-import { IBank, ISwap } from '../ui/icons'
 import { KeyValue, Monogram, TopBar, money } from '../ui/kit'
 import { Tabs } from './Panel'
 
@@ -78,60 +77,6 @@ export function EstateScreen() {
     </div>
   )
 }
-
-/** 12 · Plano de recuperação judicial */
-export function RecoveryScreen() {
-  const app = useStore()
-  const s = app.state!
-  const me = s.players.find((p) => p.id === app.myId)!
-  const r = me.recovery
-  if (!r) return (
-    <div className="screen"><TopBar title="Plano de recuperação judicial" />
-      <p className="lead" style={{ marginTop: 24 }}>{me.bankrupt ? 'Sua falência foi decretada. Você ainda acompanha a mesa.' : 'Você não tem dívidas em aberto.'}</p>
-    </div>
-  )
-  const total = recoveryTotal(r)
-  const missing = Math.max(0, total - me.balance)
-  const mortgageable = s.config.mortgageEnabled ? ownedBy(s, app.myId).filter((o) => !o.mortgaged && o.level === 0) : []
-  const best = [...mortgageable].sort((a, b) => R.deed(s, b.deedId).price - R.deed(s, a.deedId).price)[0]
-  return (
-    <div className="screen">
-      <TopBar title="Plano de recuperação judicial" />
-      <div style={{ marginTop: 20 }}><span className="seal danger">Em recuperação judicial</span></div>
-      <h1 className="h1" style={{ marginTop: 12 }}>Plano de recuperação</h1>
-      <p className="lead">Prazo: até o fim da sua {r.turnEndsLeft > 1 ? 'próxima vez' : 'vez atual'}. Sem acordo e sem bens, a falência é decretada.</p>
-
-      <div className="panel" style={{ marginTop: 20, padding: 16, borderColor: 'var(--negative)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-          <span className="overline">Falta cobrir</span><span className="caption">de {money(total)}</span>
-        </div>
-        <div className="balance-md neg" style={{ marginTop: 4 }}>{money(missing)}</div>
-        <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--line)', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {r.debts.map((d, i) => <KeyValue key={i} k="Credor" v={`${nameOf(s, d.creditorId)} · ${d.reason}`} />)}
-          <KeyValue k="Seu saldo" v={money(me.balance)} />
-        </div>
-      </div>
-
-      {missing === 0 && <button className="btn-primary" style={{ marginTop: 16 }} onClick={() => app.dispatch({ t: 'payDebts' })}>Pagar dívidas · {money(total)}</button>}
-
-      <div className="overline" style={{ marginTop: 28 }}>Como levantar o dinheiro</div>
-      <div className="panel" style={{ marginTop: 8 }}>
-        {s.config.mortgageEnabled && (
-          <button className="row" onClick={() => app.go({ name: 'bank' })}>
-            <IBank color="#CDAE68" />
-            <span className="fill"><span className="body" style={{ display: 'block', fontWeight: 500 }}>Hipotecar</span>
-              <span className="caption">{best ? `${R.deed(s, best.deedId).name} rende ${money(R.mortgageReceive(s, R.deed(s, best.deedId)))}` : 'Nenhum imóvel livre para hipotecar'}</span></span>
-          </button>
-        )}
-        <button className="row" onClick={() => app.go({ name: 'deals' })}>
-          <ISwap color="#CDAE68" />
-          <span className="fill"><span className="body" style={{ display: 'block', fontWeight: 500 }}>Negociar com a mesa</span><span className="caption">Venda propriedades ou cartões</span></span>
-        </button>
-      </div>
-    </div>
-  )
-}
-
 
 /** 14 · Fim de partida */
 export function EndScreen() {
