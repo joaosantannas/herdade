@@ -313,3 +313,9 @@ body:has(.desk-shell.has-aside) .toast { left: calc(248px + (100% - 608px) / 2);
 @media (min-width: 1024px) { .ed-line { flex-direction: row; align-items: flex-end; } .ed-line .mini-input { flex: 1; } .ed-line .ed-pair { flex: 1.4; } .ed-values { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 .home-desc { margin: 14px 0 0; color: var(--ink-muted); font-size: 14px; line-height: 1.5; max-width: 420px; }
+
+/* Aluguéis e custos dentro do título na tela de compra */
+.deed-facts { margin: 14px 0 18px; padding: 10px 0; border-top: 1px solid; border-bottom: 1px solid; border-color: inherit; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.deed-facts > div { display: flex; justify-content: space-between; gap: 12px; }
+.deed-facts dt { opacity: .85; }
+.deed-facts dd { margin: 0; font-weight: 600; }

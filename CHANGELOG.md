@@ -4,6 +4,7 @@ Numeração: o primeiro número muda em reformulações completas (a 2 começou 
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| 2.19.0 | 22/12/2026 | Compra de propriedade: aluguéis, custo da obra e hipoteca impressos no título antes de confirmar |
 | 2.18.1 | 22/12/2026 | Descrição do site na tela inicial e © 2026 João Santanna ao lado da versão |
 | 2.18.0 | 22/12/2026 | Segurança: chave secreta por aparelho (ninguém entra no lugar de outro jogador nem do banqueiro) e auditoria do cofre (aviso de saldo alterado sem registro no extrato) |
 | 2.17.1 | 22/12/2026 | Verificação do Google Search Console, mapa do site, título e descrição para a busca |

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useStore } from '../app/store'
-import { type BankOp, type GameState, type Ownership, activePlayers, nameOf, ownership, ownedBy } from '../game/model'
+import { type BankOp, type Deed, type GameState, type Ownership, activePlayers, nameOf, ownership, ownedBy } from '../game/model'
 import * as R from '../game/rules'
 import { ICheck, IChevron, IClose, IDoc, IDown, IGavel, IStatement, ISwap, IUp, IBank } from '../ui/icons'
 import { Bar, Dot, HoldButton, KeyValue, MoneyInput, TextInput, TopBar, money, signed } from '../ui/kit'
@@ -409,6 +409,26 @@ export function BuildScreen({ deedId }: { deedId?: string }) {
 }
 
 /** Confirmação de compra (no molde da tela 4 · Pagar). */
+/** Aluguéis e custos impressos no título, dentro da área colorida da tela de compra. */
+function DeedFacts({ s, d, ink }: { s: GameState; d: Deed; ink: string }) {
+  const rows: [string, string][] = []
+  if (d.levels) {
+    d.levels.forEach((l, i) => rows.push([i === 0 ? 'Aluguel do terreno' : `Com ${l.name === 'Casa' ? '1 casa' : l.name.toLowerCase()}`, money(l.rent)]))
+    if (d.levels[1]) rows.push(['Custo de cada obra', money(d.levels[1].buildCost)])
+  }
+  if (d.diceMultipliers) d.diceMultipliers.forEach((m, i) => rows.push([d.diceMultipliers!.length > 1 ? `Com ${i + 1} ${i === 0 ? 'companhia' : 'companhias'}` : 'Aluguel', `dados × ${money(m)}`]))
+  if (d.railroadRents) d.railroadRents.forEach((m, i) => rows.push([`Com ${i + 1} ${i === 0 ? 'ferrovia' : 'ferrovias'}`, money(m)]))
+  if (s.config.mortgageEnabled) rows.push([`Hipoteca (recebe ${s.config.mortgageReceivePct}%)`, money(R.mortgageReceive(s, d))])
+  if (!rows.length) return null
+  return (
+    <dl className="deed-facts" style={{ color: ink, borderColor: ink }}>
+      {rows.map(([k, v]) => (
+        <div key={k}><dt>{k}</dt><dd className="num">{v}</dd></div>
+      ))}
+    </dl>
+  )
+}
+
 export function BuyConfirmScreen({ deedId, free }: { deedId: string; free: boolean }) {
   const app = useStore()
   const s = app.state!
@@ -421,7 +441,6 @@ export function BuyConfirmScreen({ deedId, free }: { deedId: string; free: boole
   const after = me.balance - d.price
   const ink = inkOn(g.color)
   const completes = d.kind === 'PROPERTY' && mineInGroup + 1 === inGroup.length
-  const rentLine = d.kind === 'COMPANY' ? `dados × ${money(d.diceMultipliers![Math.min(mineInGroup + 1, d.diceMultipliers!.length) - 1])}` : money(d.levels![0].rent)
   const confirm = () => {
     app.dispatch({ t: 'requestBank', op: { t: 'buy', deedId, viaFreeBuySpace: free } })
     app.back()
@@ -434,13 +453,14 @@ export function BuyConfirmScreen({ deedId, free }: { deedId: string; free: boole
         <button className="iconbtn" aria-label="Fechar" onClick={() => app.back()}><IClose size={18} /></button>
       </header>
 
-      <div style={{ marginTop: 24, height: 212, background: g.color, color: ink, borderRadius: 14, border: '1px solid var(--hairline-gold)', position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ marginTop: 24, minHeight: 212, background: g.color, color: ink, borderRadius: 14, border: '1px solid var(--hairline-gold)', position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         <div style={{ height: 8, background: 'var(--gold)' }} />
         <div style={{ flex: 1, padding: '16px 22px 22px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span className="overline" style={{ color: ink }}>Título de propriedade</span>
             <div className="monogram" style={{ width: 30, height: 30, fontSize: 17, borderColor: ink, color: ink }}>H</div>
           </div>
+          <DeedFacts s={s} d={d} ink={ink} />
           <div>
             <div style={{ fontFamily: 'var(--display)', fontSize: 34, lineHeight: '38px' }}>{d.name}</div>
             <div style={{ marginTop: 4, fontSize: 13, fontWeight: 500 }}>{d.kind === 'COMPANY' ? 'Companhia' : `Grupo ${g.name.toLowerCase()} · ${inGroup.length} propriedades`}</div>
@@ -452,7 +472,6 @@ export function BuyConfirmScreen({ deedId, free }: { deedId: string; free: boole
         <div className="caption">Pagamento ao <span style={{ color: 'var(--ink)', fontWeight: 600 }}>Banco</span></div>
         <div className="balance-md" style={{ marginTop: 4 }}>{money(d.price)}</div>
         <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--line)', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <KeyValue k={d.kind === 'COMPANY' ? 'Aluguel' : 'Aluguel sem construção'} v={rentLine} />
           {free && <KeyValue k="Motivo" v="Casa Compra livre" />}
           <KeyValue k="Saldo atual" v={money(me.balance)} />
           <KeyValue k="Saldo após comprar" v={after >= 0 ? money(after) : 'insuficiente'} strong />
