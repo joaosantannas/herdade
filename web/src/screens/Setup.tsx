@@ -25,7 +25,8 @@ export function HomeScreen() {
       <Monogram size={48} />
       <div className="display-xl" style={{ marginTop: 20 }}>Herdade</div>
       <div className="caption">Private banking para quem joga grande.</div>
-      <div style={{ height: 40 }} />
+      <p className="body home-desc">Controle o dinheiro da partida pelo celular: cobranças, aluguéis, hipotecas, leilões e cartões por aproximação, sem notas de papel.</p>
+      <div style={{ height: 28 }} />
       <TextInput label="Seu apelido na mesa" value={name} onChange={(v) => setName(v.slice(0, 16))} placeholder="Como os outros vão te ver" />
       <p className="caption" style={{ marginTop: 6 }}>Use um apelido, não seu nome completo. <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'privacy' }) }}>Privacidade</a></p>
       <div className="grow" />
@@ -39,7 +40,7 @@ export function HomeScreen() {
         <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'privacy' }) }}>Privacidade</a>
         <a href="#" onClick={(e) => { e.preventDefault(); if (confirm('Apagar tudo o que o Herdade guardou neste aparelho? Seu apelido e as partidas salvas serão apagados.')) app.wipe() }}>Apagar meus dados deste aparelho</a>
       </div>
-      <p className="caption center version">Versão {__APP_VERSION__}</p>
+      <p className="caption center version">Versão {__APP_VERSION__} · © 2026 João Santanna</p>
     </div>
     </div>
   )
@@ -116,7 +117,7 @@ export function ConfigureScreen() {
 
       <div className="grow" style={{ minHeight: 24 }} />
       <button className="btn-primary" onClick={confirm}>{inLobby ? 'Salvar regras' : 'Abrir a mesa'}</button>
-      <p className="caption center version">Herdade · versão {__APP_VERSION__}</p>
+      <p className="caption center version">Herdade · versão {__APP_VERSION__} · © 2026 João Santanna</p>
     </div>
     </div>
   )

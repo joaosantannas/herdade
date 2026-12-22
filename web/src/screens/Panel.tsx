@@ -332,7 +332,7 @@ export function SettingsScreen() {
         </button>
       </div>
       {isHost && <p className="caption" style={{ marginTop: 16 }}>Este aparelho é o cofre da mesa: deixe o site aberto durante a partida. Se fechar sem querer, abra de novo que a partida volta.</p>}
-      <p className="caption version">Herdade · versão {__APP_VERSION__}</p>
+      <p className="caption version">Herdade · versão {__APP_VERSION__} · © 2026 João Santanna</p>
       <Tabs current="settings" />
     </div>
   )
