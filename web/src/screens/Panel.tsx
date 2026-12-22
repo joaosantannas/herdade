@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useDesk } from '../app/media'
 import { store, useStore } from '../app/store'
 import { nfcSupported, scanCards } from '../device/nfc'
@@ -7,16 +7,60 @@ import * as R from '../game/rules'
 import { IBank, IBell, IDown, IEstate, IGear, IHome, ISwap, IStatement, IUp, NfcCardArt } from '../ui/icons'
 import { Chevron, Dot, Monogram, TopBar, TxnLine, money, playerColor } from '../ui/kit'
 
-export function Tabs({ current }: { current: 'panel' | 'statement' | 'estate' | 'settings' }) {
+const TAB_ORDER = ['panel', 'statement', 'estate', 'settings'] as const
+type TabId = (typeof TAB_ORDER)[number]
+/** Aba mostrada antes da troca: a barra anima a partir dela. */
+let lastTab: TabId | null = null
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+export function Tabs({ current }: { current: TabId }) {
   const app = useStore()
-  const tab = (id: typeof current, label: string, Icon: (p: { size?: number }) => JSX.Element) => (
+  const root = useRef<HTMLDivElement>(null)
+  const idx = TAB_ORDER.indexOf(current)
+  const fromIdx = lastTab ? TAB_ORDER.indexOf(lastTab) : idx
+  const [shown, setShown] = useState(fromIdx)
+
+  // Desliza o círculo da aba anterior até a atual e entra o conteúdo pelo lado certo.
+  useLayoutEffect(() => {
+    const screen = root.current?.parentElement
+    if (fromIdx !== idx && screen && !reduceMotion()) screen.classList.add(idx > fromIdx ? 'tab-in-right' : 'tab-in-left')
+    lastTab = current
+    const id = requestAnimationFrame(() => setShown(idx))
+    return () => cancelAnimationFrame(id)
+  }, [current])
+
+  const goTo = (i: number) => { if (i >= 0 && i < TAB_ORDER.length && i !== idx) app.replace({ name: TAB_ORDER[i] }) }
+
+  // Trocar de aba deslizando o dedo para os lados.
+  useEffect(() => {
+    let x0 = 0, y0 = 0, t0 = 0, ok = false
+    const start = (e: TouchEvent) => {
+      const t = e.touches[0]
+      const target = e.target as HTMLElement
+      // Fora das bordas (gesto de voltar do celular), de campos e de áreas que rolam para o lado.
+      ok = e.touches.length === 1 && t.clientX > 24 && t.clientX < innerWidth - 24 && !target.closest('input, textarea, select, .sheet, [data-no-swipe]')
+      x0 = t.clientX; y0 = t.clientY; t0 = Date.now()
+    }
+    const end = (e: TouchEvent) => {
+      if (!ok) return
+      const t = e.changedTouches[0]
+      const dx = t.clientX - x0, dy = t.clientY - y0
+      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.8 && Date.now() - t0 < 600) goTo(dx < 0 ? idx + 1 : idx - 1)
+    }
+    addEventListener('touchstart', start, { passive: true })
+    addEventListener('touchend', end, { passive: true })
+    return () => { removeEventListener('touchstart', start); removeEventListener('touchend', end) }
+  }, [idx])
+
+  const tab = (id: TabId, label: string, Icon: (p: { size?: number }) => JSX.Element) => (
     <button className={current === id ? 'on' : ''} aria-current={current === id ? 'page' : undefined} title={label} onClick={() => app.replace({ name: id })}>
       <Icon size={28} /><span className="tab-label">{label}</span>
     </button>
   )
   return (
-    <div className="tabs">
+    <div className="tabs" ref={root}>
       <nav aria-label="Navegação principal">
+        <span className="tab-pill" aria-hidden="true" style={{ transform: `translateX(${shown * 72}px)` }} />
         {tab('panel', 'Início', IHome)}
         {tab('statement', 'Extrato', IStatement)}
         {tab('estate', 'Patrimônio', IEstate)}

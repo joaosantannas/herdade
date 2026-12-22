@@ -169,15 +169,27 @@ a.btn-primary { color: var(--on-gold); }
   display: flex; justify-content: center; pointer-events: none; z-index: 20;
 }
 .tabs nav {
-  pointer-events: auto; display: flex; gap: 4px; padding: 6px;
+  pointer-events: auto; display: flex; gap: 4px; padding: 6px; position: relative;
   background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: 999px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 .tabs button {
   width: 68px; height: 58px; border-radius: 999px; background: none; border: none; color: var(--ink-muted);
-  display: flex; align-items: center; justify-content: center; transition: background-color .15s, color .15s;
+  display: flex; align-items: center; justify-content: center; transition: color .25s; position: relative; z-index: 1;
 }
-.tabs button.on { background: var(--gold-soft); color: var(--gold); }
+.tabs button.on { color: var(--gold); }
+.tab-pill {
+  position: absolute; left: 6px; top: 6px; width: 68px; height: 58px; border-radius: 999px; background: var(--gold-soft);
+  transition: transform .32s cubic-bezier(.3, 1.3, .5, 1);
+}
+.screen.tab-in-right > :not(.tabs) { animation: tab-in-right .26s ease-out; }
+.screen.tab-in-left > :not(.tabs) { animation: tab-in-left .26s ease-out; }
+@keyframes tab-in-right { from { opacity: .4; transform: translateX(28px); } }
+@keyframes tab-in-left { from { opacity: .4; transform: translateX(-28px); } }
+@media (prefers-reduced-motion: reduce) {
+  .tab-pill { transition: none; }
+  .screen.tab-in-right > *, .screen.tab-in-left > * { animation: none; }
+}
 .tabs .tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Mensagens */
