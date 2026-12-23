@@ -73,7 +73,7 @@ export function TvScreen() {
   return (
     <div className="tv">
       <header className="tv-head">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1.2vw' }}>
+        <div className="tv-brand">
           <div className="monogram" style={{ width: '2.6vw', height: '2.6vw', fontSize: '1.5vw' }}>H</div>
           <div>
             <div className="tv-title">Herdade</div>
@@ -86,7 +86,7 @@ export function TvScreen() {
             {turn && <span className="tv-pill" style={{ borderColor: playerColor(turn.colorIndex) }}><i style={{ background: playerColor(turn.colorIndex) }} />Vez de {turn.name}</span>}
           </>}
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1.2vw' }}>
+        <div className="tv-right">
           <span className="tv-clock num">{now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
           {exit}
         </div>
