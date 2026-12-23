@@ -36,14 +36,13 @@ export function HomeScreen() {
       <button className="btn-secondary" style={{ marginTop: 12 }} onClick={() => go(() => app.go({ name: 'join' }))}>Entrar numa mesa</button>
       <button style={{ marginTop: 4, height: 48, border: 'none', background: 'none', color: 'var(--gold)', fontSize: 15, fontWeight: 500 }}
         onClick={() => { if (name.trim()) app.setName(name); app.experiment() }}>Experimentar</button>
-      {(desk || isTv()) && <button style={{ height: 40, border: 'none', background: 'none', color: 'var(--gold)', fontSize: 15, fontWeight: 500 }} onClick={() => app.go({ name: 'tvJoin' })}>Abrir telão</button>}
       <p className="caption center" style={{ marginTop: 16 }}>Quem abre a mesa é o banqueiro: o aparelho dele guarda os saldos e aprova as operações com o banco.</p>
       <p className="caption center" style={{ marginTop: 8 }}>Para jogar em família: crianças devem usar com um adulto responsável.</p>
       <div className="caption center" style={{ marginTop: 12, display: 'flex', justifyContent: 'center', gap: 20, flexWrap: 'wrap' }}>
         <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'privacy' }) }}>Privacidade</a>
         <a href="#" onClick={(e) => { e.preventDefault(); if (confirm('Apagar tudo o que o Herdade guardou neste aparelho? Seu apelido e as partidas salvas serão apagados.')) app.wipe() }}>Apagar meus dados deste aparelho</a>
       </div>
-      <p className="caption center version">Versão {__APP_VERSION__} · © 2026 João Santanna</p>
+      <p className="caption center version">Versão {__APP_VERSION__} · © 2026 João Santanna{(desk || isTv()) && <> · <a href="#" className="quiet-link" onClick={(e) => { e.preventDefault(); app.go({ name: 'tvJoin' }) }}>Abrir telão</a></>}</p>
     </div>
     </div>
   )

@@ -380,3 +380,6 @@ body:has(.desk-shell.has-aside) .toast { left: calc(248px + (100% - 608px) / 2);
 .tv-auction-name { font-family: var(--display); font-size: 3vw; margin-top: .4vw; }
 .tv-auction-bid { font-size: 1.4vw; margin-top: .4vw; color: var(--ink-muted); }
 .tv-auction-bid b, .tv-auction-bid .num { color: var(--ink); }
+
+.quiet-link { color: inherit; text-decoration: underline; text-decoration-color: rgba(255,255,255,.2); text-underline-offset: 3px; }
+.quiet-link:hover, .quiet-link:focus-visible { color: var(--gold); }
