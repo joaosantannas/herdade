@@ -10,6 +10,7 @@ export type Screen =
   | { name: 'home' }
   | { name: 'start' }
   | { name: 'howto' }
+  | { name: 'perks' }
   | { name: 'configure' }
   | { name: 'join'; code?: string }
   | { name: 'lobby' }

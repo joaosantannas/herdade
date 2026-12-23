@@ -506,3 +506,7 @@ body:has(.desk-shell.has-aside) .toast { left: calc(15.5rem + (100% - 38rem) / 2
 .discover-body .title { margin: 0; }
 .discover-body .caption { margin: 0.375rem 0 0.875rem; }
 .discover-body .btn-gold { align-self: flex-start; padding: 0 1.125rem; }
+
+.perks-photo { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-md); border: 1px solid var(--line); margin-top: 1rem; }
+.perk-row { align-items: flex-start; }
+.perk-mark { flex: none; width: 0.5rem; height: 0.5rem; margin-top: 0.45rem; transform: rotate(45deg); background: var(--gold); }

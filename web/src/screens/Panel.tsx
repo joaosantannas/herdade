@@ -257,8 +257,52 @@ function Discover() {
             <button className="btn-gold sm" onClick={invite}>Indicar amigos</button>
           </div>
         </article>
+        <article className="discover-card">
+          <img src={import.meta.env.BASE_URL + 'vantagens.webp'} alt="Família rindo em volta de um tabuleiro, cada um com o celular na mesa" loading="lazy" style={{ objectPosition: '50% 45%' }} />
+          <div className="discover-body">
+            <h3 className="title">Por que jogar com o Herdade</h3>
+            <p className="caption">Sem notas espalhadas, sem conta errada e sem discussão sobre quem pagou.</p>
+            <div className="grow" />
+            <button className="btn-gold sm" onClick={() => app.go({ name: 'perks' })}>Ver vantagens</button>
+          </div>
+        </article>
       </div>
     </section>
+  )
+}
+
+const PERKS: [string, string][] = [
+  ['Contas certas', 'Aluguéis, construções e hipotecas são calculados sozinhos, seguindo as regras da mesa.'],
+  ['Partida mais rápida', 'Cobrar e pagar leva segundos, por cartão ou QR code. Ninguém fica contando notas.'],
+  ['Tudo registrado', 'O extrato mostra cada operação, e o Desfazer corrige um engano.'],
+  ['Sem trapaça', 'Quem paga confirma no próprio celular, e os aparelhos avisam se um saldo for mexido sem registro.'],
+  ['Nada se perde', 'A partida continua se alguém sair ou a internet cair, e volta de onde parou.'],
+  ['Para todos', 'Tema claro ou escuro, texto maior para quem precisa e telão na TV para a mesa toda.'],
+]
+
+/** Vantagens de jogar com o Herdade (aberta pelo Descubra mais). */
+export function PerksScreen() {
+  const app = useStore()
+  return (
+    <div className="screen">
+      <TopBar title="Descubra mais" />
+      <img className="perks-photo" src={import.meta.env.BASE_URL + 'vantagens.webp'} alt="" />
+      <h1 className="h1" style={{ marginTop: '1.25rem' }}>Por que jogar com o Herdade</h1>
+      <p className="lead">O tabuleiro continua o mesmo. O dinheiro fica mais simples.</p>
+      <div className="panel" style={{ marginTop: '1.25rem' }}>
+        {PERKS.map(([t, d]) => (
+          <div key={t} className="row perk-row">
+            <span className="perk-mark" aria-hidden="true" />
+            <span className="fill">
+              <span className="body" style={{ display: 'block', fontWeight: 600 }}>{t}</span>
+              <span className="caption" style={{ display: 'block', marginTop: '0.125rem' }}>{d}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="grow" style={{ minHeight: '1.5rem' }} />
+      <button className="btn-primary" onClick={() => app.back()}>Voltar ao painel</button>
+    </div>
   )
 }
 
