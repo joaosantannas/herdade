@@ -23,9 +23,15 @@ export function HomeScreen() {
   const app = useStore()
   const desk = useDesk()
   const [menu, setMenu] = useState(false)
+  // No celular, a tela inicial cabe inteira e não rola.
+  useEffect(() => {
+    if (desk || isTv()) return
+    document.documentElement.classList.add('no-scroll')
+    return () => document.documentElement.classList.remove('no-scroll')
+  }, [desk])
   return (
     <div className="home-hero">
-    <div className="screen home-panel">
+    <div className={'screen home-panel' + (!desk && !isTv() ? ' home-fixed' : '')}>
       <div style={{ height: '2.25rem' }} />
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
         <Monogram size={48} />

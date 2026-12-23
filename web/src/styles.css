@@ -578,3 +578,9 @@ select.mini-input { font: inherit; font-size: 0.875rem; }
 .home-photo-actions .ig-link { text-decoration-color: rgba(242,237,227,.5); }
 .home-photo-actions .ig-link:hover { color: #E2C88A; }
 @media (max-height: 44rem) { .home-photo { min-height: 21rem; } }
+
+/* Tela inicial do celular: altura exata da tela, sem rolagem */
+html.no-scroll, html.no-scroll body { overflow: hidden; overscroll-behavior: none; height: 100%; }
+.home-fixed { height: 100dvh; min-height: 0; overflow: hidden; }
+.home-fixed .home-photo { min-height: 0; flex: 1 1 0; }
+.home-fixed .home-photo-actions { flex: none; }
