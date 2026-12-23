@@ -12,7 +12,7 @@ import { ChargeScreen, PayScreen, ReceiptScreen, ScanScreen, StatementScreen } f
 import { DeskShell } from './screens/Desk'
 import { PrivacyScreen } from './screens/Privacy'
 import { BoardScreen, PanelScreen, SettingsScreen, PerksScreen } from './screens/Panel'
-import { CardsScreen, ConfigureScreen, HomeScreen, JoinScreen, LobbyScreen, StartScreen } from './screens/Setup'
+import { CardsScreen, ConfigureScreen, ConnectingScreen, HomeScreen, JoinScreen, LobbyScreen, StartScreen } from './screens/Setup'
 
 let booted = false
 const inGame = new Set(['panel', 'charge', 'pay', 'scan', 'receipt', 'bank', 'approvals', 'build', 'deals', 'newDeal', 'statement', 'estate', 'settings', 'board', 'buyConfirm', 'bankruptcy', 'realty'])
@@ -80,7 +80,7 @@ export function App() {
   if (screen.name === 'tv') return <TvScreen />
   if (screen.name === 'tvJoin') return <TvJoinScreen />
   if (s?.phase === 'ENDED') view = <EndScreen />
-  else if (!s && (inGame.has(screen.name) || screen.name === 'lobby' || screen.name === 'cards')) view = <HomeScreen />
+  else if (!s && (inGame.has(screen.name) || screen.name === 'lobby' || screen.name === 'cards')) view = app.session && !app.session.isHost ? <ConnectingScreen /> : <HomeScreen />
   else switch (screen.name) {
     case 'home': view = <HomeScreen />; break
     case 'start': view = <StartScreen />; break

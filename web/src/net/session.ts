@@ -98,26 +98,46 @@ export class HostSession extends Base {
     this.persist()
     // Mesa de teste: fica só neste aparelho, sem conexão.
     if (this.state.config.sandbox) this.setStatus('online')
-    else this.open()
+    else { this.open(); this.watch() }
   }
 
-  private open(attempt = 0) {
+  /** Registra o número da mesa no servidor de apresentação, para os outros aparelhos acharem o banqueiro. */
+  private open() {
     if (this.closed) return
+    this.peer?.destroy()
     const peer = new Peer(PREFIX + this.tableCode, peerOptions())
     this.peer = peer
-    peer.on('open', () => this.setStatus('online'))
+    this.setStatus(this.status === 'online' ? 'reconnecting' : this.status)
+    peer.on('open', () => { if (peer === this.peer) this.setStatus('online') })
     peer.on('connection', (conn) => this.accept(conn))
-    peer.on('disconnected', () => { if (!this.closed) { this.setStatus('reconnecting'); peer.reconnect() } })
+    peer.on('disconnected', () => { if (!this.closed && peer === this.peer) { this.setStatus('reconnecting'); this.heal() } })
     peer.on('error', (e: { type?: string }) => {
-      // Depois de recarregar a página, o número da mesa leva alguns segundos para ficar livre de novo.
-      if (e.type === 'unavailable-id' && attempt < 10) {
-        this.setStatus('reconnecting'); peer.destroy(); setTimeout(() => this.open(attempt + 1), 3000)
-      } else if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error') {
-        this.setStatus('reconnecting')
-      } else if (e.type !== 'peer-unavailable') {
-        this.onError('Falha de conexão da mesa. Confira a internet deste aparelho.')
-      }
+      if (peer !== this.peer || e.type === 'peer-unavailable') return
+      // Depois de recarregar a página o número leva alguns segundos para ficar livre; queda de rede e de servidor
+      // também se resolvem sozinhas. O vigia abaixo tenta de novo até dar certo.
+      this.setStatus('reconnecting')
     })
+  }
+
+  private watchdog: ReturnType<typeof setInterval> | null = null
+  private lastHeal = 0
+  /** Vigia: se o banqueiro perdeu o registro no servidor (rede caiu, celular dormiu), registra de novo. */
+  private watch() {
+    const tick = () => this.heal()
+    this.watchdog = setInterval(tick, 4000)
+    addEventListener('online', tick)
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick() })
+  }
+
+  private heal() {
+    const peer = this.peer
+    if (this.closed || !peer || (!peer.destroyed && !peer.disconnected)) return
+    const now = Date.now()
+    if (now - this.lastHeal < 3000) return
+    this.lastHeal = now
+    // Desconectado do servidor: reconecta sem derrubar os jogadores já ligados. Destruído: abre de novo.
+    if (peer.destroyed) this.open()
+    else { try { peer.reconnect() } catch { this.open() } }
   }
 
   private accept(conn: DataConnection) {
@@ -214,6 +234,7 @@ export class HostSession extends Base {
     // Avisa todos os aparelhos e dá um instante para a mensagem sair antes de desligar.
     for (const { conn } of this.conns.values()) { try { if (conn.open) conn.send({ t: 'closed' } satisfies Wire) } catch { /* já caiu */ } }
     const peer = this.peer
+    if (this.watchdog) clearInterval(this.watchdog)
     setTimeout(() => peer?.destroy(), 600)
     this.state = null
     this.emit()
@@ -239,25 +260,41 @@ export class ClientSession extends Base {
 
   constructor(myId: string, private myName: string, tableCode: string, onError: (m: string) => void, private onClosed: () => void = () => {}, private watcher = false) {
     super(myId, tableCode, onError)
-    this.peer = new Peer(peerOptions())
-    this.peer.on('open', () => this.connect())
-    this.peer.on('disconnected', () => { if (!this.closed) this.peer.reconnect() })
-    this.peer.on('error', (e: { type?: string }) => {
-      if (e.type === 'peer-unavailable') {
-        this.setStatus(this.state ? 'reconnecting' : 'offline')
-        if (!this.state) this.onError(`Mesa ${tableCode} não encontrada. Confira o número com o banqueiro.`)
-        this.scheduleRetry()
-      } else if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error') {
-        this.setStatus('reconnecting'); this.scheduleRetry()
-      }
-    })
+    this.peer = this.makePeer()
   }
 
+  /** Quantas vezes seguidas a mesa não foi achada (para a tela de entrada explicar o que conferir). */
+  misses = 0
+
+  private makePeer(): Peer {
+    const peer = new Peer(peerOptions())
+    peer.on('open', () => { if (peer === this.peer) this.connect() })
+    peer.on('disconnected', () => { if (!this.closed && peer === this.peer) this.scheduleRetry() })
+    peer.on('error', (e: { type?: string }) => {
+      if (peer !== this.peer) return
+      if (e.type === 'peer-unavailable') {
+        this.misses += 1
+        this.setStatus(this.state ? 'reconnecting' : 'offline')
+      } else {
+        this.setStatus('reconnecting')
+      }
+      this.scheduleRetry()
+    })
+    return peer
+  }
+
+  private openTimer: ReturnType<typeof setTimeout> | null = null
   private connect() {
     if (this.closed) return
+    try { this.conn?.close() } catch { /* já fechada */ }
     const conn = this.peer.connect(PREFIX + this.tableCode, { reliable: true })
     this.conn = conn
+    // Se a ligação direta não abrir em 12 s (rede que bloqueia), tenta de novo do zero.
+    if (this.openTimer) clearTimeout(this.openTimer)
+    this.openTimer = setTimeout(() => { if (conn === this.conn && !conn.open) { this.setStatus(this.state ? 'reconnecting' : 'offline'); this.scheduleRetry() } }, 12000)
     conn.on('open', () => {
+      if (this.openTimer) clearTimeout(this.openTimer)
+      this.misses = 0
       this.setStatus('online')
       conn.send((this.watcher ? { t: 'watch' } : { t: 'hello', playerId: this.myId, name: this.myName, key: deviceKey() }) satisfies Wire)
     })
@@ -269,14 +306,16 @@ export class ClientSession extends Base {
       } else if (msg.t === 'err') this.onError(msg.message)
       else if (msg.t === 'closed') { this.close(); this.onClosed() }
     })
-    conn.on('close', () => { if (!this.closed) { this.setStatus('reconnecting'); this.scheduleRetry() } })
+    conn.on('close', () => { if (!this.closed && conn === this.conn) { this.setStatus('reconnecting'); this.scheduleRetry() } })
   }
 
   private scheduleRetry() {
     if (this.closed || this.retry) return
     this.retry = setTimeout(() => {
       this.retry = null
-      if (this.peer.disconnected) this.peer.reconnect()
+      if (this.closed) return
+      if (this.peer.destroyed) this.peer = this.makePeer()
+      else if (this.peer.disconnected) { try { this.peer.reconnect() } catch { this.peer.destroy(); this.peer = this.makePeer() } }
       else this.connect()
     }, 2500)
   }
@@ -289,6 +328,7 @@ export class ClientSession extends Base {
   close() {
     this.closed = true
     if (this.retry) clearTimeout(this.retry)
+    if (this.openTimer) clearTimeout(this.openTimer)
     this.peer.destroy()
     this.state = null
     this.emit()

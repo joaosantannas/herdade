@@ -551,3 +551,13 @@ body:has(.desk-shell.has-aside) .toast { left: calc(15.5rem + (100% - 38rem) / 2
 .dice-cfg-top .iconbtn { margin-left: 0.5rem; }
 .dice-cfg > input { margin-top: 0.5rem; width: 100%; box-sizing: border-box; }
 select.mini-input { font: inherit; font-size: 0.875rem; }
+
+/* Entrando numa mesa */
+.connecting { display: flex; flex-direction: column; align-items: center; margin-top: 3rem; }
+.connecting-ring { width: 3.5rem; height: 3.5rem; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--gold); animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .connecting-ring { animation: none; border-color: var(--gold); } }
+.connecting-code { font-family: var(--display); font-variant-numeric: lining-nums; font-size: 2.75rem; letter-spacing: 0.12em; color: var(--gold); margin-top: 0.25rem; }
+.connecting-tips { margin-top: 1.5rem; padding: 1rem 1.125rem; align-self: stretch; }
+.connecting-tips ul { margin: 0.5rem 0 0; padding-left: 1.1rem; }
+.connecting-tips li { margin-top: 0.25rem; }

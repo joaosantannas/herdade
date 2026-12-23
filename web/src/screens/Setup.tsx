@@ -4,6 +4,7 @@ import { isTv } from './Tv'
 import { useEffect, useRef, useState } from 'react'
 import { useDesk } from '../app/media'
 import { useStore } from '../app/store'
+import type { ClientSession } from '../net/session'
 import { enrollCard, nfcSupported } from '../device/nfc'
 import { parseLink, qrSvg, scanQr, tableUrl } from '../device/qr'
 import { boards } from '../game/data/boards'
@@ -78,6 +79,43 @@ export function StartScreen() {
       <button className="btn-quiet" onClick={() => { if (name.trim()) app.setName(name); app.experiment() }}>Experimentar</button>
       <p className="caption center" style={{ marginTop: '1rem' }}>Quem abre a mesa é o banqueiro: o aparelho dele guarda os saldos e aprova as operações com o banco.</p>
       <p className="caption center" style={{ marginTop: '0.5rem' }}>Para jogar em família: crianças devem usar com um adulto responsável.</p>
+    </div>
+    </div>
+  )
+}
+
+/** Entrando numa mesa: enquanto o aparelho procura o banqueiro. */
+export function ConnectingScreen() {
+  const app = useStore()
+  const ses = app.session as (ClientSession | null)
+  const code = ses?.tableCode ?? ''
+  const pretty = code.slice(0, 3) + ' ' + code.slice(3)
+  const notFound = ses?.status === 'offline'
+  const slow = notFound && (ses?.misses ?? 0) >= 3
+  return (
+    <div className="home-hero side-hero">
+    <div className="screen home-panel config-panel">
+      <TopBar title="Entrar numa mesa" onBack={() => app.leave()} />
+      <div className="connecting" role="status" aria-live="polite">
+        <span className="connecting-ring" aria-hidden="true" />
+        <div className="overline" style={{ marginTop: '1.5rem' }}>Mesa</div>
+        <div className="connecting-code">{pretty}</div>
+        <p className="lead center" style={{ marginTop: '0.75rem' }}>{notFound ? 'Procurando o banqueiro…' : 'Conectando à mesa…'}</p>
+        {notFound && (
+          <div className="panel connecting-tips">
+            <div className="body" style={{ fontWeight: 600 }}>{slow ? 'A mesa ainda não apareceu' : 'Ainda não achamos esta mesa'}</div>
+            <ul className="caption">
+              <li>Confira se o número é o mesmo da tela do banqueiro.</li>
+              <li>O site precisa estar aberto e na tela no aparelho do banqueiro (não minimizado nem com a tela apagada).</li>
+              <li>Os dois aparelhos precisam de internet.</li>
+              {slow && <li>Se não aparecer, peça para o banqueiro fechar e abrir o site de novo: a mesa volta com o mesmo número.</li>}
+            </ul>
+            <p className="caption" style={{ margin: '0.5rem 0 0' }}>Continuamos tentando sozinhos.</p>
+          </div>
+        )}
+      </div>
+      <div className="grow" />
+      <button className="btn-secondary" onClick={() => app.leave()}>Cancelar</button>
     </div>
     </div>
   )
@@ -350,6 +388,9 @@ export function LobbyScreen() {
         <div style={{ marginTop: '0.25rem', fontFamily: 'var(--display)', fontSize: big ? 44 : 34, lineHeight: big ? '48px' : '38px', letterSpacing: '0.12em', color: 'var(--gold)' }}>{code}</div>
       </div>
       {big && <p className="caption" style={{ margin: 0, textAlign: 'center' }}>Aponte a câmera do celular para o código ou digite o número em “Entrar numa mesa”.</p>}
+      {isHost && (app.session?.status === 'online'
+        ? <span className="caption pos" role="status">● Pronta para receber jogadores</span>
+        : <span className="caption gold" role="status">Conectando ao servidor… os outros só entram depois disso</span>)}
     </div>
   )
   const players = (
