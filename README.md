@@ -16,6 +16,7 @@ Funciona no navegador, sem instalar nada, e também pode ser instalado como app 
 - **Imobiliária:** compra de títulos, com a carta da propriedade e os custos antes de confirmar. O banqueiro também abre **leilões**.
 - **Construtora:** casas, hotéis e shoppings, com estoque ilimitado, limitado às peças da caixa (32 casas e 12 hotéis) ou personalizado.
 - **Negociar:** propostas com dinheiro e títulos entre jogadores, com contraproposta.
+- **Dados:** dois dados de 6 faces aparecem no topo do painel de quem está na vez, e todos (inclusive o telão) veem o resultado. O sorteio acontece no aparelho do banqueiro. Ao abrir a mesa dá para desligar, ter de 1 a 4 dados, com 4 a 20 faces ou faces escritas, e mostrar ou não a soma. Dupla joga de novo, a terceira dupla seguida leva à Detenção, e na Detenção a dupla tira o jogador de lá.
 - **Detenção, recuperação judicial e falência.**
 - **Extrato e Patrimônio:** cada operação registrada, com Desfazer para o banqueiro.
 - **Telão:** no computador ou numa smart TV, mostra placar, gráfico da partida e imóveis para a mesa toda.

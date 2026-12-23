@@ -85,6 +85,9 @@ export function TvScreen() {
           {ended ? <span className="tv-pill gold">Partida encerrada</span> : <>
             <span className="tv-pill">Rodada {s.round}</span>
             {turn && <span className="tv-pill" style={{ borderColor: playerColor(turn.colorIndex) }}><i style={{ background: playerColor(turn.colorIndex) }} />Vez de {turn.name}</span>}
+            {turn && s.config.dice?.enabled && s.lastRoll && s.lastRoll.playerId === turn.id && s.turnDice?.playerId === turn.id && (
+              <span className="tv-pill tv-dice">Dados {s.lastRoll.faces.join(s.config.dice.showSum && s.lastRoll.sum != null ? ' + ' : ' · ')}{s.config.dice.showSum && s.lastRoll.sum != null && s.lastRoll.faces.length > 1 ? ` = ${s.lastRoll.sum}` : ''}{s.lastRoll.doubles ? ' · dupla' : ''}</span>
+            )}
           </>}
         </div>
         <div className="tv-right">

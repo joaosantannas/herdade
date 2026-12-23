@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useStore } from '../app/store'
-import { IBank, IDown, IGear, IRealty, IStatement, ISwap, ITv, NfcCardArt } from '../ui/icons'
+import { IBank, IDice, IDown, IGear, IRealty, IStatement, ISwap, ITv, NfcCardArt } from '../ui/icons'
 import { TopBar } from '../ui/kit'
 
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
@@ -53,6 +53,7 @@ export function HowToScreen() {
 
         <Step n={4} title="Durante a partida">
           <ul className="howto-list">
+            <li><IDice size={18} /><span><strong>Dados:</strong> na sua vez, eles aparecem no topo do painel e todos veem o resultado. Dupla joga de novo; a terceira seguida leva à Detenção.</span></li>
             <li><IDown size={18} /><span><strong>Cobrar e Pagar:</strong> aluguéis, companhias e qualquer valor entre jogadores.</span></li>
             <li><IBank size={18} /><span><strong>Banco:</strong> pró-labore, cartas de Sorte ou Revés, hipotecas e outros valores. O banqueiro aprova.</span></li>
             <li><IRealty size={18} /><span><strong>Imobiliária e Construtora:</strong> comprar títulos e construir casas, hotéis e shoppings.</span></li>

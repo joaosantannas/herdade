@@ -8,6 +8,7 @@ import { type GameState, type Proposal, nameOf, ownedBy } from '../game/model'
 import * as R from '../game/rules'
 import { IBank, IBell, IBuild, IDown, IRealty, IEstate, IGear, IHome, ISwap, IStatement, IUp, NfcCardArt } from '../ui/icons'
 import { Chevron, Dot, Monogram, TopBar, TxnLine, money, playerColor } from '../ui/kit'
+import { DiceBox } from '../ui/Dice'
 
 const ALL_TABS = ['panel', 'statement', 'estate', 'settings'] as const
 type TabId = (typeof ALL_TABS)[number]
@@ -138,6 +139,7 @@ export function PanelScreen() {
             </div>
           </div>
         )}
+        <DiceBox s={s} />
         {me.bankrupt && (
           <div className="alert danger" style={{ marginBottom: '0.75rem', cursor: 'default' }}>
             <div style={{ flex: 1 }}>
@@ -335,8 +337,10 @@ function JailBox() {
       </div>
       <p className="caption" style={{ margin: '0.375rem 0 0' }}>Rodada {Math.min(j.failedAttempts + 1, max)} de {max}. Seu peão não anda, mas você continua negociando, cobrando aluguel e construindo.</p>
       <div style={{ marginTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+        {s.config.dice?.enabled ? <p className="caption" style={{ margin: '0 0 0.25rem' }}>Na sua vez, jogue os dados no topo do painel: com dupla, você sai.</p> : <>
         <button className="btn-gold soft" onClick={() => app.dispatch({ t: 'leaveJailByDoubles' })}>Tirei uma dupla nos dados</button>
         {!canBail && <button className="btn-secondary" onClick={() => app.dispatch({ t: 'jailAttemptFailed' })}>Não tirei dupla</button>}
+        </>}
         <button className="btn-secondary" disabled={me.habeasCorpus === 0} onClick={() => app.dispatch({ t: 'useHabeasCorpus' })}>
           {me.habeasCorpus > 0 ? 'Usar Habeas Corpus' : 'Usar Habeas Corpus · você não tem'}
         </button>

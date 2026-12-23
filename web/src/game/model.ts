@@ -57,6 +57,16 @@ export const BANK_ID = 'bank'
 
 export type StockPreset = 'UNLIMITED' | 'MONOPOLY' | 'CUSTOM'
 
+/** Um dado: numérico com N faces ou com faces escritas pelo banqueiro. */
+export type DieSpec = { kind: 'num'; sides: number } | { kind: 'custom'; faces: string[] }
+export interface DiceConfig { enabled: boolean; dice: DieSpec[]; showSum: boolean }
+export const DIE_SIDES = [4, 6, 8, 10, 12, 20]
+export const MAX_DICE = 4
+export const defaultDice = (): DiceConfig => ({ enabled: true, dice: [{ kind: 'num', sides: 6 }, { kind: 'num', sides: 6 }], showSum: true })
+export const dieFaces = (d: DieSpec): string[] => (d.kind === 'num' ? Array.from({ length: d.sides }, (_, i) => String(i + 1)) : d.faces)
+/** Soma só faz sentido quando todos os dados são numéricos. */
+export const diceSummable = (c: DiceConfig) => c.dice.every((d) => d.kind === 'num')
+
 export interface GameConfig {
   boardId: string
   stockPreset: StockPreset
@@ -82,6 +92,8 @@ export interface GameConfig {
   moneyOnly?: boolean
   /** Tabuleiro personalizado já montado; vai junto com as regras para todos os aparelhos. */
   customBoard?: BoardPreset
+  /** Dados do app. Ausente (mesas antigas) = desligados. */
+  dice?: DiceConfig
 }
 
 export const defaultConfig = (): GameConfig => ({
@@ -101,6 +113,7 @@ export const defaultConfig = (): GameConfig => ({
   buildingBuybackPct: 50,
   requireFullGroupToBuild: true,
   maxPlayers: 6,
+  dice: defaultDice(),
 })
 
 export function withStock(c: GameConfig, preset: StockPreset): GameConfig {
@@ -108,6 +121,9 @@ export function withStock(c: GameConfig, preset: StockPreset): GameConfig {
   if (preset === 'MONOPOLY') return { ...c, stockPreset: preset, houseStock: 32, hotelStock: 12 }
   return { ...c, stockPreset: preset, houseStock: c.houseStock ?? 32, hotelStock: c.hotelStock ?? 12 }
 }
+
+export type RollOutcome = 'NORMAL' | 'DOUBLES_AGAIN' | 'THIRD_DOUBLES_JAIL' | 'LEFT_JAIL' | 'STAYED_IN_JAIL'
+export interface DiceRoll { seq: number; playerId: string; faces: string[]; sum: number | null; doubles: boolean; outcome: RollOutcome; at: number }
 
 export interface JailState { failedAttempts: number }
 export interface Debt { creditorId: string; amount: Money; reason: string }
@@ -228,6 +244,10 @@ export interface GameState {
   freeMortgages?: FreeMortgage[]
   /** Patrimônio de cada jogador ao longo da partida (para o gráfico do telão). */
   series?: { at: number; v: Record<string, number> }[]
+  /** Última jogada de dados da mesa (todos veem). */
+  lastRoll?: DiceRoll | null
+  /** Controle da vez atual: quantas duplas seguidas e se ainda pode jogar. */
+  turnDice?: { playerId: string; doublesInRow: number; canRoll: boolean } | null
   winnerId: string | null
   endedByBanker: boolean
   version: number

@@ -332,3 +332,54 @@ describe('tabuleiro personalizado', () => {
   })
 })
 
+
+describe('dados', () => {
+  // r(i) escolhe a face i (0 = "1") num dado de 6 faces
+  const r = (...faces: number[]) => faces.map((f) => (f + 0.5) / 6)
+  const roll = (s: GameState, who: string, ...faces: number[]) => act(s, who, { t: 'rollDice', rand: r(...faces) })
+
+  it('só joga quem está na vez, uma vez sem dupla', () => {
+    let s = started()
+    expect(() => roll(s, 'a', 0, 1)).toThrow(GameError)
+    s = roll(s, 'm', 2, 4)
+    expect(s.lastRoll).toMatchObject({ playerId: 'm', faces: ['3', '5'], sum: 8, doubles: false, outcome: 'NORMAL' })
+    expect(() => roll(s, 'm', 1, 2)).toThrow('Você já jogou os dados nesta vez')
+    s = act(s, 'm', { t: 'endTurn' })
+    s = roll(s, 'a', 0, 1)
+    expect(s.lastRoll?.playerId).toBe('a')
+  })
+
+  it('dupla joga de novo e a terceira dupla manda para a Detenção', () => {
+    let s = started()
+    s = roll(s, 'm', 2, 2)
+    expect(s.lastRoll?.outcome).toBe('DOUBLES_AGAIN')
+    s = roll(s, 'm', 5, 5)
+    expect(s.lastRoll?.outcome).toBe('DOUBLES_AGAIN')
+    s = roll(s, 'm', 0, 0)
+    expect(s.lastRoll?.outcome).toBe('THIRD_DOUBLES_JAIL')
+    expect(player(s, 'm').jail).not.toBeNull()
+    expect(() => roll(s, 'm', 1, 2)).toThrow(GameError)
+  })
+
+  it('na Detenção, dupla tira e sem dupla conta uma tentativa', () => {
+    let s = started()
+    s = act(s, 'm', { t: 'goToJail', reason: 'teste' })
+    s = roll(s, 'm', 1, 3)
+    expect(s.lastRoll?.outcome).toBe('STAYED_IN_JAIL')
+    expect(player(s, 'm').jail?.failedAttempts).toBe(1)
+    expect(() => roll(s, 'm', 1, 1)).toThrow(GameError)
+    s = act(s, 'm', { t: 'endTurn' }); s = act(s, 'a', { t: 'endTurn' }); s = act(s, 'b', { t: 'endTurn' })
+    s = roll(s, 'm', 3, 3)
+    expect(s.lastRoll?.outcome).toBe('LEFT_JAIL')
+    expect(player(s, 'm').jail).toBeNull()
+    expect(() => roll(s, 'm', 1, 2)).toThrow(GameError)
+  })
+
+  it('faces personalizadas não somam e dados desligados recusam', () => {
+    let s = started({ ...defaultConfig(), dice: { enabled: true, showSum: true, dice: [{ kind: 'custom', faces: ['Sorte', 'Revés'] }, { kind: 'num', sides: 20 }] } })
+    s = act(s, 'm', { t: 'rollDice', rand: [0.9, 0.999] })
+    expect(s.lastRoll).toMatchObject({ faces: ['Revés', '20'], sum: null })
+    const off = started({ ...defaultConfig(), dice: { enabled: false, showSum: true, dice: [{ kind: 'num', sides: 6 }] } })
+    expect(() => roll(off, 'm', 1)).toThrow('Os dados do app estão desligados nesta mesa')
+  })
+})

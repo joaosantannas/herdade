@@ -5,6 +5,7 @@ import {
   BANK_ID, type Auction, type BankOp, type BankRequest, type Charge, type ChargeStatus, type Debt,
   type GameConfig, type GameState, type LuckCard, type MortgageChoice, type Offer, type Ownership,
   type PayVia, type Player, type Promissory, type Proposal, type TxnKind,
+  type RollOutcome, dieFaces, diceSummable,
   activePlayers, nameOf, offerIsEmpty, ownedBy, ownership, player, playerOrNull, recoveryTotal,
 } from './model'
 import * as R from './rules'
@@ -40,6 +41,8 @@ export type Action =
   | { t: 'bid'; amount: number }
   | { t: 'closeAuction' }
   | { t: 'declareBankruptcy' }
+  /** rand é preenchido pelo aparelho do banqueiro (números de 0 a 1); o que vier de outro aparelho é trocado. */
+  | { t: 'rollDice'; rand?: number[] }
 
 export class GameError extends Error {}
 const fail = (msg: string): never => { throw new GameError(msg) }
@@ -134,6 +137,7 @@ class Ctx {
       case 'bid': this.bid(a.amount); break
       case 'closeAuction': this.closeAuction(); break
       case 'declareBankruptcy': this.declareBankruptcy(); break
+      case 'rollDice': this.rollDice(a.rand); break
     }
     return this.s
   }
@@ -226,7 +230,7 @@ class Ctx {
       next = (next + 1) % order.length
       if (next === 0) wrapped = true
     } while (order[next].bankrupt && next !== idx)
-    this.s = { ...this.s, turnPlayerId: order[next].id, round: wrapped ? this.s.round + 1 : this.s.round }
+    this.s = { ...this.s, turnPlayerId: order[next].id, round: wrapped ? this.s.round + 1 : this.s.round, turnDice: null }
     if (wrapped) this.duePromissories()
   }
 
@@ -612,6 +616,33 @@ class Ctx {
     this.payNow(this.actorId, o.ownerId, d.price, 'BUY', `Compra livre de ${d.name}`)
     this.setOwnership({ ...o, ownerId: this.actorId }, deedId)
     this.updatePlayer(this.actorId, (p) => ({ ...p, compraLivre: p.compraLivre - 1 }))
+  }
+
+  // ---------- dados ----------
+
+  rollDice(rand?: number[]) {
+    const dc = this.s.config.dice
+    if (!dc || !dc.enabled || dc.dice.length === 0) return fail('Os dados do app estão desligados nesta mesa')
+    if (this.s.turnPlayerId !== this.actorId) fail('Não é a sua vez')
+    const td = this.s.turnDice?.playerId === this.actorId ? this.s.turnDice : { playerId: this.actorId, doublesInRow: 0, canRoll: true }
+    if (!td.canRoll) fail('Você já jogou os dados nesta vez')
+    if (!rand || rand.length < dc.dice.length) fail('Jogada inválida')
+    const faces = dc.dice.map((d, i) => { const f = dieFaces(d); return f[Math.min(f.length - 1, Math.floor(rand![i] * f.length))] })
+    const sum = diceSummable(dc) ? faces.reduce((a, f) => a + Number(f), 0) : null
+    const doubles = faces.length >= 2 && faces.every((f) => f === faces[0])
+    const rules = !this.s.config.moneyOnly
+    let outcome: RollOutcome = 'NORMAL'
+    let next = { ...td, canRoll: false }
+    if (rules && this.actor.jail) {
+      if (doubles) { this.leaveJail('tirou uma dupla nos dados'); outcome = 'LEFT_JAIL' }
+      else { this.jailAttemptFailed(); outcome = 'STAYED_IN_JAIL' }
+    } else if (doubles) {
+      const row = td.doublesInRow + 1
+      if (rules && row >= 3) { this.goToJail(this.actorId, 'três duplas seguidas'); outcome = 'THIRD_DOUBLES_JAIL'; next = { ...next, doublesInRow: row } }
+      else { outcome = 'DOUBLES_AGAIN'; next = { ...next, doublesInRow: row, canRoll: true } }
+    }
+    const seq = (this.s.lastRoll?.seq ?? 0) + 1
+    this.s = { ...this.s, turnDice: next, lastRoll: { seq, playerId: this.actorId, faces, sum, doubles, outcome, at: this.now } }
   }
 
   // ---------- detenção ----------

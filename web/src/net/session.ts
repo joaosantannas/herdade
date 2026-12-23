@@ -162,6 +162,8 @@ export class HostSession extends Base {
   /** Devolve a mensagem de erro, ou null se a ação valeu. */
   private apply(playerId: string, action: Action): string | null {
     if (!this.state) return 'Partida encerrada'
+    // O sorteio dos dados acontece aqui, no aparelho do banqueiro: ninguém escolhe o próprio resultado.
+    if (action.t === 'rollDice') action = { t: 'rollDice', rand: secureRandoms(8) }
     try {
       const next = reduce(this.state, playerId, action, Date.now())
       this.history.push(this.state)
@@ -291,4 +293,11 @@ export class ClientSession extends Base {
     this.state = null
     this.emit()
   }
+}
+
+/** Números de 0 (inclusive) a 1 (exclusive) do gerador do navegador próprio para sorteios. */
+function secureRandoms(n: number): number[] {
+  const buf = new Uint32Array(n)
+  try { crypto.getRandomValues(buf) } catch { return Array.from({ length: n }, () => Math.random()) }
+  return Array.from(buf, (x) => x / 4294967296)
 }

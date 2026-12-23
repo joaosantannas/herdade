@@ -7,7 +7,7 @@ import { useStore } from '../app/store'
 import { enrollCard, nfcSupported } from '../device/nfc'
 import { parseLink, qrSvg, scanQr, tableUrl } from '../device/qr'
 import { boards } from '../game/data/boards'
-import { type GameConfig, type StockPreset, withStock } from '../game/model'
+import { type DiceConfig, type DieSpec, type GameConfig, type StockPreset, DIE_SIDES, MAX_DICE, defaultDice, diceSummable, withStock } from '../game/model'
 import { boardById } from '../game/data/boards'
 import { type CustomSpec, decodeSpec, templates } from '../game/custom'
 import { baseBoard } from '../game/rules'
@@ -96,8 +96,11 @@ export function ConfigureScreen() {
   }
   const stock = (p: StockPreset) => setCfg(withStock(cfg, p))
   const confirm = () => {
-    if (inLobby) { app.dispatch({ t: 'updateConfig', config: cfg }); app.back() }
-    else { app.draftConfig = cfg; app.host(cfg) }
+    const bad = cfg.dice?.enabled && cfg.dice.dice.some((d) => d.kind === 'custom' && d.faces.filter((f) => f.trim()).length < 2)
+    if (bad) return app.say('Cada dado personalizado precisa de pelo menos 2 faces')
+    const c: GameConfig = cfg.dice ? { ...cfg, dice: { ...cfg.dice, dice: cfg.dice.dice.map((d): DieSpec => (d.kind === 'custom' ? { kind: 'custom', faces: d.faces.map((f) => f.trim()).filter(Boolean) } : d)) } } : cfg
+    if (inLobby) { app.dispatch({ t: 'updateConfig', config: c }); app.back() }
+    else { app.draftConfig = c; app.host(c) }
   }
   const boardLabel = (id: string, name: string) => (id === 'bi-junior' ? <>Banco<br />Imobiliário</> : name)
 
@@ -152,11 +155,60 @@ export function ConfigureScreen() {
         </div>
       </div>
 
+      <DiceSettings cfg={cfg} setCfg={setCfg} />
+
       <div className="grow" style={{ minHeight: '1.5rem' }} />
       <button className="btn-primary" onClick={confirm}>{inLobby ? 'Salvar regras' : 'Abrir a mesa'}</button>
       <p className="caption center version">Herdade · versão {__APP_VERSION__} · © 2026 João Santanna</p>
     </div>
     </div>
+  )
+}
+
+/** Dados do app: ligar, quantos, quantas faces ou faces escritas, e se mostra a soma. */
+function DiceSettings({ cfg, setCfg }: { cfg: GameConfig; setCfg: (c: GameConfig) => void }) {
+  const dc = cfg.dice ?? { ...defaultDice(), enabled: false }
+  const set = (d: Partial<DiceConfig>) => setCfg({ ...cfg, dice: { ...dc, ...d } })
+  const setDie = (i: number, d: DieSpec) => set({ dice: dc.dice.map((x, j) => (j === i ? d : x)) })
+  const pick = (i: number, v: string) => setDie(i, v === 'custom' ? { kind: 'custom', faces: ['Sim', 'Não'] } : { kind: 'num', sides: Number(v) })
+  return (
+    <>
+      <div className="overline" style={{ marginTop: '1.25rem' }}>Dados</div>
+      <div className="panel" style={{ marginTop: '0.5rem' }}>
+        <div className="row" style={{ padding: '0.625rem 1rem' }}>
+          <div className="fill"><div className="body">Dados do app</div><div className="caption">Aparecem para quem está na vez, e todos veem o resultado</div></div>
+          <Switch label="Dados do app" checked={dc.enabled} onChange={(v) => set({ enabled: v })} />
+        </div>
+        {dc.enabled && <>
+          {dc.dice.map((d, i) => (
+            <div key={i} className="row dice-cfg">
+              <div className="dice-cfg-top">
+                <label className="body" htmlFor={`die-${i}`} style={{ flex: 1 }}>Dado {i + 1}</label>
+                <select id={`die-${i}`} className="mini-input" value={d.kind === 'num' ? String(d.sides) : 'custom'} onChange={(e) => pick(i, e.target.value)}>
+                  {DIE_SIDES.map((n) => <option key={n} value={n}>{n} faces</option>)}
+                  <option value="custom">Faces escritas</option>
+                </select>
+                {dc.dice.length > 1 && <button className="iconbtn sm" aria-label={`Remover dado ${i + 1}`} onClick={() => set({ dice: dc.dice.filter((_, j) => j !== i) })}>×</button>}
+              </div>
+              {d.kind === 'custom' && (
+                <input className="mini-input" aria-label={`Faces do dado ${i + 1}, separadas por vírgula`} placeholder="Faces separadas por vírgula" maxLength={200}
+                  value={d.faces.join(', ')} onChange={(e) => setDie(i, { kind: 'custom', faces: e.target.value.split(',').map((f) => f.replace(/^\s+/, '').slice(0, 14)).slice(0, 20) })} />
+              )}
+            </div>
+          ))}
+          {dc.dice.length < MAX_DICE && (
+            <button className="row" onClick={() => set({ dice: [...dc.dice, { kind: 'num', sides: 6 }] })}><span className="fill body gold">Adicionar dado</span><span className="gold" aria-hidden="true">+</span></button>
+          )}
+          {diceSummable(dc) && dc.dice.length > 1 && (
+            <div className="row" style={{ padding: '0.625rem 1rem' }}>
+              <div className="fill"><div className="body">Mostrar a soma</div><div className="caption">{dc.showSum ? 'Ex.: 3 + 5 = 8' : 'Cada dado separado: 3 · 5'}</div></div>
+              <Switch label="Mostrar a soma" checked={dc.showSum} onChange={(v) => set({ showSum: v })} />
+            </div>
+          )}
+        </>}
+      </div>
+      {dc.enabled && !cfg.moneyOnly && dc.dice.length > 1 && <p className="caption" style={{ marginTop: '0.5rem' }}>Dupla é quando todos os dados mostram a mesma face: joga de novo, a terceira seguida leva à Detenção, e na Detenção a dupla tira o jogador de lá.</p>}
+    </>
   )
 }
 

@@ -4,6 +4,7 @@ Numeração: o primeiro número muda em reformulações completas (a 2 começou 
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| 2.32.0 | 23/12/2026 | Dados no app: aparecem no topo do painel de quem está na vez, sorteio no aparelho do banqueiro, resultado para todos e no telão; ao abrir a mesa, ligar ou desligar, 1 a 4 dados de 4 a 20 faces ou com faces escritas, e mostrar a soma; dupla joga de novo, terceira dupla leva à Detenção, dupla tira da Detenção |
 | 2.31.1 | 23/12/2026 | Nova foto no bloco do Instagram |
 | 2.31.0 | 23/12/2026 | Descubra mais: bloco "Siga o Herdade no Instagram"; no computador os blocos ficam em grade |
 | 2.30.0 | 23/12/2026 | Link para o Instagram @jogueherdade no rodapé da tela inicial e no menu de configurações |
