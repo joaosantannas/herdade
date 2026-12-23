@@ -153,11 +153,11 @@ export function ChargeScreen() {
       )}
 
       <div className={desk ? '' : 'center'} style={{ marginTop: '2rem' }}>
-        <div className="overline">Valor a receber</div>
         {(reason === 'other' || manual != null) && !charge?.payerId ? (
-          <div style={{ marginTop: '0.5rem', textAlign: 'left' }}><MoneyInput label="Valor" value={amount} onChange={setManual} autoFocus selectOnFocus /></div>
+          <div style={{ textAlign: 'left' }}><MoneyInput label="Valor a receber" value={amount} onChange={setManual} autoFocus selectOnFocus /></div>
         ) : (
           <>
+            <div className="overline">Valor a receber</div>
             <div className="display-xl" style={{ marginTop: '0.375rem' }}>{money(amount)}</div>
             {!charge?.payerId && (selected || reason === 'other') && <button className="link" style={{ marginTop: '0.375rem' }} onClick={() => setManual(suggested)}>Editar valor</button>}
           </>
