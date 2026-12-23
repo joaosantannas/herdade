@@ -11,7 +11,7 @@ import { type CustomSpec, decodeSpec, templates } from '../game/custom'
 import { baseBoard } from '../game/rules'
 import { deleteBoard, loadBoards, saveBoard } from '../app/boards'
 import { applySpec } from './BoardEditor'
-import { IQr, NfcCardArt } from '../ui/icons'
+import { IQr, NfcCardArt, ITv } from '../ui/icons'
 import { Dot, MoneyInput, Monogram, Sheet, Switch, TextInput, TopBar, money, playerColor } from '../ui/kit'
 
 /** Abertura: nome e escolha entre abrir ou entrar numa mesa. (Tela nova, não existe no design.) */
@@ -24,7 +24,10 @@ export function HomeScreen() {
     <div className="home-hero">
     <div className="screen home-panel">
       <div style={{ height: 36 }} />
-      <Monogram size={48} />
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+        <Monogram size={48} />
+        {(desk || isTv()) && <button className="iconbtn tv-icon" title="Abrir telão" aria-label="Abrir telão" onClick={() => app.go({ name: 'tvJoin' })}><ITv size={18} /></button>}
+      </div>
       <div className="display-xl" style={{ marginTop: 20 }}>Herdade</div>
       <div className="caption">Private banking para quem joga grande.</div>
       <p className="body home-desc">Controle o dinheiro da partida pelo celular: cobranças, aluguéis, hipotecas, leilões e cartões por aproximação, sem notas de papel.</p>
@@ -42,7 +45,7 @@ export function HomeScreen() {
         <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'privacy' }) }}>Privacidade</a>
         <a href="#" onClick={(e) => { e.preventDefault(); if (confirm('Apagar tudo o que o Herdade guardou neste aparelho? Seu apelido e as partidas salvas serão apagados.')) app.wipe() }}>Apagar meus dados deste aparelho</a>
       </div>
-      <p className="caption center version">Versão {__APP_VERSION__} · © 2026 João Santanna{(desk || isTv()) && <> · <a href="#" className="quiet-link" onClick={(e) => { e.preventDefault(); app.go({ name: 'tvJoin' }) }}>Abrir telão</a></>}</p>
+      <p className="caption center version">Versão {__APP_VERSION__} · © 2026 João Santanna</p>
     </div>
     </div>
   )

@@ -4,6 +4,7 @@ Numeração: o primeiro número muda em reformulações completas (a 2 começou 
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| 2.21.3 | 22/12/2026 | Abrir telão vira um ícone discreto de TV no canto; textos abaixo de Experimentar centralizados no computador |
 | 2.21.2 | 22/12/2026 | Link Abrir telão discreto no rodapé da tela inicial do computador |
 | 2.21.1 | 22/12/2026 | Compatibilidade com navegadores de smart TV e aparelhos antigos (tela preta na TV LG) |
 | 2.21.0 | 22/12/2026 | Modo telão para computador e smart TV: placar, gráfico do patrimônio, mapa de imóveis, últimas operações, leilão em destaque e números da partida |

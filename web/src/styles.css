@@ -262,7 +262,6 @@ html, body { overflow-x: clip; }
   }
   .home-panel { margin: 0 0 0 clamp(48px, 8vw, 128px); max-width: 440px; min-height: auto; padding: 48px 0; background: transparent; }
   .home-panel .grow { flex: none; height: 40px; }
-  .home-panel .caption.center { text-align: left; }
   /* Telas longas (Regras da mesa): o texto rola e a foto fica parada ao fundo. */
   .side-hero { align-items: flex-start; background-attachment: fixed; }
   .config-panel { max-width: 480px; padding: 40px 0 56px; }
@@ -383,3 +382,6 @@ body:has(.desk-shell.has-aside) .toast { left: calc(248px + (100% - 608px) / 2);
 
 .quiet-link { color: inherit; text-decoration: underline; text-decoration-color: rgba(255,255,255,.2); text-underline-offset: 3px; }
 .quiet-link:hover, .quiet-link:focus-visible { color: var(--gold); }
+
+.iconbtn.tv-icon { width: 36px; height: 36px; color: var(--ink-muted); opacity: .6; border-color: transparent; }
+.iconbtn.tv-icon:hover, .iconbtn.tv-icon:focus-visible { opacity: 1; color: var(--gold); border-color: var(--line); outline: none; }

@@ -25,6 +25,8 @@ export const IBell = mk(['M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8', 'M10 20a2 
 export const ICheck = mk(['M5 12.5l4.5 4.5L19 7.5'])
 export const IDoc = mk(['M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5'])
 export const IQr = mk(['M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2'])
+/** Tela de TV, para o modo telão. */
+export const ITv = mk(['M3 5h18v12H3zM8 21h8M12 17v4'])
 export const IGavel = mk(['M14 4l6 6M12 6l6 6M13 5l-6 6 4 4 6-6M9 13l-6 6M3 21h10'])
 
 export function IGear({ size = 22, color = 'currentColor' }: P) {
