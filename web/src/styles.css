@@ -335,13 +335,14 @@ body:has(.desk-shell.has-aside) .toast { left: calc(248px + (100% - 608px) / 2);
 .tv-title { font-family: var(--display); font-size: 1.9vw; line-height: 1; }
 .tv-sub { color: var(--ink-muted); font-size: .9vw; margin-top: .3vw; }
 .tv-clock { font-size: 1.6vw; color: var(--ink-muted); }
-.tv-grid { flex: 1; min-height: 0; display: grid; grid-gap: 1.2vw; gap: 1.2vw; grid-template-columns: 1.05fr 1.5fr 1fr; grid-template-rows: 1fr 1.25fr auto; grid-template-areas: "score chart feed" "score map feed" "stats stats stats"; }
+.tv-grid { flex: 1; min-height: 0; display: grid; grid-gap: 1.2vw; gap: 1.2vw; grid-template-columns: .95fr 1.9fr 1fr; grid-template-rows: .9fr 1.1fr auto; grid-template-areas: "score map chart" "score map feed" "stats stats stats"; }
 .tv-grid.no-map { grid-template-areas: "score chart feed" "score chart feed" "stats stats stats"; }
 .tv-card { background: #0b0f0d; border: 1px solid var(--line); border-radius: 14px; padding: 1.1vw 1.3vw; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
 .tv-card h2 { margin: 0 0 .8vw; font-size: .85vw; font-weight: 600; text-transform: uppercase; letter-spacing: .16em; color: var(--gold); }
 .tv-score { grid-area: score; }
 .tv-chart { grid-area: chart; }
 .tv-map { grid-area: map; }
+.tv-map h2 { overflow: hidden; }
 .tv-feed { grid-area: feed; }
 .tv-stats { grid-area: stats; padding: .9vw 1.3vw; }
 .tv-player { display: flex; align-items: center; border-left: .35vw solid; padding: .6vw 0 .6vw 1vw; background: rgba(255,255,255,.02); border-radius: 6px; }
@@ -350,18 +351,19 @@ body:has(.desk-shell.has-aside) .toast { left: calc(248px + (100% - 608px) / 2);
 .tv-name { font-size: 1.35vw; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tv-name small { font-weight: 400; color: var(--gold); font-size: .85vw; }
 .tv-tags { font-size: .85vw; color: var(--ink-muted); margin-top: .2vw; }
-.tv-balance { font-family: var(--display); font-size: 2.1vw; white-space: nowrap; }
+.tv-balance { font-family: var(--display); font-size: 2.3vw; line-height: 1.1; white-space: nowrap; margin-top: .1vw; }
+.tv-flag { display: inline-block; margin-left: .5vw; color: var(--gold); }
 .tv-svg { width: 100%; flex: 1; min-height: 0; }
-.tv-groups { display: grid; grid-template-columns: 1fr 1fr; grid-gap: .5vw 1vw; gap: .5vw 1vw; overflow: hidden; align-content: start; }
-.tv-group { display: grid; grid-auto-flow: column; grid-template-columns: .35vw; grid-auto-columns: minmax(0, 1fr); grid-column-gap: .4vw; column-gap: .4vw; min-width: 0; }
-.tv-group.wide { grid-column: 1 / -1; }
-.tv-group-bar { border-radius: 2px; }
-.tv-group-bar { border-radius: 2px; }
-.tv-deed { border: 1px solid var(--line); border-radius: 5px; padding: .45vw .55vw; display: flex; align-items: baseline; min-width: 0; }
+.tv-groups { flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(0, 1fr); grid-row-gap: .45vw; row-gap: .45vw; }
+.tv-group { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-column-gap: .55vw; column-gap: .55vw; min-height: 0; }
+.tv-deed { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; min-height: 0; padding: .3vw .7vw; border: 1px solid var(--line); border-top: .35vw solid; border-left-width: 1px; border-radius: 6px; background: #101513; overflow: hidden; }
+.tv-deed.owned { border-left-width: .3vw; }
 .tv-deed.free { opacity: .5; }
-.tv-deed.mort { opacity: .45; border-style: dashed; }
-.tv-deed-name { font-size: .78vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
-.tv-deed-lvl { font-size: .66vw; color: var(--gold); white-space: nowrap; }
+.tv-deed.mort { opacity: .5; border-style: dashed; border-top-style: solid; }
+.tv-deed-name { font-size: 1.12vw; font-weight: 600; line-height: 1.2; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tv-deed-foot { display: flex; align-items: baseline; justify-content: space-between; font-size: .82vw; line-height: 1.2; white-space: nowrap; }
+.tv-deed-own { color: var(--ink-muted); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.tv-deed-lvl { color: var(--gold); margin-left: .4vw; }
 .tv-legend { float: right; display: inline-flex; text-transform: none; letter-spacing: 0; color: var(--ink-muted); font-weight: 400; font-size: .8vw; }
 .tv-legend span { display: inline-flex; align-items: center; }
 .tv-legend i { width: .7vw; height: .7vw; border-radius: 3px; display: inline-block; }
@@ -397,7 +399,7 @@ body:has(.desk-shell.has-aside) .toast { left: calc(248px + (100% - 608px) / 2);
 .tv-head-mid > * + * { margin-left: .8vw; }
 .tv-player + .tv-player { margin-top: .7vw; }
 .tv-player > * + * { margin-left: 1vw; }
-.tv-deed-lvl { margin-left: .4vw; }
 .tv-legend > * + * { margin-left: 1vw; }
 .tv-tx > * + * { margin-left: 1vw; }
 .tv-stat > * + * { margin-top: .2vw; }
+

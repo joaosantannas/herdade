@@ -67,7 +67,8 @@ export function TvScreen() {
       </div>
     )
   }
-  const ranked = [...s.players].sort((a, b) => R.patrimony(s, b.id) - R.patrimony(s, a.id))
+  // Placar pela ordem do dinheiro em conta; quem faliu fica no fim.
+  const ranked = [...s.players].sort((a, b) => Number(a.bankrupt) - Number(b.bankrupt) || b.balance - a.balance)
   const turn = s.players.find((p) => p.id === s.turnPlayerId)
   const ended = s.phase === 'ENDED'
   return (
@@ -103,15 +104,15 @@ export function TvScreen() {
                 <span className="tv-rank">{i + 1}º</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div className="tv-name">{p.name}{p.isBanker && <small> · banqueiro</small>}</div>
-                  <div className="tv-tags">
-                    {p.bankrupt ? 'Faliu' : <>
+                  <div className="tv-balance num">{p.bankrupt ? 'Faliu' : money(p.balance)}</div>
+                  {!p.bankrupt && (
+                    <div className="tv-tags">
                       {!s.config.moneyOnly && <>Patrimônio {money(pat)} · {props} {props === 1 ? 'título' : 'títulos'}</>}
-                      {p.jail && ' · na Detenção'}
-                      {!p.connected && ' · desconectado'}
-                    </>}
-                  </div>
+                      {p.jail && <span className="tv-flag">na Detenção</span>}
+                      {!p.connected && <span className="tv-flag">desconectado</span>}
+                    </div>
+                  )}
                 </div>
-                <span className="tv-balance num">{money(p.balance)}</span>
               </div>
             )
           })}
@@ -131,7 +132,7 @@ export function TvScreen() {
 
         <section className="tv-card tv-feed">
           <h2>Últimas operações</h2>
-          {[...s.txns].reverse().slice(0, 9).map((t) => (
+          {[...s.txns].reverse().slice(0, 6).map((t) => (
             <div key={t.id + t.at} className="tv-tx">
               <div style={{ minWidth: 0 }}>
                 <div className="tv-tx-desc">{t.description}</div>
@@ -166,7 +167,7 @@ export function TvScreen() {
 function Chart({ s }: { s: GameState }) {
   const series = s.series ?? []
   if (series.length < 2) return <p className="tv-tx-who">O gráfico aparece a partir das primeiras operações.</p>
-  const W = 1000, H = 360, padL = 70, padR = 110, padT = 14, padB = 22
+  const W = 600, H = 400, padL = 70, padR = 90, padT = 16, padB = 16
   const vals = series.flatMap((pt) => Object.values(pt.v))
   // Eixo ajustado aos valores (sem forçar o zero), para as diferenças entre jogadores aparecerem.
   let lo = Math.min(...vals), hi = Math.max(...vals)
@@ -181,7 +182,7 @@ function Chart({ s }: { s: GameState }) {
       {ticks.map((t, i) => (
         <g key={i}>
           <line x1={padL} x2={W - padR} y1={y(t)} y2={y(t)} stroke="rgba(255,255,255,.08)" />
-          <text x={padL - 10} y={y(t) + 5} textAnchor="end" fontSize="15" fill="rgba(255,255,255,.45)">{short(t)}</text>
+          <text x={padL - 10} y={y(t) + 5} textAnchor="end" fontSize="20" fill="rgba(255,255,255,.5)">{short(t)}</text>
         </g>
       ))}
       {s.players.map((p) => {
@@ -189,13 +190,13 @@ function Chart({ s }: { s: GameState }) {
         if (!pts.length) return null
         const last = series[series.length - 1].v[p.id] ?? 0
         ends.push({ y: y(last), name: p.name, color: playerColor(p.colorIndex), v: last })
-        return <polyline key={p.id} points={pts.join(' ')} fill="none" stroke={playerColor(p.colorIndex)} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" opacity={p.bankrupt ? 0.35 : 1} />
+        return <polyline key={p.id} points={pts.join(' ')} fill="none" stroke={playerColor(p.colorIndex)} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" opacity={p.bankrupt ? 0.35 : 1} />
       })}
       {/* Nomes no fim das linhas, afastados para não encavalar. */}
       {ends.sort((a, b) => a.y - b.y).map((e, i, arr) => {
-        const yy = i > 0 ? Math.max(e.y, (arr[i - 1] as { yy?: number }).yy! + 20) : e.y
+        const yy = i > 0 ? Math.max(e.y, (arr[i - 1] as { yy?: number }).yy! + 24) : e.y
         ;(e as { yy?: number }).yy = yy
-        return <text key={e.name} x={W - padR + 10} y={yy + 5} fontSize="16" fill={e.color} fontWeight="600">{e.name}</text>
+        return <text key={e.name} x={W - padR + 10} y={yy + 5} fontSize="20" fill={e.color} fontWeight="600">{e.name}</text>
       })}
     </svg>
   )
@@ -205,21 +206,28 @@ function PropertyMap({ s }: { s: GameState }) {
   const b = R.board(s)
   return (
     <div className="tv-groups">
-      {b.groups.map((g) => {
-        const ds = R.deedsInGroup(s, g.id)
-        if (!ds.length) return null
+      {b.groups.flatMap((g) => {
+        const all = R.deedsInGroup(s, g.id)
+        // Grupos grandes (as companhias) ocupam duas linhas, para os nomes caberem.
+        const per = Math.ceil(all.length / Math.ceil(all.length / 4))
+        return Array.from({ length: Math.ceil(all.length / per) }, (_, k) => all.slice(k * per, k * per + per))
+      }).map((ds) => {
+        const g = R.group(s, ds[0].groupId)
         return (
-          <div key={g.id} className={'tv-group' + (ds.length > 3 ? ' wide' : '')}>
-            <span className="tv-group-bar" style={{ background: g.color }} />
+          <div key={ds[0].id} className="tv-group">
             {ds.map((d) => {
               const o = ownership(s, d.id)
               const owner = o ? s.players.find((p) => p.id === o.ownerId) : null
               const lvl = o && d.levels && o.level > 0 ? d.levels[o.level] : null
+              const color = owner ? playerColor(owner.colorIndex) : undefined
               return (
-                <div key={d.id} className={'tv-deed' + (o?.mortgaged ? ' mort' : '') + (owner ? '' : ' free')} title={owner ? `${d.name} · ${owner.name}` : `${d.name} · livre`}
-                  style={owner ? { borderColor: playerColor(owner.colorIndex), background: playerColor(owner.colorIndex) + '22' } : undefined}>
+                <div key={d.id} className={'tv-deed' + (o?.mortgaged ? ' mort' : '') + (owner ? ' owned' : ' free')}
+                  style={{ borderTopColor: g.color, ...(owner ? { background: color + '1f', borderLeftColor: color, borderRightColor: color + '55', borderBottomColor: color + '55' } : {}) }}>
                   <span className="tv-deed-name">{d.name}</span>
-                  {(lvl || o?.mortgaged) && <span className="tv-deed-lvl">{o?.mortgaged ? 'hipotecada' : R.workName(lvl!.name).toLowerCase()}</span>}
+                  <span className="tv-deed-foot">
+                    <span className="tv-deed-own" style={owner ? { color } : undefined}>{owner ? owner.name : 'livre'}</span>
+                    {(lvl || o?.mortgaged) && <span className="tv-deed-lvl">{o?.mortgaged ? 'hipotecada' : R.workName(lvl!.name).toLowerCase()}</span>}
+                  </span>
                 </div>
               )
             })}
