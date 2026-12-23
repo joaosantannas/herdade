@@ -513,6 +513,6 @@ body:has(.desk-shell.has-aside) .toast { left: calc(15.5rem + (100% - 38rem) / 2
 
 
 /* Foto da tela inicial (só celular): sangra até as bordas e ocupa o espaço livre */
-.home-photo { flex: 1 1 auto; min-height: 16rem; margin: 1rem -1.5rem 0; background-color: #000; background-size: cover; background-position: 58% 100%; background-repeat: no-repeat;
+.home-photo { flex: 1 1 auto; min-height: 16rem; margin: 1rem -1.5rem 0; background-color: #000; background-image: var(--photo-dark); background-size: cover; background-position: 58% 100%; background-repeat: no-repeat;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 2.5rem); mask-image: linear-gradient(to bottom, transparent 0, #000 2.5rem); }
-[data-theme="light"] .home-photo { -webkit-mask-image: none; mask-image: none; }
+[data-theme="light"] .home-photo { background-color: var(--surface); background-image: var(--photo-light); -webkit-mask-image: none; mask-image: none; }
