@@ -13,7 +13,7 @@ import { type CustomSpec, decodeSpec, templates } from '../game/custom'
 import { baseBoard } from '../game/rules'
 import { deleteBoard, loadBoards, saveBoard } from '../app/boards'
 import { applySpec } from './BoardEditor'
-import { IQr, NfcCardArt, ITv } from '../ui/icons'
+import { IChevron, IGear, IQr, ITv, NfcCardArt } from '../ui/icons'
 import { Dot, MoneyInput, Monogram, Sheet, Switch, TextInput, TopBar, money, playerColor } from '../ui/kit'
 
 /** Abertura: nome e escolha entre abrir ou entrar numa mesa. (Tela nova, não existe no design.) */
@@ -21,6 +21,7 @@ export function HomeScreen() {
   const app = useStore()
   const desk = useDesk()
   const [name, setName] = useState(app.myName)
+  const [menu, setMenu] = useState(false)
   const go = (next: () => void) => { if (!name.trim()) return app.say('Digite seu apelido'); app.setName(name); next() }
   return (
     <div className="home-hero">
@@ -28,7 +29,10 @@ export function HomeScreen() {
       <div style={{ height: '2.25rem' }} />
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
         <Monogram size={48} />
-        {(desk || isTv()) && <button className="iconbtn tv-icon" title="Abrir telão" aria-label="Abrir telão" onClick={() => app.go({ name: 'tvJoin' })}><ITv size={18} /></button>}
+        <div style={{ display: 'flex', gap: '0.25rem', alignItems: 'center' }}>
+          {(desk || isTv()) && <button className="iconbtn tv-icon" title="Abrir telão" aria-label="Abrir telão" onClick={() => app.go({ name: 'tvJoin' })}><ITv size={18} /></button>}
+          <button className="iconbtn" title="Configurações" aria-label="Configurações" aria-haspopup="dialog" onClick={() => setMenu(true)}><IGear size={20} /></button>
+        </div>
       </div>
       <div className="display-xl" style={{ marginTop: '1.25rem' }}>Herdade</div>
       <div className="caption">Private banking para quem joga grande.</div>
@@ -43,13 +47,20 @@ export function HomeScreen() {
         onClick={() => { if (name.trim()) app.setName(name); app.experiment() }}>Experimentar</button>
       <p className="caption center" style={{ marginTop: '1rem' }}>Quem abre a mesa é o banqueiro: o aparelho dele guarda os saldos e aprova as operações com o banco.</p>
       <p className="caption center" style={{ marginTop: '0.5rem' }}>Para jogar em família: crianças devem usar com um adulto responsável.</p>
-      <div className="caption center" style={{ marginTop: '0.75rem', display: 'flex', justifyContent: 'center', gap: '1.25rem', flexWrap: 'wrap' }}>
-        <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'privacy' }) }}>Privacidade</a>
-        <a href="#" onClick={(e) => { e.preventDefault(); if (confirm('Apagar tudo o que o Herdade guardou neste aparelho? Seu apelido e as partidas salvas serão apagados.')) app.wipe() }}>Apagar meus dados deste aparelho</a>
-      </div>
-      <ThemePicker compact />
-      <TextSizePicker compact />
       <p className="caption center version">Versão {__APP_VERSION__} · © 2026 João Santanna</p>
+      {menu && (
+        <Sheet onClose={() => setMenu(false)}>
+          <div className="title">Configurações</div>
+          <p className="caption" style={{ marginTop: '0.25rem' }}>Valem para este aparelho.</p>
+          <div className="panel" style={{ marginTop: '1rem' }}>
+            <div className="row"><ThemePicker /></div>
+            <div className="row"><TextSizePicker /></div>
+            <button className="row" onClick={() => { setMenu(false); app.go({ name: 'privacy' }) }}><span className="fill body">Privacidade</span><IChevron size={18} /></button>
+            <button className="row" onClick={() => { if (confirm('Apagar tudo o que o Herdade guardou neste aparelho? Seu apelido e as partidas salvas serão apagados.')) app.wipe() }}><span className="fill body neg">Apagar meus dados deste aparelho</span><IChevron size={18} /></button>
+          </div>
+          <p className="caption center version">Herdade · versão {__APP_VERSION__} · © 2026 João Santanna</p>
+        </Sheet>
+      )}
     </div>
     </div>
   )

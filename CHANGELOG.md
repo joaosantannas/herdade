@@ -4,6 +4,7 @@ Numeração: o primeiro número muda em reformulações completas (a 2 começou 
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| 2.25.0 | 23/12/2026 | Menu Configurações na tela inicial (tema, tamanho do texto, privacidade e apagar dados) |
 | 2.24.1 | 23/12/2026 | Foto própria do tema claro nas telas de entrada do computador |
 | 2.24.0 | 23/12/2026 | Tema claro (marfim e ouro): segue o aparelho ou a escolha em Ajustes e na tela inicial; telão continua escuro |
 | 2.23.3 | 23/12/2026 | Mais espaço acima do Segure para confirmar na compra e no pagamento |
