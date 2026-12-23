@@ -435,9 +435,9 @@ export function StatementScreen() {
   return (
     <div className="screen with-tabs">
       <TopBar title="Extrato" back={false} />
-      <div style={{ marginTop: '1.25rem', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.5rem' }}>
-        <div className="panel" style={{ padding: '0.75rem 0.875rem' }}><div className="overline">Entradas</div><div className="pos num" style={{ marginTop: '0.25rem', fontSize: '1.0625rem', fontWeight: 600 }}>↓ {money(inSum)}</div></div>
-        <div className="panel" style={{ padding: '0.75rem 0.875rem' }}><div className="overline">Saídas</div><div className="neg num" style={{ marginTop: '0.25rem', fontSize: '1.0625rem', fontWeight: 600 }}>↑ {money(outSum)}</div></div>
+      <div style={{ marginTop: '1.25rem', display: 'grid', gridTemplateColumns: '1fr', gap: '0.5rem' }}>
+        <div className="panel" style={{ padding: '0.75rem 1rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}><div className="overline">Entradas</div><div className="pos num" style={{ fontSize: '1.0625rem', fontWeight: 600 }}>↓ {money(inSum)}</div></div>
+        <div className="panel" style={{ padding: '0.75rem 1rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}><div className="overline">Saídas</div><div className="neg num" style={{ fontSize: '1.0625rem', fontWeight: 600 }}>↑ {money(outSum)}</div></div>
       </div>
       <div role="group" aria-label="Filtro" style={{ marginTop: '1rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
         {['Tudo', 'Entradas', 'Saídas', 'Negócios'].map((l, i) => (
