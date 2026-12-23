@@ -564,3 +564,4 @@ select.mini-input { font: inherit; font-size: 0.875rem; }
 
 .sound-picker { width: 100%; }
 .sound-picker-top { display: flex; align-items: center; }
+.logo-btn { padding: 0; border: 0; background: none; display: inline-flex; border-radius: var(--radius-sm); cursor: pointer; }

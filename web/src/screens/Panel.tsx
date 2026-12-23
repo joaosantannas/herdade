@@ -8,8 +8,9 @@ import { nfcSupported, scanCards } from '../device/nfc'
 import { type GameState, type Proposal, nameOf, ownedBy } from '../game/model'
 import * as R from '../game/rules'
 import { IBank, IBell, IBuild, IDown, IRealty, IEstate, IGear, IHome, ISwap, IStatement, IUp, NfcCardArt } from '../ui/icons'
-import { Chevron, Dot, Monogram, TopBar, TxnLine, money, playerColor } from '../ui/kit'
+import { Chevron, Dot, TopBar, TxnLine, money, playerColor } from '../ui/kit'
 import { DiceBox } from '../ui/Dice'
+import { TableMenuLogo } from '../ui/TableMenu'
 
 const ALL_TABS = ['panel', 'statement', 'estate', 'settings'] as const
 type TabId = (typeof ALL_TABS)[number]
@@ -101,7 +102,7 @@ export function PanelScreen() {
     <div className="screen with-tabs" style={{ paddingLeft: 0, paddingRight: 0 }}>
       <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 1.5rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <span className="panel-monogram"><Monogram /></span>
+          <span className="panel-monogram"><TableMenuLogo /></span>
           <div>
             <div style={{ fontSize: '0.8125rem', lineHeight: '18px', fontWeight: 600 }}>{s.config.sandbox ? 'Mesa de teste' : `Partida de ${s.players.find((p) => p.isBanker)?.name}`}</div>
             <div style={{ fontSize: '0.8125rem', lineHeight: '16px', color: 'var(--ink-muted)' }}>Rodada {s.round} · {s.config.moneyOnly ? 'Apenas transações' : b.name}</div>

@@ -3,7 +3,8 @@ import { type Screen, useStore } from '../app/store'
 import { nameOf } from '../game/model'
 import * as R from '../game/rules'
 import { IBank, IBuild, IClose, IEstate, IGavel, IGear, IHome, IRealty, IStatement, ISwap } from '../ui/icons'
-import { Chevron, Dot, Monogram, money, playerColor, signed } from '../ui/kit'
+import { Chevron, Dot, money, playerColor, signed } from '../ui/kit'
+import { TableMenuLogo } from '../ui/TableMenu'
 import { describe } from './Bank'
 import { Incoming } from './Deals'
 import { pendingApprovalsFor } from './Panel'
@@ -36,7 +37,7 @@ export function DeskShell({ children, wide }: { children: ReactNode; wide: boole
     <div className={'desk-shell' + (aside ? ' has-aside' : '')}>
       <aside className="desk-side">
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <Monogram size={40} />
+          <TableMenuLogo size={40} />
           <span style={{ fontFamily: 'var(--display)', fontSize: '1.625rem', color: 'var(--gold)' }}>Herdade</span>
         </div>
         <nav aria-label="Navegação principal" style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>

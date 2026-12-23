@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 // Peças comuns das telas, com as medidas do design.
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { store } from '../app/store'
@@ -143,9 +144,11 @@ export function HoldButton({ onConfirm, label, duration = 1000 }: { onConfirm: (
 }
 
 export function Sheet({ children, onClose }: { children: ReactNode; onClose: () => void }) {
-  return (
+  // Vai direto para o fim da página, para ficar por cima de tudo (no computador, o menu lateral cria outra camada).
+  return createPortal(
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" role="dialog" onClick={(e) => e.stopPropagation()}>{children}</div>
-    </div>
+      <div className="sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>{children}</div>
+    </div>,
+    document.body,
   )
 }
