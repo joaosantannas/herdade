@@ -4,7 +4,7 @@ import { store } from '../app/store'
 import { type GameState, type Txn, nameOf } from '../game/model'
 import { IBack, IChevron } from './icons'
 
-export const PLAYER_COLORS = ['#CDAE68', '#6FA8DC', '#E3A35A', '#C58BD6', '#7CC7A0', '#E8958A']
+export const PLAYER_COLORS = ['var(--gold)', '#6FA8DC', '#E3A35A', '#C58BD6', '#7CC7A0', '#E8958A']
 export const playerColor = (i: number) => PLAYER_COLORS[i % PLAYER_COLORS.length]
 
 const fmt = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })

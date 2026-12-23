@@ -68,7 +68,7 @@ export function BankScreen() {
 
       {pendingForMe.length > 0 && (
         <button className="alert" style={{ marginTop: '1rem' }} onClick={() => app.go({ name: 'approvals' })}>
-          <ICheck color="#CDAE68" />
+          <ICheck color="var(--gold)" />
           <span className="fill" style={{ flex: 1, textAlign: 'left' }}><span className="body" style={{ display: 'block', fontWeight: 500 }}>{pendingForMe.length === 1 ? '1 pedido aguardando sua aprovação' : `${pendingForMe.length} pedidos aguardando sua aprovação`}</span>
             <span className="caption">Toque para conferir</span></span>
           <IChevron />
@@ -79,12 +79,12 @@ export function BankScreen() {
 
       {me.bankrupt ? <p className="caption" style={{ marginTop: '1rem' }}>Depois da falência você não faz mais operações próprias, só cuida dos pedidos e leilões da mesa.</p> : <>
       <div className="panel" style={{ marginTop: '1rem' }}>
-        <OpRow icon={<IDown color="#CDAE68" />} title="Receber pró-labore" sub={`Passou pela casa Início · ${money(s.config.salary)}`} onClick={() => request({ t: 'salary' })} />
-        {cards.length > 0 && !s.config.moneyOnly && <OpRow icon={<IDoc color="#CDAE68" />} title="Carta de Sorte ou Revés" sub="Escolha a carta que você tirou" expanded={open === 'card'} onClick={() => toggle('card')} />}
+        <OpRow icon={<IDown color="var(--gold)" />} title="Receber pró-labore" sub={`Passou pela casa Início · ${money(s.config.salary)}`} onClick={() => request({ t: 'salary' })} />
+        {cards.length > 0 && !s.config.moneyOnly && <OpRow icon={<IDoc color="var(--gold)" />} title="Carta de Sorte ou Revés" sub="Escolha a carta que você tirou" expanded={open === 'card'} onClick={() => toggle('card')} />}
         {open === 'card' && <CardPicker onPick={request} />}
-        {s.config.moneyOnly && s.config.mortgageEnabled && <OpRow icon={<IBank color="#CDAE68" />} title="Hipotecar" sub={`Recebe ${s.config.mortgageReceivePct}% do valor da propriedade`} expanded={open === 'mvalue'} onClick={() => toggle('mvalue')} />}
+        {s.config.moneyOnly && s.config.mortgageEnabled && <OpRow icon={<IBank color="var(--gold)" />} title="Hipotecar" sub={`Recebe ${s.config.mortgageReceivePct}% do valor da propriedade`} expanded={open === 'mvalue'} onClick={() => toggle('mvalue')} />}
         {open === 'mvalue' && <MortgageByValue onSend={(value, label) => request({ t: 'mortgageValue', value, label })} />}
-        {s.config.moneyOnly && myMortgages.length > 0 && <OpRow icon={<ICheck color="#CDAE68" />} title="Quitar hipoteca" sub={`Paga ${s.config.mortgagePayoffPct}% do valor`} expanded={open === 'uvalue'} onClick={() => toggle('uvalue')} />}
+        {s.config.moneyOnly && myMortgages.length > 0 && <OpRow icon={<ICheck color="var(--gold)" />} title="Quitar hipoteca" sub={`Paga ${s.config.mortgagePayoffPct}% do valor`} expanded={open === 'uvalue'} onClick={() => toggle('uvalue')} />}
         {open === 'uvalue' && (
           <div style={pickerStyle}>
             {myMortgages.map((m) => (
@@ -95,13 +95,13 @@ export function BankScreen() {
             ))}
           </div>
         )}
-        {!s.config.moneyOnly && s.config.mortgageEnabled && <OpRow icon={<IBank color="#CDAE68" />} title="Hipotecar" sub={`Recebe ${s.config.mortgageReceivePct}% do preço`} expanded={open === 'mortgage'} onClick={() => toggle('mortgage')} />}
+        {!s.config.moneyOnly && s.config.mortgageEnabled && <OpRow icon={<IBank color="var(--gold)" />} title="Hipotecar" sub={`Recebe ${s.config.mortgageReceivePct}% do preço`} expanded={open === 'mortgage'} onClick={() => toggle('mortgage')} />}
         {open === 'mortgage' && <DeedPicker options={owned.filter((o) => !o.mortgaged && o.level === 0)} onPick={(id) => request({ t: 'mortgage', deedId: id })} />}
-        {!s.config.moneyOnly && s.config.mortgageEnabled && owned.some((o) => o.mortgaged) && <OpRow icon={<ICheck color="#CDAE68" />} title="Quitar hipoteca" sub={`Paga ${s.config.mortgagePayoffPct}% do preço`} expanded={open === 'unmortgage'} onClick={() => toggle('unmortgage')} />}
+        {!s.config.moneyOnly && s.config.mortgageEnabled && owned.some((o) => o.mortgaged) && <OpRow icon={<ICheck color="var(--gold)" />} title="Quitar hipoteca" sub={`Paga ${s.config.mortgagePayoffPct}% do preço`} expanded={open === 'unmortgage'} onClick={() => toggle('unmortgage')} />}
         {open === 'unmortgage' && <DeedPicker options={owned.filter((o) => o.mortgaged)} onPick={(id) => request({ t: 'unmortgage', deedId: id })} />}
-        <OpRow icon={<IStatement color="#CDAE68" />} title="Pagar ou receber outro valor" sub="Impostos, taxas e cartas sem cadastro" expanded={open === 'other'} onClick={() => toggle('other')} />
+        <OpRow icon={<IStatement color="var(--gold)" />} title="Pagar ou receber outro valor" sub="Impostos, taxas e cartas sem cadastro" expanded={open === 'other'} onClick={() => toggle('other')} />
         {open === 'other' && <OtherValue onSend={(pay, amount, reason) => request(pay ? { t: 'payBank', amount, reason } : { t: 'receiveFromBank', amount, reason })} />}
-        {me.isBanker && s.config.auctionEnabled && !s.auction && <OpRow icon={<IGavel color="#CDAE68" />} title={s.config.moneyOnly ? 'Abrir leilão' : 'Leiloar propriedade'} sub={s.config.moneyOnly ? 'Diga o que vai a leilão e o lance mínimo' : 'Para propriedade recusada na compra'} expanded={open === 'auction'} onClick={() => toggle('auction')} />}
+        {me.isBanker && s.config.auctionEnabled && !s.auction && <OpRow icon={<IGavel color="var(--gold)" />} title={s.config.moneyOnly ? 'Abrir leilão' : 'Leiloar propriedade'} sub={s.config.moneyOnly ? 'Diga o que vai a leilão e o lance mínimo' : 'Para propriedade recusada na compra'} expanded={open === 'auction'} onClick={() => toggle('auction')} />}
         {open === 'auction' && s.config.moneyOnly && <FreeAuction onStart={(label, minBid) => { app.dispatch({ t: 'startAuction', label, minBid }); setOpen(null) }} />}
         {open === 'auction' && !s.config.moneyOnly && <BuyPicker auction onPick={(id) => { app.dispatch({ t: 'startAuction', deedId: id }); setOpen(null) }} />}
       </div>
@@ -175,7 +175,7 @@ function BuyPicker({ onPick, auction }: { onPick: (deedId: string, viaFreeBuy: b
       {!auction && (
         <label style={{ ...pickRow, cursor: 'pointer' }}>
           <span style={{ flex: 1 }}>Caí na casa Compra livre</span>
-          <input type="checkbox" checked={free} onChange={(e) => setFree(e.target.checked)} style={{ accentColor: '#CDAE68', width: '1.125rem', height: '1.125rem' }} />
+          <input type="checkbox" checked={free} onChange={(e) => setFree(e.target.checked)} style={{ accentColor: 'var(--gold)', width: '1.125rem', height: '1.125rem' }} />
         </label>
       )}
       {list.length === 0 && <p className="caption" style={{ padding: '0.5rem 1rem' }}>Não há propriedades livres.</p>}
@@ -391,7 +391,7 @@ export function BuildScreen({ deedId }: { deedId?: string }) {
             <KeyValue k="Seu saldo depois" v={money(me.balance - next.buildCost)} strong />
           </div>
           <label style={{ marginTop: '0.875rem', display: 'flex', alignItems: 'center', gap: '0.625rem', fontSize: '0.8125rem' }}>
-            <input type="checkbox" checked={builder} onChange={(e) => setBuilder(e.target.checked)} style={{ accentColor: '#CDAE68', width: '1.125rem', height: '1.125rem' }} />
+            <input type="checkbox" checked={builder} onChange={(e) => setBuilder(e.target.checked)} style={{ accentColor: 'var(--gold)', width: '1.125rem', height: '1.125rem' }} />
             Caí na casa Construtora
           </label>
           {next.kind === 'HOTEL' && d.levels![o.level].kind === 'HOUSE' && R.housesIn(s, o) > 1 && <p className="caption" style={{ marginTop: '0.625rem' }}>O hotel entra no lugar das {R.housesIn(s, o)} casas, que voltam ao estoque do banco.</p>}
@@ -525,7 +525,7 @@ export function RealtyScreen() {
       <p className="caption">Escolha o imóvel que você vai comprar. {me.isBanker ? (s.config.sandbox ? 'Na mesa de teste, você mesmo aprova.' : 'Outro jogador aprova a compra.') : 'O banqueiro aprova a compra.'}</p>
       {me.compraLivre > 0 && (
         <div className="panel gold" style={{ marginTop: '1rem', color: 'var(--ink)' }}>
-          <OpRow icon={<ISwap color="#CDAE68" />} title={`Usar cartão Compra livre${me.compraLivre > 1 ? ` · ${me.compraLivre}` : ''}`} sub="Compre uma propriedade sem construções de outro jogador" expanded={cl} onClick={() => setCl(!cl)} />
+          <OpRow icon={<ISwap color="var(--gold)" />} title={`Usar cartão Compra livre${me.compraLivre > 1 ? ` · ${me.compraLivre}` : ''}`} sub="Compre uma propriedade sem construções de outro jogador" expanded={cl} onClick={() => setCl(!cl)} />
           {cl && <DeedPicker options={s.ownerships.filter((o) => o.ownerId !== app.myId && o.level === 0)} onPick={(id) => { app.dispatch({ t: 'useCompraLivre', deedId: id }); setCl(false) }} />}
         </div>
       )}
@@ -546,7 +546,7 @@ function SellBuildings() {
   if (!built.length) return null
   return (
     <div className="panel" style={{ marginTop: '1.5rem' }}>
-      <OpRow icon={<IUp color="#CDAE68" />} title="Vender construção" sub={`O banco paga ${s.config.buildingBuybackPct}% do custo`} expanded={open} onClick={() => setOpen(!open)} />
+      <OpRow icon={<IUp color="var(--gold)" />} title="Vender construção" sub={`O banco paga ${s.config.buildingBuybackPct}% do custo`} expanded={open} onClick={() => setOpen(!open)} />
       {open && <DeedPicker options={built} onPick={(id) => { const why = R.whyCannotSell(s, app.myId, id); if (why) { app.say(why); return } app.dispatch({ t: 'requestBank', op: { t: 'sellBuilding', deedId: id } }); setOpen(false); app.say(sentMsg(s, me.isBanker)) }} />}
     </div>
   )

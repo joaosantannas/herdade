@@ -1,3 +1,4 @@
+import { ThemePicker } from '../ui/ThemePicker'
 import { TextSizePicker } from '../ui/TextSize'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useDesk } from '../app/media'
@@ -168,14 +169,14 @@ export function PanelScreen() {
       </div>
 
       {!me.bankrupt && <nav aria-label="Ações" className="quick" style={{ padding: '0 1.5rem' }}>
-        <button onClick={() => app.go({ name: 'charge' })}><IDown size={22} color="#CDAE68" />Cobrar</button>
+        <button onClick={() => app.go({ name: 'charge' })}><IDown size={22} color="var(--gold)" />Cobrar</button>
         <button onClick={() => (openForMe[0] ? app.go({ name: 'pay', chargeId: openForMe[0].id }) : app.go({ name: 'scan' }))}>
-          <IUp size={22} color="#CDAE68" />Pagar{openForMe.length > 0 && <span className="badge-dot" />}
+          <IUp size={22} color="var(--gold)" />Pagar{openForMe.length > 0 && <span className="badge-dot" />}
         </button>
-        {!s.config.moneyOnly && <button onClick={() => app.go({ name: 'deals' })}><ISwap size={22} color="#CDAE68" />Negociar{incomingDeals.length > 0 && <span className="badge-dot" />}</button>}
-        <button onClick={() => app.go({ name: 'bank' })}><IBank size={22} color="#CDAE68" />Banco{pending.length > 0 && <span className="badge-dot" />}</button>
-        {!s.config.moneyOnly && <button onClick={() => app.go({ name: 'realty' })}><IRealty size={22} color="#CDAE68" />Imobiliária</button>}
-        {!s.config.moneyOnly && <button onClick={() => app.go({ name: 'build' })}><IBuild size={22} color="#CDAE68" />Construtora</button>}
+        {!s.config.moneyOnly && <button onClick={() => app.go({ name: 'deals' })}><ISwap size={22} color="var(--gold)" />Negociar{incomingDeals.length > 0 && <span className="badge-dot" />}</button>}
+        <button onClick={() => app.go({ name: 'bank' })}><IBank size={22} color="var(--gold)" />Banco{pending.length > 0 && <span className="badge-dot" />}</button>
+        {!s.config.moneyOnly && <button onClick={() => app.go({ name: 'realty' })}><IRealty size={22} color="var(--gold)" />Imobiliária</button>}
+        {!s.config.moneyOnly && <button onClick={() => app.go({ name: 'build' })}><IBuild size={22} color="var(--gold)" />Construtora</button>}
       </nav>}
       {!me.bankrupt && !me.jail && !s.config.moneyOnly && <JailButton />}
       {!me.bankrupt && !s.config.sandbox && !s.config.moneyOnly && (
@@ -323,6 +324,7 @@ export function SettingsScreen() {
             <span className="fill body">Encerrar partida</span><Chevron />
           </button>
         )}
+        <div className="row"><ThemePicker /></div>
         <div className="row"><TextSizePicker /></div>
         <button className="row" onClick={() => app.go({ name: 'privacy' })}><span className="fill body">Privacidade</span><Chevron /></button>
         <button className="row" onClick={() => { if (confirm('Apagar tudo o que o Herdade guardou neste aparelho? Você sairá da mesa' + (isHost ? ' e ela será fechada para todos' : '') + '.')) app.wipe() }}><span className="fill body">Apagar meus dados deste aparelho</span><Chevron /></button>

@@ -187,7 +187,7 @@ export function NewDealScreen({ toId: initialTo, counterOf }: { toId?: string; c
           {side('give')}
           {desk && <div className="caption" style={{ marginTop: '0.5rem' }}>Seu saldo {money(me.balance)}</div>}
         </div>
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '0.75rem 0', alignSelf: desk ? 'center' : undefined }}><ISwap color="#CDAE68" /></div>
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '0.75rem 0', alignSelf: desk ? 'center' : undefined }}><ISwap color="var(--gold)" /></div>
         <div>
           <div className={'overline'} style={desk ? { marginTop: '1.5rem' } : undefined}>Você recebe</div>
           {side('take')}

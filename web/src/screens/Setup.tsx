@@ -1,3 +1,4 @@
+import { ThemePicker } from '../ui/ThemePicker'
 import { TextSizePicker } from '../ui/TextSize'
 import { isTv } from './Tv'
 import { useEffect, useRef, useState } from 'react'
@@ -46,6 +47,7 @@ export function HomeScreen() {
         <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'privacy' }) }}>Privacidade</a>
         <a href="#" onClick={(e) => { e.preventDefault(); if (confirm('Apagar tudo o que o Herdade guardou neste aparelho? Seu apelido e as partidas salvas serão apagados.')) app.wipe() }}>Apagar meus dados deste aparelho</a>
       </div>
+      <ThemePicker compact />
       <TextSizePicker compact />
       <p className="caption center version">Versão {__APP_VERSION__} · © 2026 João Santanna</p>
     </div>
@@ -236,7 +238,7 @@ export function JoinScreen({ code: initial }: { code?: string }) {
         </div>
       ) : (
         <button className="btn-secondary" style={{ marginTop: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.625rem' }} onClick={() => setScanning(true)}>
-          <IQr size={20} color="#CDAE68" />Ler QR code da mesa
+          <IQr size={20} color="var(--gold)" />Ler QR code da mesa
         </button>
       )}
       <div className="grow" />

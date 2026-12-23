@@ -122,7 +122,7 @@ export function ChargeScreen() {
                       <span className="body" style={{ fontWeight: 500 }}>{d.name}</span>
                       <span className="caption">{g.name}{d.kind === 'PROPERTY' ? ` · ${o.level === 0 ? 'terreno' : 'com ' + d.levels![o.level].name.toLowerCase()}` : ''}{o.mortgaged ? ' · hipotecada' : ''}</span>
                     </span>
-                    {on && <ICheck size={18} color="#CDAE68" />}
+                    {on && <ICheck size={18} color="var(--gold)" />}
                   </button>
                 )
               })}
@@ -217,7 +217,7 @@ export function ChargeScreen() {
                   <Bar color={g.color} />
                   <span className="fill"><span className="body" style={{ display: 'block', color: d.id === selected?.id ? 'var(--gold)' : undefined }}>{d.name}</span>
                     <span className="caption">{g.name}{d.kind === 'PROPERTY' ? ` · ${d.levels![o.level].name}` : ''}{o.mortgaged ? ' · hipotecada' : ''}</span></span>
-                  {d.id === selected?.id && <ICheck color="#CDAE68" />}
+                  {d.id === selected?.id && <ICheck color="var(--gold)" />}
                 </button>
               )
             })}
@@ -390,7 +390,7 @@ export function ReceiptScreen({ txnId }: { txnId: string }) {
     <div className="screen" style={{ paddingTop: 'calc(3.5rem + env(safe-area-inset-top))' }}>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
         <div style={{ width: '4.5rem', height: '4.5rem', borderRadius: '50%', border: '1px solid var(--gold)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <ICheck size={32} color="#CDAE68" />
+          <ICheck size={32} color="var(--gold)" />
         </div>
         <div className="overline" style={{ marginTop: '1.25rem' }}>{iPaid ? 'Pagamento concluído' : t.toId === app.myId ? 'Valor recebido' : 'Operação registrada'}</div>
         <h1 className="display-xl" style={{ margin: '0.5rem 0 0' }}>{money(t.amount)}</h1>

@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 
 type P = { size?: number; color?: string; style?: CSSProperties; strokeWidth?: number }
 const mk = (paths: string[]) => ({ size = 20, color = 'currentColor', style, strokeWidth = 1.5 }: P) => (
-  <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" style={style}>
+  <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" style={{ color, ...style }}>
     {paths.map((d) => <path key={d} d={d} />)}
   </svg>
 )
