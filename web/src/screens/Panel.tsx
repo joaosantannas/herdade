@@ -267,7 +267,7 @@ function Discover() {
           </div>
         </article>
         <article className="discover-card">
-          <img src={import.meta.env.BASE_URL + 'home-celular.webp'} alt="Homem sorrindo sentado numa poltrona, olhando o celular" loading="lazy" style={{ objectPosition: '58% 30%' }} />
+          <img src={import.meta.env.BASE_URL + 'instagram.webp'} alt="Rapaz sorrindo no sofá, olhando o celular" loading="lazy" style={{ objectPosition: '60% 30%' }} />
           <div className="discover-body">
             <h3 className="title">Siga o Herdade no Instagram</h3>
             <p className="caption">Novidades, dicas de partida e tutoriais em @jogueherdade.</p>

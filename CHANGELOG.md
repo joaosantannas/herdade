@@ -4,6 +4,7 @@ Numeração: o primeiro número muda em reformulações completas (a 2 começou 
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| 2.31.1 | 23/12/2026 | Nova foto no bloco do Instagram |
 | 2.31.0 | 23/12/2026 | Descubra mais: bloco "Siga o Herdade no Instagram"; no computador os blocos ficam em grade |
 | 2.30.0 | 23/12/2026 | Link para o Instagram @jogueherdade no rodapé da tela inicial e no menu de configurações |
 | 2.29.2 | 23/12/2026 | Foto própria para o tema claro na tela inicial do celular |
