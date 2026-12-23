@@ -63,11 +63,11 @@ export function BankScreen() {
   return (
     <div className="screen">
       <TopBar title="Banco" right={me.isBanker ? <span className="seal">Você é o banqueiro</span> : undefined} />
-      <h1 className="heading" style={{ marginTop: 20 }}>Operações com o banco</h1>
+      <h1 className="heading" style={{ marginTop: '1.25rem' }}>Operações com o banco</h1>
       <p className="caption">{s.config.sandbox ? 'Mesa de teste: você mesmo aprova seus pedidos.' : me.isBanker ? 'Seus pedidos são aprovados por outro jogador.' : 'Cada pedido vai para o banqueiro aprovar.'}</p>
 
       {pendingForMe.length > 0 && (
-        <button className="alert" style={{ marginTop: 16 }} onClick={() => app.go({ name: 'approvals' })}>
+        <button className="alert" style={{ marginTop: '1rem' }} onClick={() => app.go({ name: 'approvals' })}>
           <ICheck color="#CDAE68" />
           <span className="fill" style={{ flex: 1, textAlign: 'left' }}><span className="body" style={{ display: 'block', fontWeight: 500 }}>{pendingForMe.length === 1 ? '1 pedido aguardando sua aprovação' : `${pendingForMe.length} pedidos aguardando sua aprovação`}</span>
             <span className="caption">Toque para conferir</span></span>
@@ -77,8 +77,8 @@ export function BankScreen() {
 
       {s.auction && <AuctionBox />}
 
-      {me.bankrupt ? <p className="caption" style={{ marginTop: 16 }}>Depois da falência você não faz mais operações próprias, só cuida dos pedidos e leilões da mesa.</p> : <>
-      <div className="panel" style={{ marginTop: 16 }}>
+      {me.bankrupt ? <p className="caption" style={{ marginTop: '1rem' }}>Depois da falência você não faz mais operações próprias, só cuida dos pedidos e leilões da mesa.</p> : <>
+      <div className="panel" style={{ marginTop: '1rem' }}>
         <OpRow icon={<IDown color="#CDAE68" />} title="Receber pró-labore" sub={`Passou pela casa Início · ${money(s.config.salary)}`} onClick={() => request({ t: 'salary' })} />
         {cards.length > 0 && !s.config.moneyOnly && <OpRow icon={<IDoc color="#CDAE68" />} title="Carta de Sorte ou Revés" sub="Escolha a carta que você tirou" expanded={open === 'card'} onClick={() => toggle('card')} />}
         {open === 'card' && <CardPicker onPick={request} />}
@@ -108,8 +108,8 @@ export function BankScreen() {
       </>}
 
       {mine.length > 0 && (
-        <section style={{ marginTop: 24 }}>
-          <div className="overline" style={{ marginBottom: 8 }}>Seus pedidos aguardando</div>
+        <section style={{ marginTop: '1.5rem' }}>
+          <div className="overline" style={{ marginBottom: '0.5rem' }}>Seus pedidos aguardando</div>
           <div className="panel">
             {mine.map((r) => { const d = describe(s, r.op); return (
               <div key={r.id} className="row">
@@ -133,8 +133,8 @@ function OpRow({ icon, title, sub, expanded, onClick }: { icon: React.ReactNode;
   )
 }
 
-const pickerStyle: React.CSSProperties = { background: 'var(--surface-sunken)', borderBottom: '1px solid var(--line)', padding: '4px 0' }
-const pickRow: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '10px 16px', background: 'none', border: 0, color: 'var(--ink)', textAlign: 'left', fontSize: 13 }
+const pickerStyle: React.CSSProperties = { background: 'var(--surface-sunken)', borderBottom: '1px solid var(--line)', padding: '0.25rem 0' }
+const pickRow: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: '0.75rem', width: '100%', padding: '0.625rem 1rem', background: 'none', border: 0, color: 'var(--ink)', textAlign: 'left', fontSize: '0.8125rem' }
 
 function CardPicker({ onPick }: { onPick: (op: BankOp) => void }) {
   const app = useStore()
@@ -151,9 +151,9 @@ function CardPicker({ onPick }: { onPick: (op: BankOp) => void }) {
               {c.effect.t !== 'evenOdd' && d.value != null && <span className={'num ' + (d.value >= 0 ? 'pos' : 'neg')} style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{signed(d.value)}</span>}
             </button>
             {evenOdd === c.number && (
-              <div style={{ display: 'flex', gap: 8, padding: '6px 16px' }}>
+              <div style={{ display: 'flex', gap: '0.5rem', padding: '0.375rem 1rem' }}>
                 <button className="btn-gold" onClick={() => onPick({ t: 'card', number: c.number, evenDice: true })}>Deu par</button>
-                <button className="btn-secondary" style={{ height: 44 }} onClick={() => onPick({ t: 'card', number: c.number, evenDice: false })}>Deu ímpar</button>
+                <button className="btn-secondary" style={{ height: '2.75rem' }} onClick={() => onPick({ t: 'card', number: c.number, evenDice: false })}>Deu ímpar</button>
               </div>
             )}
           </div>
@@ -175,13 +175,13 @@ function BuyPicker({ onPick, auction }: { onPick: (deedId: string, viaFreeBuy: b
       {!auction && (
         <label style={{ ...pickRow, cursor: 'pointer' }}>
           <span style={{ flex: 1 }}>Caí na casa Compra livre</span>
-          <input type="checkbox" checked={free} onChange={(e) => setFree(e.target.checked)} style={{ accentColor: '#CDAE68', width: 18, height: 18 }} />
+          <input type="checkbox" checked={free} onChange={(e) => setFree(e.target.checked)} style={{ accentColor: '#CDAE68', width: '1.125rem', height: '1.125rem' }} />
         </label>
       )}
-      {list.length === 0 && <p className="caption" style={{ padding: '8px 16px' }}>Não há propriedades livres.</p>}
+      {list.length === 0 && <p className="caption" style={{ padding: '0.5rem 1rem' }}>Não há propriedades livres.</p>}
       {[['Propriedades', props], ['Companhias', companies]].map(([title, items]) => (items as typeof list).length > 0 && (
         <div key={title as string}>
-          <div className="overline" style={{ padding: '12px 16px 4px' }}>{title as string}</div>
+          <div className="overline" style={{ padding: '0.75rem 1rem 0.25rem' }}>{title as string}</div>
           {(items as typeof list).map((d) => (
             <button key={d.id} style={pickRow} onClick={() => onPick(d.id, free)}>
               <Dot color={R.group(s, d.groupId).color} /><span style={{ flex: 1 }}>{d.name}</span><span className="num" style={{ fontWeight: 600 }}>{money(d.price)}</span>
@@ -198,7 +198,7 @@ function DeedPicker({ options, onPick }: { options: Ownership[]; onPick: (deedId
   const s = app.state!
   return (
     <div style={pickerStyle}>
-      {options.length === 0 && <p className="caption" style={{ padding: '8px 16px' }}>Nenhuma propriedade disponível para isso.</p>}
+      {options.length === 0 && <p className="caption" style={{ padding: '0.5rem 1rem' }}>Nenhuma propriedade disponível para isso.</p>}
       {[...options].sort((a, b) => R.deed(s, a.deedId).position - R.deed(s, b.deedId).position).map((o) => {
         const d = R.deed(s, o.deedId)
         return (
@@ -218,8 +218,8 @@ function OtherValue({ onSend }: { onSend: (pay: boolean, amount: number, reason:
   const [amount, setAmount] = useState(0)
   const [reason, setReason] = useState('')
   return (
-    <div style={{ ...pickerStyle, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <div style={{ display: 'flex', gap: 8 }}>
+    <div style={{ ...pickerStyle, padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.625rem' }}>
+      <div style={{ display: 'flex', gap: '0.5rem' }}>
         <button className={'chip' + (pay ? ' sel' : '')} onClick={() => setPay(true)}>Pagar ao banco</button>
         <button className={'chip' + (!pay ? ' sel' : '')} onClick={() => setPay(false)}>Receber do banco</button>
       </div>
@@ -236,7 +236,7 @@ function MortgageByValue({ onSend }: { onSend: (value: number, label: string) =>
   const [value, setValue] = useState(0)
   const [label, setLabel] = useState('')
   return (
-    <div style={{ ...pickerStyle, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <div style={{ ...pickerStyle, padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.625rem' }}>
       <TextInput label="Qual propriedade" value={label} onChange={(v) => setLabel(v.slice(0, 40))} />
       <MoneyInput label="Valor da propriedade (escritura)" value={value} onChange={setValue} />
       {value > 0 && <div className="caption">Você recebe {money(R.freeMortgageReceive(app.state!, value))} ({c.mortgageReceivePct}%). Para quitar: {money(R.freeMortgagePayoff(app.state!, value))} ({c.mortgagePayoffPct}%).</div>}
@@ -249,7 +249,7 @@ function FreeAuction({ onStart }: { onStart: (label: string, minBid: number) => 
   const [label, setLabel] = useState('')
   const [minBid, setMinBid] = useState(0)
   return (
-    <div style={{ ...pickerStyle, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <div style={{ ...pickerStyle, padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.625rem' }}>
       <TextInput label="O que vai a leilão" value={label} onChange={(v) => setLabel(v.slice(0, 40))} />
       <MoneyInput label="Lance mínimo (opcional)" value={minBid} onChange={setMinBid} />
       <button className="btn-gold" disabled={!label.trim()} onClick={() => onStart(label.trim(), minBid)}>Abrir leilão</button>
@@ -265,15 +265,15 @@ function AuctionBox() {
   const d = a.deedId ? R.deed(s, a.deedId) : null
   const [bid, setBid] = useState(Math.max(a.highestBid + 10_000, a.minBid ?? 0))
   return (
-    <div className="panel gold" style={{ marginTop: 16, padding: 16 }}>
+    <div className="panel gold" style={{ marginTop: '1rem', padding: '1rem' }}>
       <div className="overline" style={{ color: 'var(--gold)' }}>Leilão aberto</div>
-      <div className="title" style={{ marginTop: 4 }}>{R.auctionName(s, a)}</div>
+      <div className="title" style={{ marginTop: '0.25rem' }}>{R.auctionName(s, a)}</div>
       <div className="caption">{d ? `Preço de tabela ${money(d.price)}` : a.minBid ? `Lance mínimo ${money(a.minBid)}` : 'Sem lance mínimo'} · lance atual {money(a.highestBid)}{a.highestBidderId ? ` de ${nameOf(s, a.highestBidderId)}` : ''}</div>
-      <div style={{ marginTop: 10, display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+      <div style={{ marginTop: '0.625rem', display: 'flex', gap: '0.5rem', alignItems: 'flex-end' }}>
         <div style={{ flex: 1 }}><MoneyInput label="Seu lance" value={bid} onChange={setBid} /></div>
-        <button className="btn-gold sm" style={{ height: 48 }} onClick={() => app.dispatch({ t: 'bid', amount: bid })}>Dar lance</button>
+        <button className="btn-gold sm" style={{ height: '3rem' }} onClick={() => app.dispatch({ t: 'bid', amount: bid })}>Dar lance</button>
       </div>
-      {me.isBanker && <button className="link" style={{ marginTop: 10 }} onClick={() => app.dispatch({ t: 'closeAuction' })}>Encerrar leilão</button>}
+      {me.isBanker && <button className="link" style={{ marginTop: '0.625rem' }} onClick={() => app.dispatch({ t: 'closeAuction' })}>Encerrar leilão</button>}
     </div>
   )
 }
@@ -287,24 +287,24 @@ export function ApprovalsScreen() {
   return (
     <div className="screen">
       <TopBar title="Aprovação do banqueiro" right={<span className="seal">Banco</span>} />
-      <div className="overline" style={{ marginTop: 24 }}>{me.isBanker ? 'Você é o banqueiro' : 'Pedidos do banqueiro'}</div>
-      <h1 className="h1" style={{ marginTop: 4 }}>Pedidos aguardando</h1>
+      <div className="overline" style={{ marginTop: '1.5rem' }}>{me.isBanker ? 'Você é o banqueiro' : 'Pedidos do banqueiro'}</div>
+      <h1 className="h1" style={{ marginTop: '0.25rem' }}>Pedidos aguardando</h1>
       <p className="lead">Confira na mesa antes de aprovar. Cada pedido aprovado aparece no feed de todos.</p>
-      {pending.length === 0 && <p className="caption" style={{ marginTop: 24 }}>Nenhum pedido agora.</p>}
-      <div style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      {pending.length === 0 && <p className="caption" style={{ marginTop: '1.5rem' }}>Nenhum pedido agora.</p>}
+      <div style={{ marginTop: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
         {pending.map((r) => {
           const d = describe(s, r.op)
           return (
-            <div key={r.id} className="panel" style={{ padding: 16 }}>
+            <div key={r.id} className="panel" style={{ padding: '1rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                 <span className="caption">{nameOf(s, r.playerId)} · {ago(r.createdAt)}</span>
-                {d.value != null && <span className={'num ' + (d.value >= 0 ? 'pos' : 'neg')} style={{ fontSize: 17, fontWeight: 600 }}>{signed(d.value)}</span>}
+                {d.value != null && <span className={'num ' + (d.value >= 0 ? 'pos' : 'neg')} style={{ fontSize: '1.0625rem', fontWeight: 600 }}>{signed(d.value)}</span>}
               </div>
-              <div className="title" style={{ marginTop: 6 }}>{d.title}</div>
+              <div className="title" style={{ marginTop: '0.375rem' }}>{d.title}</div>
               {d.detail && <div className="caption" style={{ marginTop: 2 }}>{d.detail}</div>}
-              <div style={{ marginTop: 14, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                <button className="btn-secondary" style={{ height: 44 }} onClick={() => app.dispatch({ t: 'decideRequest', requestId: r.id, approve: false })}>Recusar</button>
-                <button className="btn-gold soft" style={{ height: 44 }} onClick={() => app.dispatch({ t: 'decideRequest', requestId: r.id, approve: true })}>Aprovar</button>
+              <div style={{ marginTop: '0.875rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                <button className="btn-secondary" style={{ height: '2.75rem' }} onClick={() => app.dispatch({ t: 'decideRequest', requestId: r.id, approve: false })}>Recusar</button>
+                <button className="btn-gold soft" style={{ height: '2.75rem' }} onClick={() => app.dispatch({ t: 'decideRequest', requestId: r.id, approve: true })}>Aprovar</button>
               </div>
             </div>
           )
@@ -329,11 +329,11 @@ export function BuildScreen({ deedId }: { deedId?: string }) {
   if (!d) return (
     <div className="screen">
       <TopBar title="Construtora" />
-      <h1 className="heading" style={{ marginTop: 20 }}>Construtora</h1>
+      <h1 className="heading" style={{ marginTop: '1.25rem' }}>Construtora</h1>
       <p className="caption">{R.board(s).deeds.some((x) => x.levels?.some((l) => l.kind === 'SHOPPING')) ? 'Casas, hotéis e shoppings nas suas propriedades.' : 'Casas e hotéis nas suas propriedades.'}</p>
-      <div className="overline" style={{ marginTop: 24 }}>{stock}</div>
-      <p className="body" style={{ marginTop: 12 }}>Você ainda não tem propriedades para construir.</p>
-      <button className="btn-secondary" style={{ marginTop: 16 }} onClick={() => app.replace({ name: 'realty' })}>Ir para a Imobiliária</button>
+      <div className="overline" style={{ marginTop: '1.5rem' }}>{stock}</div>
+      <p className="body" style={{ marginTop: '0.75rem' }}>Você ainda não tem propriedades para construir.</p>
+      <button className="btn-secondary" style={{ marginTop: '1rem' }} onClick={() => app.replace({ name: 'realty' })}>Ir para a Imobiliária</button>
     </div>
   )
   const g = R.group(s, d.groupId)
@@ -346,20 +346,20 @@ export function BuildScreen({ deedId }: { deedId?: string }) {
   return (
     <div className="screen">
       <TopBar title="Construtora" />
-      <div className="overline" style={{ marginTop: 24 }}>{stock}</div>
+      <div className="overline" style={{ marginTop: '1.5rem' }}>{stock}</div>
 
-      <div className="panel" style={{ marginTop: 12, padding: 16 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      <div className="panel" style={{ marginTop: '0.75rem', padding: '1rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
           <Bar color={g.color} />
           <span className="title">Grupo {g.name.toLowerCase()}</span>
         </div>
-        <p className="caption" style={{ marginTop: 4 }}>{full ? 'Você tem o grupo completo e pode construir.' : s.config.requireFullGroupToBuild ? 'Complete o grupo para construir.' : 'Nesta partida não é preciso ter o grupo completo.'}</p>
-        <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: `repeat(${inGroup.length}, minmax(0, 1fr))`, gap: 8 }}>
+        <p className="caption" style={{ marginTop: '0.25rem' }}>{full ? 'Você tem o grupo completo e pode construir.' : s.config.requireFullGroupToBuild ? 'Complete o grupo para construir.' : 'Nesta partida não é preciso ter o grupo completo.'}</p>
+        <div style={{ marginTop: '0.75rem', display: 'grid', gridTemplateColumns: `repeat(${inGroup.length}, minmax(0, 1fr))`, gap: '0.5rem' }}>
           {inGroup.map((x) => {
             const ox = ownership(s, x.id)
             const mineX = ox?.ownerId === app.myId
             return (
-              <button key={x.id} className={'choice' + (x.id === d.id ? ' sel' : '')} disabled={!mineX} onClick={() => setSel(x.id)} style={{ padding: '10px 8px', opacity: mineX ? 1 : 0.5 }}>
+              <button key={x.id} className={'choice' + (x.id === d.id ? ' sel' : '')} disabled={!mineX} onClick={() => setSel(x.id)} style={{ padding: '0.625rem 0.5rem', opacity: mineX ? 1 : 0.5 }}>
                 {x.name}<small>{mineX ? x.levels![ox!.level].name : ox ? nameOf(s, ox.ownerId) : 'Livre'}</small>
               </button>
             )
@@ -367,42 +367,42 @@ export function BuildScreen({ deedId }: { deedId?: string }) {
         </div>
       </div>
       {props.length > inGroup.filter((x) => ownership(s, x.id)?.ownerId === app.myId).length && (
-        <div style={{ marginTop: 10, display: 'flex', gap: 8, overflowX: 'auto' }}>
+        <div style={{ marginTop: '0.625rem', display: 'flex', gap: '0.5rem', overflowX: 'auto' }}>
           {props.filter((x) => x.groupId !== g.id).map((x) => <button key={x.id} className="chip" onClick={() => setSel(x.id)}><Dot color={R.group(s, x.groupId).color} /> {x.name}</button>)}
         </div>
       )}
 
-      <div className="overline" style={{ marginTop: 24 }}>Níveis da {d.name}</div>
-      <div className="panel" style={{ marginTop: 8 }}>
+      <div className="overline" style={{ marginTop: '1.5rem' }}>Níveis da {d.name}</div>
+      <div className="panel" style={{ marginTop: '0.5rem' }}>
         {d.levels!.map((l, i) => (
           <div key={l.name} className={'row' + (i === o.level + 1 ? ' selected' : '')}>
-            <span className="monogram" style={{ width: 26, height: 26, fontSize: 13, fontFamily: 'var(--sans)', borderColor: i <= o.level ? 'var(--gold)' : 'var(--line)', color: i <= o.level ? 'var(--gold)' : 'var(--ink-muted)' }}>{i <= o.level ? '✓' : i}</span>
+            <span className="monogram" style={{ width: '1.625rem', height: '1.625rem', fontSize: '0.8125rem', fontFamily: 'var(--sans)', borderColor: i <= o.level ? 'var(--gold)' : 'var(--line)', color: i <= o.level ? 'var(--gold)' : 'var(--ink-muted)' }}>{i <= o.level ? '✓' : i}</span>
             <span className="fill body">{l.name} {i === o.level && <span className="caption">· atual</span>}{i === o.level + 1 && <span className="caption" style={{ color: 'var(--gold)' }}>· próxima</span>}</span>
             <span className="body num">{money(l.rent)}</span>
           </div>
         ))}
       </div>
-      <p className="caption" style={{ marginTop: 6 }}>Valores de aluguel em cada nível</p>
+      <p className="caption" style={{ marginTop: '0.375rem' }}>Valores de aluguel em cada nível</p>
 
       {next ? (
         <>
-          <div style={{ marginTop: 20, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ marginTop: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
             <KeyValue k="Custo da obra" v={money(next.buildCost)} />
             <KeyValue k="Seu saldo depois" v={money(me.balance - next.buildCost)} strong />
           </div>
-          <label style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 10, fontSize: 13 }}>
-            <input type="checkbox" checked={builder} onChange={(e) => setBuilder(e.target.checked)} style={{ accentColor: '#CDAE68', width: 18, height: 18 }} />
+          <label style={{ marginTop: '0.875rem', display: 'flex', alignItems: 'center', gap: '0.625rem', fontSize: '0.8125rem' }}>
+            <input type="checkbox" checked={builder} onChange={(e) => setBuilder(e.target.checked)} style={{ accentColor: '#CDAE68', width: '1.125rem', height: '1.125rem' }} />
             Caí na casa Construtora
           </label>
-          {next.kind === 'HOTEL' && d.levels![o.level].kind === 'HOUSE' && R.housesIn(s, o) > 1 && <p className="caption" style={{ marginTop: 10 }}>O hotel entra no lugar das {R.housesIn(s, o)} casas, que voltam ao estoque do banco.</p>}
-          {blocked && <p className="caption neg" style={{ marginTop: 10 }}>{why}</p>}
-          <div className="grow" style={{ minHeight: 20 }} />
+          {next.kind === 'HOTEL' && d.levels![o.level].kind === 'HOUSE' && R.housesIn(s, o) > 1 && <p className="caption" style={{ marginTop: '0.625rem' }}>O hotel entra no lugar das {R.housesIn(s, o)} casas, que voltam ao estoque do banco.</p>}
+          {blocked && <p className="caption neg" style={{ marginTop: '0.625rem' }}>{why}</p>}
+          <div className="grow" style={{ minHeight: '1.25rem' }} />
           <button className="btn-primary" disabled={!!blocked} onClick={() => { app.dispatch({ t: 'requestBank', op: { t: 'build', deedId: d.id, viaBuilderSpace: builder } }); app.say(sentMsg(s, me.isBanker)) }}>
             Construir {R.workName(next.name).toLowerCase()} · {money(next.buildCost)}
           </button>
-          <p className="caption center" style={{ marginTop: 8 }}>O banqueiro aprova antes de a obra valer.</p>
+          <p className="caption center" style={{ marginTop: '0.5rem' }}>O banqueiro aprova antes de a obra valer.</p>
         </>
-      ) : <p className="caption" style={{ marginTop: 20 }}>Nível máximo.</p>}
+      ) : <p className="caption" style={{ marginTop: '1.25rem' }}>Nível máximo.</p>}
       <SellBuildings />
     </div>
   )
@@ -453,35 +453,35 @@ export function BuyConfirmScreen({ deedId, free }: { deedId: string; free: boole
         <button className="iconbtn" aria-label="Fechar" onClick={() => app.back()}><IClose size={18} /></button>
       </header>
 
-      <div style={{ marginTop: 24, minHeight: 212, background: g.color, color: ink, borderRadius: 14, border: '1px solid var(--hairline-gold)', position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-        <div style={{ height: 8, background: 'var(--gold)' }} />
-        <div style={{ flex: 1, padding: '16px 22px 22px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+      <div style={{ marginTop: '1.5rem', minHeight: '13.25rem', background: g.color, color: ink, borderRadius: 14, border: '1px solid var(--hairline-gold)', position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ height: '0.5rem', background: 'var(--gold)' }} />
+        <div style={{ flex: 1, padding: '1rem 1.375rem 1.375rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span className="overline" style={{ color: ink }}>Título de propriedade</span>
-            <div className="monogram" style={{ width: 30, height: 30, fontSize: 17, borderColor: ink, color: ink }}>H</div>
+            <div className="monogram" style={{ width: '1.875rem', height: '1.875rem', fontSize: '1.0625rem', borderColor: ink, color: ink }}>H</div>
           </div>
           <DeedFacts s={s} d={d} ink={ink} />
           <div>
-            <div style={{ fontFamily: 'var(--display)', fontSize: 34, lineHeight: '38px' }}>{d.name}</div>
-            <div style={{ marginTop: 4, fontSize: 13, fontWeight: 500 }}>{d.kind === 'COMPANY' ? 'Companhia' : `Grupo ${g.name.toLowerCase()} · ${inGroup.length} propriedades`}</div>
+            <div style={{ fontFamily: 'var(--display)', fontSize: '2.125rem', lineHeight: '38px' }}>{d.name}</div>
+            <div style={{ marginTop: '0.25rem', fontSize: '0.8125rem', fontWeight: 500 }}>{d.kind === 'COMPANY' ? 'Companhia' : `Grupo ${g.name.toLowerCase()} · ${inGroup.length} propriedades`}</div>
           </div>
         </div>
       </div>
 
-      <div className="panel" style={{ marginTop: 28, padding: '18px 16px' }}>
+      <div className="panel" style={{ marginTop: '1.75rem', padding: '1.125rem 1rem' }}>
         <div className="caption">Pagamento ao <span style={{ color: 'var(--ink)', fontWeight: 600 }}>Banco</span></div>
-        <div className="balance-md" style={{ marginTop: 4 }}>{money(d.price)}</div>
-        <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--line)', display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div className="balance-md" style={{ marginTop: '0.25rem' }}>{money(d.price)}</div>
+        <div style={{ marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid var(--line)', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
           {free && <KeyValue k="Motivo" v="Casa Compra livre" />}
           <KeyValue k="Saldo atual" v={money(me.balance)} />
           <KeyValue k="Saldo após comprar" v={after >= 0 ? money(after) : 'insuficiente'} strong />
         </div>
       </div>
-      {completes && <p className="caption" style={{ marginTop: 12, color: 'var(--gold)' }}>Com esta compra você completa o grupo {g.name.toLowerCase()} e pode construir.</p>}
-      {after < 0 && <p className="caption neg" style={{ marginTop: 12 }}>Seu saldo não cobre o preço. Hipoteque ou negocie antes de comprar.</p>}
-      {taken && <p className="caption neg" style={{ marginTop: 12 }}>Esta propriedade já tem dono: {nameOf(s, taken.ownerId)}.</p>}
+      {completes && <p className="caption" style={{ marginTop: '0.75rem', color: 'var(--gold)' }}>Com esta compra você completa o grupo {g.name.toLowerCase()} e pode construir.</p>}
+      {after < 0 && <p className="caption neg" style={{ marginTop: '0.75rem' }}>Seu saldo não cobre o preço. Hipoteque ou negocie antes de comprar.</p>}
+      {taken && <p className="caption neg" style={{ marginTop: '0.75rem' }}>Esta propriedade já tem dono: {nameOf(s, taken.ownerId)}.</p>}
 
-      <div className="grow" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, minHeight: 160 }}>
+      <div className="grow" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', minHeight: '10rem' }}>
         {after >= 0 && !taken ? (
           <>
             <HoldButton label={`Segure para confirmar a compra de ${d.name} por ${money(d.price)}`} onConfirm={confirm} />
@@ -521,15 +521,15 @@ export function RealtyScreen() {
   return (
     <div className="screen">
       <TopBar title="Imobiliária" />
-      <h1 className="heading" style={{ marginTop: 20 }}>Imobiliária</h1>
+      <h1 className="heading" style={{ marginTop: '1.25rem' }}>Imobiliária</h1>
       <p className="caption">Escolha o imóvel que você vai comprar. {me.isBanker ? (s.config.sandbox ? 'Na mesa de teste, você mesmo aprova.' : 'Outro jogador aprova a compra.') : 'O banqueiro aprova a compra.'}</p>
       {me.compraLivre > 0 && (
-        <div className="panel gold" style={{ marginTop: 16, color: 'var(--ink)' }}>
+        <div className="panel gold" style={{ marginTop: '1rem', color: 'var(--ink)' }}>
           <OpRow icon={<ISwap color="#CDAE68" />} title={`Usar cartão Compra livre${me.compraLivre > 1 ? ` · ${me.compraLivre}` : ''}`} sub="Compre uma propriedade sem construções de outro jogador" expanded={cl} onClick={() => setCl(!cl)} />
           {cl && <DeedPicker options={s.ownerships.filter((o) => o.ownerId !== app.myId && o.level === 0)} onPick={(id) => { app.dispatch({ t: 'useCompraLivre', deedId: id }); setCl(false) }} />}
         </div>
       )}
-      <div className="panel" style={{ marginTop: 16, overflow: 'hidden' }}>
+      <div className="panel" style={{ marginTop: '1rem', overflow: 'hidden' }}>
         <BuyPicker onPick={(id, free) => app.go({ name: 'buyConfirm', deedId: id, free })} />
       </div>
     </div>
@@ -545,7 +545,7 @@ function SellBuildings() {
   const [open, setOpen] = useState(false)
   if (!built.length) return null
   return (
-    <div className="panel" style={{ marginTop: 24 }}>
+    <div className="panel" style={{ marginTop: '1.5rem' }}>
       <OpRow icon={<IUp color="#CDAE68" />} title="Vender construção" sub={`O banco paga ${s.config.buildingBuybackPct}% do custo`} expanded={open} onClick={() => setOpen(!open)} />
       {open && <DeedPicker options={built} onPick={(id) => { const why = R.whyCannotSell(s, app.myId, id); if (why) { app.say(why); return } app.dispatch({ t: 'requestBank', op: { t: 'sellBuilding', deedId: id } }); setOpen(false); app.say(sentMsg(s, me.isBanker)) }} />}
     </div>

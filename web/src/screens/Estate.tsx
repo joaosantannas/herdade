@@ -49,29 +49,29 @@ export function EstateScreen() {
   return (
     <div className="screen with-tabs">
       <TopBar title="Patrimônio" back={false} />
-      <div className="overline" style={{ marginTop: 24 }}>Imóveis e construções</div>
-      <div className="balance-md" style={{ marginTop: 4 }}>{money(estate)}</div>
+      <div className="overline" style={{ marginTop: '1.5rem' }}>Imóveis e construções</div>
+      <div className="balance-md" style={{ marginTop: '0.25rem' }}>{money(estate)}</div>
       <div className="caption">{summary.join(' · ')}</div>
-      <div className="hairline-gold" style={{ marginTop: 20 }} />
-      {owned.length === 0 && <p className="caption" style={{ marginTop: 20 }}>Você ainda não tem propriedades.</p>}
+      <div className="hairline-gold" style={{ marginTop: '1.25rem' }} />
+      {owned.length === 0 && <p className="caption" style={{ marginTop: '1.25rem' }}>Você ainda não tem propriedades.</p>}
       {sections.map((g) => {
         const list = byGroup.get(g.id)!.sort((a, b) => R.deed(s, a.deedId).position - R.deed(s, b.deedId).position)
         const total = R.deedsInGroup(s, g.id).length
         const full = R.ownsFullGroup(s, app.myId, g.id)
         return (
-          <section key={g.id} style={{ marginTop: 24 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <section key={g.id} style={{ marginTop: '1.5rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <span className="dot" style={{ background: g.color }} />
               <span className="overline">{g.name}{full ? '' : ` · ${list.length} de ${total}`}</span>
               {full && <span className="seal" style={{ marginLeft: 'auto' }}>Grupo completo</span>}
             </div>
             {list.map((o) => line(o, false))}
-            {full && <button className="link" style={{ marginTop: 10 }} onClick={() => app.go({ name: 'build', deedId: list[0].deedId })}>Construir no grupo {g.name.toLowerCase()} →</button>}
+            {full && <button className="link" style={{ marginTop: '0.625rem' }} onClick={() => app.go({ name: 'build', deedId: list[0].deedId })}>Construir no grupo {g.name.toLowerCase()} →</button>}
           </section>
         )
       })}
       {others.length > 0 && (
-        <section style={{ marginTop: 24 }}>
+        <section style={{ marginTop: '1.5rem' }}>
           <div className="overline">Outros</div>
           {others.map((o) => line(o, true))}
         </section>
@@ -92,38 +92,38 @@ export function EndScreen() {
   return (
     <div className="home-hero side-hero">
     <div className="screen home-panel config-panel">
-      <div className="overline center" style={{ marginTop: 32 }}>{s.endedByBanker ? 'Encerrada pelo banqueiro' : 'Último jogador de pé'} · {s.round} {s.round === 1 ? 'rodada' : 'rodadas'}</div>
-      <div style={{ marginTop: 28, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+      <div className="overline center" style={{ marginTop: '2rem' }}>{s.endedByBanker ? 'Encerrada pelo banqueiro' : 'Último jogador de pé'} · {s.round} {s.round === 1 ? 'rodada' : 'rodadas'}</div>
+      <div style={{ marginTop: '1.75rem', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
         <Monogram size={64} />
-        <div className="overline" style={{ marginTop: 18, color: 'var(--gold)' }}>Maior fortuna da mesa</div>
-        <div className="display-xl" style={{ marginTop: 6 }}>{winner.player.name}</div>
-        <div className="caption" style={{ marginTop: 6 }}>Patrimônio de</div>
+        <div className="overline" style={{ marginTop: '1.125rem', color: 'var(--gold)' }}>Maior fortuna da mesa</div>
+        <div className="display-xl" style={{ marginTop: '0.375rem' }}>{winner.player.name}</div>
+        <div className="caption" style={{ marginTop: '0.375rem' }}>Patrimônio de</div>
         <div className="balance-md">{money(winner.value)}</div>
       </div>
-      <div className="hairline-gold" style={{ marginTop: 28 }} />
-      <div className="overline" style={{ marginTop: 20 }}>Classificação final</div>
-      <div style={{ marginTop: 8 }}>
+      <div className="hairline-gold" style={{ marginTop: '1.75rem' }} />
+      <div className="overline" style={{ marginTop: '1.25rem' }}>Classificação final</div>
+      <div style={{ marginTop: '0.5rem' }}>
         {rank.map((r, i) => (
           <div key={r.player.id} className="op-line" style={{ cursor: 'default' }}>
-            <span className="num" style={{ width: 20, fontFamily: 'var(--display)', fontSize: 20, color: i === 0 ? 'var(--gold)' : 'var(--ink-muted)' }}>{i + 1}</span>
+            <span className="num" style={{ width: '1.25rem', fontFamily: 'var(--display)', fontSize: '1.25rem', color: i === 0 ? 'var(--gold)' : 'var(--ink-muted)' }}>{i + 1}</span>
             <span style={{ flex: 1 }}><span className="body" style={{ display: 'block' }}>{r.player.name}{r.player.id === app.myId ? ' (você)' : ''}</span>
               {r.player.bankrupt && <span className="seal-text-danger">Falência decretada{r.player.bankruptRound ? ` · rodada ${r.player.bankruptRound}` : ''}</span>}</span>
             <span className="body num">{r.player.bankrupt ? '—' : money(r.value)}</span>
           </div>
         ))}
       </div>
-      <p className="caption" style={{ marginTop: 12 }}>Patrimônio = dinheiro + imóveis + construções − hipotecas em aberto</p>
+      <p className="caption" style={{ marginTop: '0.75rem' }}>Patrimônio = dinheiro + imóveis + construções − hipotecas em aberto</p>
       {summary && (
-        <div className="panel" style={{ marginTop: 16, padding: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div className="panel" style={{ marginTop: '1rem', padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
           <KeyValue k="Operações registradas" v={String(s.txns.length)} />
           <KeyValue k="Dinheiro movimentado" v={money(s.txns.reduce((a, t) => a + t.amount, 0))} />
           <KeyValue k="Negócios fechados" v={String(s.proposals.filter((p) => p.status === 'ACCEPTED').length)} />
           <KeyValue k="Imóveis com dono" v={`${s.ownerships.length} de ${R.board(s).deeds.length}`} />
         </div>
       )}
-      <div className="grow" style={{ minHeight: 24 }} />
+      <div className="grow" style={{ minHeight: '1.5rem' }} />
       <button className="btn-primary" onClick={() => { app.leave(); app.replace({ name: 'home' }) }}>Nova partida</button>
-      <button style={{ marginTop: 10, height: 48, border: 'none', background: 'none', color: 'var(--gold)', fontSize: 15, fontWeight: 500 }} onClick={() => setSummary(!summary)}>{summary ? 'Ocultar resumo' : 'Ver resumo da partida'}</button>
+      <button style={{ marginTop: '0.625rem', height: '3rem', border: 'none', background: 'none', color: 'var(--gold)', fontSize: '0.9375rem', fontWeight: 500 }} onClick={() => setSummary(!summary)}>{summary ? 'Ocultar resumo' : 'Ver resumo da partida'}</button>
     </div>
     </div>
   )
@@ -146,25 +146,25 @@ export function BankruptcyScreen() {
   return (
     <div className="screen">
       <TopBar title="Declarar falência" />
-      <h1 className="h1" style={{ marginTop: 24 }}>Declarar falência</h1>
+      <h1 className="h1" style={{ marginTop: '1.5rem' }}>Declarar falência</h1>
       <p className="lead">Você sai da disputa e continua acompanhando a mesa. Não dá para desfazer.</p>
 
-      <div className="panel" style={{ marginTop: 20, padding: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div className="panel" style={{ marginTop: '1.25rem', padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
         <KeyValue k="Seu saldo" v={money(me.balance)} />
         {buildings > 0 && <KeyValue k="Construções vendidas ao banco" v={money(buildings)} />}
         <KeyValue k="Imóveis" v={`${owned.length}`} />
         {owed > 0 && <KeyValue k="Dívidas em aberto" v={money(owed)} strong />}
       </div>
 
-      <div className="overline" style={{ marginTop: 24 }}>O que acontece</div>
-      <div className="panel" style={{ marginTop: 8, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div className="overline" style={{ marginTop: '1.5rem' }}>O que acontece</div>
+      <div className="panel" style={{ marginTop: '0.5rem', padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.625rem' }}>
         {owed > 0 && <p className="body" style={{ margin: 0 }}>Suas dívidas com {[...new Set(debts.map((c) => c.receiverId))].map((id) => s.players.find((p) => p.id === id)?.name ?? 'o banco').join(', ')} são pagas primeiro com o seu dinheiro{cash < owed ? ' e, como ele não basta, com os seus imóveis' : ''}.</p>}
         {leftCash > 0 && others.length > 0 && <p className="body" style={{ margin: 0 }}>{owed > 0 ? 'O dinheiro que sobrar' : 'Seu saldo'} {others.length === 1 ? `vai para ${others[0].name}: ${money(share)}.` : `é dividido igualmente entre os ${others.length} jogadores: cerca de ${money(share)} para cada um.`}</p>}
         {owned.length > 0 && <p className="body" style={{ margin: 0 }}>{owed > 0 ? 'Os imóveis que sobrarem vão' : 'Seus imóveis vão'} a leilão, um de cada vez, sem construções.</p>}
         {others.length <= 1 && <p className="body" style={{ margin: 0 }}>Como só resta {others[0]?.name ?? 'um jogador'}, a partida termina.</p>}
       </div>
 
-      <div className="grow" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, minHeight: 170 }}>
+      <div className="grow" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', minHeight: '10.625rem' }}>
         <HoldButton label="Segure para declarar falência" onConfirm={confirm} />
         <div className="body" style={{ fontWeight: 500 }}>Segure para declarar falência</div>
       </div>

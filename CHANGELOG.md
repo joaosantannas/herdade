@@ -4,6 +4,7 @@ Numeração: o primeiro número muda em reformulações completas (a 2 começou 
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| 2.23.0 | 23/12/2026 | Acessibilidade: segue o tamanho de letra do aparelho, opção Tamanho do texto, contraste maior, letra mínima de 13 px, reduzir movimento e aumentar contraste do sistema |
 | 2.22.0 | 22/12/2026 | Telão: placar pela ordem do dinheiro em conta e imóveis em destaque no centro, com cartões maiores |
 | 2.21.4 | 22/12/2026 | Telão: espaçamentos refeitos para navegadores antigos de TV (LG webOS 5) |
 | 2.21.3 | 22/12/2026 | Abrir telão vira um ícone discreto de TV no canto; textos abaixo de Experimentar centralizados no computador |

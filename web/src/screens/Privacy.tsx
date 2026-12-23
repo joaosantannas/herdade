@@ -8,9 +8,9 @@ const CONTROLLER = 'João Pedro Santanna de Souza'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section style={{ marginTop: 28 }}>
+    <section style={{ marginTop: '1.75rem' }}>
       <h2 className="title" style={{ margin: 0 }}>{title}</h2>
-      <div className="body privacy-text" style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 10, color: 'var(--ink-muted)' }}>{children}</div>
+      <div className="body privacy-text" style={{ marginTop: '0.5rem', display: 'flex', flexDirection: 'column', gap: '0.625rem', color: 'var(--ink-muted)' }}>{children}</div>
     </section>
   )
 }
@@ -23,7 +23,7 @@ export function PrivacyScreen() {
     <div className="home-hero side-hero">
       <div className="screen home-panel config-panel privacy-panel">
         <TopBar title="Privacidade" />
-        <h1 className="h1" style={{ marginTop: 24 }}>Aviso de privacidade</h1>
+        <h1 className="h1" style={{ marginTop: '1.5rem' }}>Aviso de privacidade</h1>
         <p className="lead">Como o Herdade usa dados pessoais, de acordo com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018). Atualizado em {PRIVACY_UPDATED}.</p>
 
         <Section title="Quem é o responsável">
@@ -56,7 +56,7 @@ export function PrivacyScreen() {
 
         <Section title="Serviços de terceiros e transferência internacional">
           <p style={{ margin: 0 }}>Para funcionar, o site usa serviços com servidores fora do Brasil, que recebem o seu endereço IP e dados técnicos de conexão:</p>
-          <ul style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <ul style={{ margin: 0, paddingLeft: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
             <li><strong>GitHub Pages</strong> (GitHub, Inc., Estados Unidos): hospeda o site.</li>
             <li><strong>Servidor público do PeerJS</strong>: apresenta os aparelhos da mesa uns aos outros. Os dados da partida não passam por ele.</li>
             <li><strong>Servidor STUN do Google</strong> (Google LLC): ajuda os aparelhos a se encontrarem através do roteador.</li>
@@ -80,8 +80,8 @@ export function PrivacyScreen() {
           <p style={{ margin: 0 }}>O site só funciona por conexão segura (HTTPS) e a comunicação entre os aparelhos é criptografada. Ainda assim, nenhum sistema é totalmente imune a falhas: se algum incidente afetar seus dados, avisaremos pelo próprio site.</p>
         </Section>
 
-        <button className="btn-secondary" style={{ marginTop: 32 }} onClick={wipe}>Apagar meus dados deste aparelho</button>
-        <p className="caption" style={{ marginTop: 8 }}>Mudanças neste aviso serão publicadas nesta página, com a nova data de atualização.</p>
+        <button className="btn-secondary" style={{ marginTop: '2rem' }} onClick={wipe}>Apagar meus dados deste aparelho</button>
+        <p className="caption" style={{ marginTop: '0.5rem' }}>Mudanças neste aviso serão publicadas nesta página, com a nova data de atualização.</p>
       </div>
     </div>
   )

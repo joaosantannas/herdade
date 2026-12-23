@@ -35,11 +35,11 @@ export function DeskShell({ children, wide }: { children: ReactNode; wide: boole
   return (
     <div className={'desk-shell' + (aside ? ' has-aside' : '')}>
       <aside className="desk-side">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
           <Monogram size={40} />
-          <span style={{ fontFamily: 'var(--display)', fontSize: 26, color: 'var(--gold)' }}>Herdade</span>
+          <span style={{ fontFamily: 'var(--display)', fontSize: '1.625rem', color: 'var(--gold)' }}>Herdade</span>
         </div>
-        <nav aria-label="Navegação principal" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <nav aria-label="Navegação principal" style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
           {NAV.filter(([id]) => !(s.config.moneyOnly && (id === 'estate' || id === 'deals' || id === 'realty' || id === 'build')))
             .filter(([id]) => !me.bankrupt || (id !== 'deals' && id !== 'realty' && id !== 'build' && (id !== 'bank' || me.isBanker))).map(([id, label, Icon]) => (
             <Fragment key={id}>
@@ -55,11 +55,11 @@ export function DeskShell({ children, wide }: { children: ReactNode; wide: boole
             </Fragment>
           ))}
         </nav>
-        <div style={{ marginTop: 'auto', paddingTop: 16, borderTop: '1px solid var(--line)', display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ marginTop: 'auto', paddingTop: '1rem', borderTop: '1px solid var(--line)', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
           <Dot color={playerColor(me.colorIndex)} />
           <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
             <span className="body" style={{ fontWeight: 500 }}>{me.name}</span>
-            <span className="caption" style={{ fontSize: 12 }}>{me.isBanker ? 'Banqueiro · ' : ''}mesa {s.tableCode.slice(0, 3)} {s.tableCode.slice(3)}</span>
+            <span className="caption" style={{ fontSize: '0.8125rem' }}>{me.isBanker ? 'Banqueiro · ' : ''}mesa {s.tableCode.slice(0, 3)} {s.tableCode.slice(3)}</span>
           </span>
         </div>
       </aside>
@@ -78,10 +78,10 @@ function TableAside() {
   const incoming = s.proposals.filter((p) => p.status === 'OPEN' && p.toId === app.myId)
   const charges = s.charges.filter((c) => c.status === 'OPEN' && c.payerId === app.myId)
   const card = (key: string, title: string, sub: string, cta: string, go: () => void, gold = false) => (
-    <button key={key} onClick={go} style={{ display: 'block', width: '100%', textAlign: 'left', background: 'var(--surface-raised)', border: `1px solid ${gold ? 'var(--hairline-gold)' : 'var(--line)'}`, borderRadius: 6, padding: 16, color: 'var(--ink)' }}>
+    <button key={key} onClick={go} style={{ display: 'block', width: '100%', textAlign: 'left', background: 'var(--surface-raised)', border: `1px solid ${gold ? 'var(--hairline-gold)' : 'var(--line)'}`, borderRadius: 6, padding: '1rem', color: 'var(--ink)' }}>
       <div className="body" style={{ fontWeight: 500 }}>{title}</div>
       <div className="caption" style={{ marginTop: 2 }}>{sub}</div>
-      <div style={{ marginTop: 10, fontSize: 13, color: 'var(--gold)' }}>{cta} →</div>
+      <div style={{ marginTop: '0.625rem', fontSize: '0.8125rem', color: 'var(--gold)' }}>{cta} →</div>
     </button>
   )
   const forMe = [
@@ -92,7 +92,7 @@ function TableAside() {
   return (
     <>
       {others.length > 0 && <section>
-        <div className="overline" style={{ marginBottom: 8 }}>Mesa</div>
+        <div className="overline" style={{ marginBottom: '0.5rem' }}>Mesa</div>
         <div className="panel">
           {others.map((p) => (
             <button key={p.id} className="row" disabled={p.bankrupt || me.bankrupt || !!s.config.moneyOnly} onClick={() => app.go({ name: 'newDeal', toId: p.id })} aria-label={`${p.name}, ${money(p.balance)}${s.config.moneyOnly ? '' : '. Propor negócio'}`}>
@@ -100,8 +100,8 @@ function TableAside() {
               <span className="fill" style={{ display: 'flex', flexDirection: p.bankrupt ? 'column' : 'row', gap: p.bankrupt ? 2 : 6, alignItems: p.bankrupt ? 'flex-start' : 'center', flexWrap: 'wrap' }}>
                 <span className="body" style={{ color: p.bankrupt ? 'var(--ink-muted)' : undefined }}>
                   {p.name}
-                  {p.jail && <span className="seal outline" style={{ marginLeft: 6 }}>Detido</span>}
-                  {!p.connected && <span className="caption" style={{ marginLeft: 6 }}>offline</span>}
+                  {p.jail && <span className="seal outline" style={{ marginLeft: '0.375rem' }}>Detido</span>}
+                  {!p.connected && <span className="caption" style={{ marginLeft: '0.375rem' }}>offline</span>}
                 </span>
                 {p.bankrupt ? <span className="seal-text-danger">Falência decretada</span> : null}
               </span>
@@ -112,21 +112,21 @@ function TableAside() {
       </section>}
       {pending.length > 0 && (
         <section>
-          <div className="overline" style={{ marginBottom: 8 }}>Aprovação do banqueiro · {pending.length}</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div className="overline" style={{ marginBottom: '0.5rem' }}>Aprovação do banqueiro · {pending.length}</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             {pending.map((r) => {
               const d = describe(s, r.op)
               return (
-                <div key={r.id} className="panel gold" style={{ padding: 14, color: 'var(--ink)' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'baseline' }}>
+                <div key={r.id} className="panel gold" style={{ padding: '0.875rem', color: 'var(--ink)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', alignItems: 'baseline' }}>
                     <span className="caption">{nameOf(s, r.playerId)}</span>
-                    {d.value != null && <span className={'num ' + (d.value >= 0 ? 'pos' : 'neg')} style={{ fontSize: 15, fontWeight: 600 }}>{signed(d.value)}</span>}
+                    {d.value != null && <span className={'num ' + (d.value >= 0 ? 'pos' : 'neg')} style={{ fontSize: '0.9375rem', fontWeight: 600 }}>{signed(d.value)}</span>}
                   </div>
-                  <div className="body" style={{ marginTop: 4, fontWeight: 500 }}>{d.title}</div>
+                  <div className="body" style={{ marginTop: '0.25rem', fontWeight: 500 }}>{d.title}</div>
                   {d.detail && <div className="caption" style={{ marginTop: 2 }}>{d.detail}</div>}
-                  <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                    <button className="btn-secondary" style={{ height: 40 }} onClick={() => app.dispatch({ t: 'decideRequest', requestId: r.id, approve: false })}>Recusar</button>
-                    <button className="btn-gold soft" style={{ height: 40 }} onClick={() => app.dispatch({ t: 'decideRequest', requestId: r.id, approve: true })}>Aprovar</button>
+                  <div style={{ marginTop: '0.75rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                    <button className="btn-secondary" style={{ height: '2.5rem' }} onClick={() => app.dispatch({ t: 'decideRequest', requestId: r.id, approve: false })}>Recusar</button>
+                    <button className="btn-gold soft" style={{ height: '2.5rem' }} onClick={() => app.dispatch({ t: 'decideRequest', requestId: r.id, approve: true })}>Aprovar</button>
                   </div>
                 </div>
               )
@@ -135,8 +135,8 @@ function TableAside() {
         </section>
       )}
       <section>
-        <div className="overline" style={{ marginBottom: 8 }}>Para você</div>
-        {forMe.length ? <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>{forMe}</div> : <p className="caption">Nada pendente.</p>}
+        <div className="overline" style={{ marginBottom: '0.5rem' }}>Para você</div>
+        {forMe.length ? <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>{forMe}</div> : <p className="caption">Nada pendente.</p>}
       </section>
     </>
   )
@@ -151,18 +151,18 @@ function DealsAside() {
     <>
       <section>
         <div className="overline">Para você</div>
-        {incoming.length ? incoming.map((p) => <Incoming key={p.id} id={p.id} />) : <p className="caption" style={{ marginTop: 8 }}>Nenhuma proposta recebida.</p>}
+        {incoming.length ? incoming.map((p) => <Incoming key={p.id} id={p.id} />) : <p className="caption" style={{ marginTop: '0.5rem' }}>Nenhuma proposta recebida.</p>}
       </section>
       <section>
         <div className="overline">Suas propostas</div>
-        {outgoing.length === 0 && <p className="caption" style={{ marginTop: 8 }}>Nenhuma proposta enviada.</p>}
+        {outgoing.length === 0 && <p className="caption" style={{ marginTop: '0.5rem' }}>Nenhuma proposta enviada.</p>}
         {outgoing.map((p) => (
-          <div key={p.id} className="panel" style={{ marginTop: 8, padding: 16 }}>
+          <div key={p.id} className="panel" style={{ marginTop: '0.5rem', padding: '1rem' }}>
             <div className="caption">Para {nameOf(s, p.toId)} · aguardando resposta</div>
-            <button className="link" style={{ marginTop: 10 }} onClick={() => app.dispatch({ t: 'cancelProposal', proposalId: p.id })}>Cancelar proposta</button>
+            <button className="link" style={{ marginTop: '0.625rem' }} onClick={() => app.dispatch({ t: 'cancelProposal', proposalId: p.id })}>Cancelar proposta</button>
           </div>
         ))}
-        <button className="link" style={{ marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 4 }} onClick={() => app.replace({ name: 'deals' })}>Ver todos os negócios <Chevron /></button>
+        <button className="link" style={{ marginTop: '0.75rem', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }} onClick={() => app.replace({ name: 'deals' })}>Ver todos os negócios <Chevron /></button>
       </section>
     </>
   )

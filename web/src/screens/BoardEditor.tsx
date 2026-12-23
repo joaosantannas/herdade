@@ -57,19 +57,19 @@ export function BoardEditorScreen() {
   return (
     <div className={'screen editor' + (desk ? ' wide' : '')}>
       <TopBar title="Tabuleiro personalizado" />
-      <div className="field" style={{ marginTop: 20 }}>
+      <div className="field" style={{ marginTop: '1.25rem' }}>
         <label>Nome do tabuleiro</label>
         <input value={spec.name} maxLength={40} onChange={(e) => set({ ...spec, name: e.target.value })} />
       </div>
 
-      <div className="overline" style={{ marginTop: 20 }}>Construções</div>
-      <div role="group" aria-label="Construções" style={{ marginTop: 8, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+      <div className="overline" style={{ marginTop: '1.25rem' }}>Construções</div>
+      <div role="group" aria-label="Construções" style={{ marginTop: '0.5rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
         {([['BI', 'Casa → Hotel → Shopping', 'como no Banco Imobiliário'], ['MONO', '1 a 4 casas → Hotel', 'como no Monopoly']] as [BuildMode, string, string][]).map(([m, t, sub]) => (
           <button key={m} aria-pressed={spec.mode === m} className={'choice' + (spec.mode === m ? ' sel' : '')} onClick={() => set({ ...spec, mode: m }, true)}>{t}<small>{sub}</small></button>
         ))}
       </div>
-      <div className="panel" style={{ marginTop: 12 }}>
-        <div className="row" style={{ padding: '10px 16px' }}>
+      <div className="panel" style={{ marginTop: '0.75rem' }}>
+        <div className="row" style={{ padding: '0.625rem 1rem' }}>
           <div className="fill"><div className="body">Aluguel em dobro com grupo completo</div><div className="caption">Só no terreno sem construção</div></div>
           <Switch label="Aluguel em dobro" checked={spec.doubleRent} onChange={(v) => set({ ...spec, doubleRent: v })} />
         </div>
@@ -78,10 +78,10 @@ export function BoardEditorScreen() {
         <EditableRow label="Fiança da Detenção" value={spec.bail} onChange={(v) => set({ ...spec, bail: v })} />
       </div>
 
-      <div className="overline" style={{ marginTop: 24 }}>Grupos de cor · {total} {total === 1 ? 'propriedade' : 'propriedades'}</div>
-      <p className="caption" style={{ marginTop: 4 }}>Os valores são calculados pela posição no tabuleiro, do primeiro grupo (mais barato) ao último. Toque no valor para mudar.</p>
+      <div className="overline" style={{ marginTop: '1.5rem' }}>Grupos de cor · {total} {total === 1 ? 'propriedade' : 'propriedades'}</div>
+      <p className="caption" style={{ marginTop: '0.25rem' }}>Os valores são calculados pela posição no tabuleiro, do primeiro grupo (mais barato) ao último. Toque no valor para mudar.</p>
       {spec.groups.map((g, gi) => (
-        <div key={g.id} className="panel ed-group" style={{ marginTop: 10, borderLeftColor: g.color }}>
+        <div key={g.id} className="panel ed-group" style={{ marginTop: '0.625rem', borderLeftColor: g.color }}>
           <div className="ed-head">
             <button className="swatch" style={{ background: g.color }} aria-label={`Cor do grupo ${g.name}`} onClick={() => setPalette(palette === g.id ? null : g.id)} />
             <input className="mini-input" value={g.name} maxLength={24} aria-label="Nome do grupo" onChange={(e) => setGroup(gi, { ...g, name: e.target.value })} />
@@ -119,11 +119,11 @@ export function BoardEditorScreen() {
           })}
         </div>
       ))}
-      <button className="btn-secondary" style={{ marginTop: 10 }} onClick={() => set({ ...spec, groups: [...spec.groups, newGroup(spec.groups.length)] }, true)}>Adicionar grupo de cor</button>
+      <button className="btn-secondary" style={{ marginTop: '0.625rem' }} onClick={() => set({ ...spec, groups: [...spec.groups, newGroup(spec.groups.length)] }, true)}>Adicionar grupo de cor</button>
 
-      <div className="overline" style={{ marginTop: 24 }}>Companhias</div>
-      <div className="panel" style={{ marginTop: 8 }}>
-        <div className="ed-head" style={{ padding: '10px 16px' }}>
+      <div className="overline" style={{ marginTop: '1.5rem' }}>Companhias</div>
+      <div className="panel" style={{ marginTop: '0.5rem' }}>
+        <div className="ed-head" style={{ padding: '0.625rem 1rem' }}>
           <span className="fill body">Quantidade</span>
           <Stepper label="companhias" value={spec.companies.length} min={0} max={6} onChange={(n) => set({
             ...spec,
@@ -132,11 +132,11 @@ export function BoardEditorScreen() {
           })} />
         </div>
         {spec.companies.length > 0 && <>
-          <div style={{ display: 'flex', gap: 8, padding: '0 16px 10px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '0.5rem', padding: '0 1rem 0.625rem', flexWrap: 'wrap' }}>
             <button className={'chip' + (!spec.companyScale ? ' sel' : '')} onClick={() => set({ ...spec, companyScale: null })}>Multiplicador de cada uma</button>
             <button className={'chip' + (spec.companyScale ? ' sel' : '')} onClick={() => set({ ...spec, companyScale: defaultCompanyScale(spec.companies.length) })}>Cresce com quantas o dono tem</button>
           </div>
-          <p className="caption" style={{ padding: '0 16px 8px', margin: 0 }}>Aluguel = soma dos dados × multiplicador.</p>
+          <p className="caption" style={{ padding: '0 1rem 0.5rem', margin: 0 }}>Aluguel = soma dos dados × multiplicador.</p>
           {spec.companies.map((c, i) => (
             <div key={i} className="ed-line">
               <input className="mini-input" placeholder={`Companhia ${i + 1}`} value={c.name} maxLength={32} aria-label={`Nome da companhia ${i + 1}`} onChange={(e) => set({ ...spec, companies: spec.companies.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })} />
@@ -154,9 +154,9 @@ export function BoardEditorScreen() {
         </>}
       </div>
 
-      <div className="overline" style={{ marginTop: 24 }}>Ferrovias</div>
-      <div className="panel" style={{ marginTop: 8 }}>
-        <div className="ed-head" style={{ padding: '10px 16px' }}>
+      <div className="overline" style={{ marginTop: '1.5rem' }}>Ferrovias</div>
+      <div className="panel" style={{ marginTop: '0.5rem' }}>
+        <div className="ed-head" style={{ padding: '0.625rem 1rem' }}>
           <span className="fill body">Quantidade</span>
           <Stepper label="ferrovias" value={spec.railroads.length} min={0} max={6} onChange={(n) => set({
             ...spec,
@@ -177,9 +177,9 @@ export function BoardEditorScreen() {
         )}
       </div>
 
-      <p className="caption" style={{ marginTop: 16 }}>Cartas de Sorte ou Revés não são cadastradas: use “Pagar ou receber outro valor” no Banco.</p>
-      <div className="grow" style={{ minHeight: 20 }} />
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 12 }}>
+      <p className="caption" style={{ marginTop: '1rem' }}>Cartas de Sorte ou Revés não são cadastradas: use “Pagar ou receber outro valor” no Banco.</p>
+      <div className="grow" style={{ minHeight: '1.25rem' }} />
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginTop: '0.75rem' }}>
         <button className="btn-secondary" onClick={share}>Compartilhar código</button>
         <button className="btn-primary" onClick={save}>Salvar e usar</button>
       </div>

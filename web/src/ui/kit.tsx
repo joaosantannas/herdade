@@ -20,8 +20,8 @@ export function TopBar({ title, back = true, onBack, right }: { title: string; b
           <IBack />
         </button>
       )}
-      <div className="overline" style={{ flex: 1 }}>{title}</div>
-      {right}
+      <div className="overline" style={{ flex: '1 0 auto', maxWidth: '100%' }}>{title}</div>
+      {right && <div className="topbar-right">{right}</div>}
     </header>
   )
 }
@@ -96,7 +96,7 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
 
 export function KeyValue({ k, v, strong }: { k: string; v: ReactNode; strong?: boolean }) {
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, fontSize: 13 }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', fontSize: '0.8125rem' }}>
       <span className="muted">{k}</span>
       <span className="num" style={{ fontWeight: strong ? 600 : 400, textAlign: 'right' }}>{v}</span>
     </div>

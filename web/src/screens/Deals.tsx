@@ -23,11 +23,11 @@ function offerItems(s: GameState, o: Offer) {
 function OfferList({ s, title, o }: { s: GameState; title: string; o: Offer }) {
   const items = offerItems(s, o)
   return (
-    <div style={{ marginTop: 12 }}>
+    <div style={{ marginTop: '0.75rem' }}>
       <div className="overline">{title}</div>
-      {items.length === 0 ? <p className="caption" style={{ marginTop: 4 }}>Nada</p> : items.map((it) => (
+      {items.length === 0 ? <p className="caption" style={{ marginTop: '0.25rem' }}>Nada</p> : items.map((it) => (
         <div key={it.key} className="op-line" style={{ cursor: 'default' }}>
-          {it.color ? <Bar color={it.color} /> : <span style={{ width: 4 }} />}
+          {it.color ? <Bar color={it.color} /> : <span style={{ width: '0.25rem' }} />}
           <span style={{ flex: 1, minWidth: 0 }}><span className="body" style={{ display: 'block' }}>{it.title}</span>{it.sub && <span className="caption">{it.sub}</span>}</span>
           <span className="body num">{it.value}</span>
         </div>
@@ -40,11 +40,11 @@ function MortgageChoiceRow({ s, deedId, choice, dealCash, onChange }: { s: GameS
   const d = R.deed(s, deedId)
   const fee = Math.floor(((dealCash > 0 ? dealCash : d.price) * s.config.keepMortgageFeePermille) / 1000)
   return (
-    <div style={{ marginTop: 12 }}>
+    <div style={{ marginTop: '0.75rem' }}>
       <div className="caption" style={{ color: 'var(--ink)' }}>{d.name} está hipotecada</div>
-      <div style={{ marginTop: 6, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-        <button className={'choice' + (choice === 'KEEP' ? ' sel' : '')} style={{ padding: 10 }} onClick={() => onChange('KEEP')}>Manter dívida<small>taxa {money(fee)}</small></button>
-        <button className={'choice' + (choice === 'PAY_OFF' ? ' sel' : '')} style={{ padding: 10 }} onClick={() => onChange('PAY_OFF')}>Quitar agora<small>{money(R.mortgagePayoff(s, d))}</small></button>
+      <div style={{ marginTop: '0.375rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+        <button className={'choice' + (choice === 'KEEP' ? ' sel' : '')} style={{ padding: '0.625rem' }} onClick={() => onChange('KEEP')}>Manter dívida<small>taxa {money(fee)}</small></button>
+        <button className={'choice' + (choice === 'PAY_OFF' ? ' sel' : '')} style={{ padding: '0.625rem' }} onClick={() => onChange('PAY_OFF')}>Quitar agora<small>{money(R.mortgagePayoff(s, d))}</small></button>
       </div>
     </div>
   )
@@ -62,34 +62,34 @@ export function DealsScreen() {
   return (
     <div className="screen">
       <TopBar title="Mesa de negociação" />
-      <h1 className="heading" style={{ marginTop: 24 }}>Negócios</h1>
+      <h1 className="heading" style={{ marginTop: '1.5rem' }}>Negócios</h1>
       <p className="caption">Propriedades, dinheiro e cartões de Habeas Corpus, a qualquer momento da partida.</p>
-      <button className="btn-primary" style={{ marginTop: 20 }} onClick={() => app.go({ name: 'newDeal' })}>Nova proposta</button>
+      <button className="btn-primary" style={{ marginTop: '1.25rem' }} onClick={() => app.go({ name: 'newDeal' })}>Nova proposta</button>
 
-      {toClose.map((p) => <div key={p.id} style={{ marginTop: 16 }}><CloseDealBox s={s} p={p} /></div>)}
+      {toClose.map((p) => <div key={p.id} style={{ marginTop: '1rem' }}><CloseDealBox s={s} p={p} /></div>)}
       {toTap.map((p) => (
-        <div key={p.id} className="alert" style={{ marginTop: 16, cursor: 'default' }}>
+        <div key={p.id} className="alert" style={{ marginTop: '1rem', cursor: 'default' }}>
           <span style={{ flex: 1 }}><span className="body" style={{ display: 'block', fontWeight: 500 }}>Você aceitou a proposta de {nameOf(s, p.fromId)}</span>
             <span className="caption">{nfcSupported() || Object.values(s.cards).includes(app.myId) ? `Encoste o seu cartão no celular de ${nameOf(s, p.fromId)} para fechar.` : `${nameOf(s, p.fromId)} fecha o negócio no celular dele.`}</span></span>
         </div>
       ))}
 
-      {incoming.length > 0 && <section style={{ marginTop: 24 }}><div className="overline">Para você</div>{incoming.map((p) => <Incoming key={p.id} id={p.id} />)}</section>}
+      {incoming.length > 0 && <section style={{ marginTop: '1.5rem' }}><div className="overline">Para você</div>{incoming.map((p) => <Incoming key={p.id} id={p.id} />)}</section>}
 
       {outgoing.length > 0 && (
-        <section style={{ marginTop: 24 }}>
+        <section style={{ marginTop: '1.5rem' }}>
           <div className="overline">Suas propostas</div>
           {outgoing.map((p) => (
-            <div key={p.id} className="panel" style={{ marginTop: 8, padding: 16 }}>
+            <div key={p.id} className="panel" style={{ marginTop: '0.5rem', padding: '1rem' }}>
               <div className="caption">Para {nameOf(s, p.toId)} · aguardando resposta</div>
               <OfferList s={s} title="Você oferece" o={p.give} />
               <OfferList s={s} title="Você recebe" o={p.take} />
-              <button className="link" style={{ marginTop: 12 }} onClick={() => app.dispatch({ t: 'cancelProposal', proposalId: p.id })}>Cancelar proposta</button>
+              <button className="link" style={{ marginTop: '0.75rem' }} onClick={() => app.dispatch({ t: 'cancelProposal', proposalId: p.id })}>Cancelar proposta</button>
             </div>
           ))}
         </section>
       )}
-      {empty && <p className="caption" style={{ marginTop: 20 }}>Nenhuma proposta em aberto.</p>}
+      {empty && <p className="caption" style={{ marginTop: '1.25rem' }}>Nenhuma proposta em aberto.</p>}
     </div>
   )
 }
@@ -101,16 +101,16 @@ export function Incoming({ id }: { id: string }) {
   const [choices, setChoices] = useState<Record<string, MortgageChoice>>({})
   const mortgaged = p.give.deedIds.filter((d) => ownership(s, d)?.mortgaged)
   return (
-    <div className="panel gold" style={{ marginTop: 8, padding: 16, color: 'var(--ink)' }}>
+    <div className="panel gold" style={{ marginTop: '0.5rem', padding: '1rem', color: 'var(--ink)' }}>
       <div className="caption">De {nameOf(s, p.fromId)}{p.counterOf ? ' · contraproposta' : ''}</div>
       <OfferList s={s} title="Você recebe" o={p.give} />
       <OfferList s={s} title="Você entrega" o={p.take} />
       {mortgaged.map((d) => <MortgageChoiceRow key={d} s={s} deedId={d} choice={choices[d] ?? 'KEEP'} dealCash={p.give.cash + p.take.cash} onChange={(c) => setChoices({ ...choices, [d]: c })} />)}
-      <div style={{ marginTop: 14, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-        <button className="btn-secondary" style={{ height: 44 }} onClick={() => app.dispatch({ t: 'respondProposal', proposalId: p.id, accept: false })}>Recusar</button>
-        <button className="btn-secondary" style={{ height: 44 }} onClick={() => app.go({ name: 'newDeal', toId: p.fromId, counterOf: p.id })}>Contrapropor</button>
+      <div style={{ marginTop: '0.875rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+        <button className="btn-secondary" style={{ height: '2.75rem' }} onClick={() => app.dispatch({ t: 'respondProposal', proposalId: p.id, accept: false })}>Recusar</button>
+        <button className="btn-secondary" style={{ height: '2.75rem' }} onClick={() => app.go({ name: 'newDeal', toId: p.fromId, counterOf: p.id })}>Contrapropor</button>
       </div>
-      <button className="btn-primary" style={{ marginTop: 8 }} onClick={() => app.dispatch({ t: 'respondProposal', proposalId: p.id, accept: true, mortgageChoices: choices })}>Aceitar negócio</button>
+      <button className="btn-primary" style={{ marginTop: '0.5rem' }} onClick={() => app.dispatch({ t: 'respondProposal', proposalId: p.id, accept: true, mortgageChoices: choices })}>Aceitar negócio</button>
     </div>
   )
 }
@@ -134,8 +134,8 @@ export function NewDealScreen({ toId: initialTo, counterOf }: { toId?: string; c
     return (
       <div className="screen">
         <TopBar title="Mesa de negociação" />
-        <h1 className="heading" style={{ marginTop: 24 }}>Negociar com quem?</h1>
-        <div className="panel" style={{ marginTop: 16 }}>
+        <h1 className="heading" style={{ marginTop: '1.5rem' }}>Negociar com quem?</h1>
+        <div className="panel" style={{ marginTop: '1rem' }}>
           {others.map((p) => (
             <button key={p.id} className="row" onClick={() => setToId(p.id)}><Dot color={playerColor(p.colorIndex)} /><span className="fill body">{p.name}</span><IChevron /></button>
           ))}
@@ -150,20 +150,20 @@ export function NewDealScreen({ toId: initialTo, counterOf }: { toId?: string; c
     const owner = which === 'give' ? me : other
     const items = offerItems(s, o)
     return (
-      <div className="panel" style={{ marginTop: 8, padding: '4px 16px' }}>
+      <div className="panel" style={{ marginTop: '0.5rem', padding: '0.25rem 1rem' }}>
         {items.map((it) => (
           <div key={it.key} className="op-line" style={{ cursor: 'default' }}>
-            {it.color ? <Bar color={it.color} /> : <span style={{ width: 4 }} />}
+            {it.color ? <Bar color={it.color} /> : <span style={{ width: '0.25rem' }} />}
             <span style={{ flex: 1, minWidth: 0 }}><span className="body" style={{ display: 'block' }}>{it.title}</span>{it.sub && <span className="caption">{it.sub}</span>}</span>
             <span className="body num">{it.value}</span>
-            <button className="iconbtn" style={{ width: 32, height: 32 }} aria-label={`Tirar ${it.title}`}
+            <button className="iconbtn" style={{ width: '2rem', height: '2rem' }} aria-label={`Tirar ${it.title}`}
               onClick={() => set(it.key === 'cash' ? { ...o, cash: 0 } : it.key === 'hc' ? { ...o, habeasCorpus: 0 } : { ...o, deedIds: o.deedIds.filter((x) => x !== it.key) })}><IClose size={14} /></button>
           </div>
         ))}
         {adding === which ? (
           <AddItem s={s} ownerId={owner.id} offer={o} who={which === 'give' ? 'Seu saldo' : `Saldo de ${owner.name}`} onChange={set} onDone={() => setAdding(null)} />
         ) : (
-          <button className="link" style={{ padding: '12px 0', display: 'block' }} onClick={() => setAdding(which)}>+ Adicionar item</button>
+          <button className="link" style={{ padding: '0.75rem 0', display: 'block' }} onClick={() => setAdding(which)}>+ Adicionar item</button>
         )}
       </div>
     )
@@ -178,20 +178,20 @@ export function NewDealScreen({ toId: initialTo, counterOf }: { toId?: string; c
   return (
     <div className={"screen" + (desk ? " wide" : "")}>
       <TopBar title="Mesa de negociação" />
-      <div className="overline" style={{ marginTop: 24 }}>Mesa de negociação</div>
-      <h1 className="h1" style={{ marginTop: 4 }}>{original ? 'Contraproposta' : 'Proposta'} para {other.name}</h1>
+      <div className="overline" style={{ marginTop: '1.5rem' }}>Mesa de negociação</div>
+      <h1 className="h1" style={{ marginTop: '0.25rem' }}>{original ? 'Contraproposta' : 'Proposta'} para {other.name}</h1>
 
       <div className={desk ? 'deal-sides' : 'contents'}>
         <div>
-          <div className="overline" style={{ marginTop: 24 }}>Você oferece</div>
+          <div className="overline" style={{ marginTop: '1.5rem' }}>Você oferece</div>
           {side('give')}
-          {desk && <div className="caption" style={{ marginTop: 8 }}>Seu saldo {money(me.balance)}</div>}
+          {desk && <div className="caption" style={{ marginTop: '0.5rem' }}>Seu saldo {money(me.balance)}</div>}
         </div>
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '12px 0', alignSelf: desk ? 'center' : undefined }}><ISwap color="#CDAE68" /></div>
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '0.75rem 0', alignSelf: desk ? 'center' : undefined }}><ISwap color="#CDAE68" /></div>
         <div>
-          <div className={'overline'} style={desk ? { marginTop: 24 } : undefined}>Você recebe</div>
+          <div className={'overline'} style={desk ? { marginTop: '1.5rem' } : undefined}>Você recebe</div>
           {side('take')}
-          {desk && <div className="caption" style={{ marginTop: 8 }}>Saldo de {other.name} {money(other.balance)}</div>}
+          {desk && <div className="caption" style={{ marginTop: '0.5rem' }}>Saldo de {other.name} {money(other.balance)}</div>}
         </div>
       </div>
       {mortgagedIn.map((d) => <MortgageChoiceRow key={d} s={s} deedId={d} choice={choices[d] ?? 'KEEP'} dealCash={give.cash + take.cash} onChange={(c) => setChoices({ ...choices, [d]: c })} />)}
@@ -200,16 +200,16 @@ export function NewDealScreen({ toId: initialTo, counterOf }: { toId?: string; c
         <div className="deal-foot">
           <div>
             <div className="body muted">Seu saldo após o negócio <span className="num" style={{ color: 'var(--ink)', fontWeight: 600 }}>{money(after)}</span></div>
-            <div className="caption" style={{ marginTop: 4 }}>Se {other.name} aceitar, {nfcSupported() ? `vocês fecham o negócio encostando o cartão de ${other.name} no seu celular.` : 'a resposta chega aqui e você fecha o negócio nesta tela.'}</div>
+            <div className="caption" style={{ marginTop: '0.25rem' }}>Se {other.name} aceitar, {nfcSupported() ? `vocês fecham o negócio encostando o cartão de ${other.name} no seu celular.` : 'a resposta chega aqui e você fecha o negócio nesta tela.'}</div>
           </div>
-          <button className="btn-primary" style={{ width: 'auto', padding: '0 32px', whiteSpace: 'nowrap' }} disabled={!canSend} onClick={send}>Enviar proposta a {other.name}</button>
+          <button className="btn-primary" style={{ width: 'auto', padding: '0 2rem', whiteSpace: 'nowrap' }} disabled={!canSend} onClick={send}>Enviar proposta a {other.name}</button>
         </div>
       ) : (
         <>
-      <div style={{ marginTop: 20 }}><KeyValue k="Seu saldo após o negócio" v={money(after)} strong /></div>
-      <div className="grow" style={{ minHeight: 24 }} />
+      <div style={{ marginTop: '1.25rem' }}><KeyValue k="Seu saldo após o negócio" v={money(after)} strong /></div>
+      <div className="grow" style={{ minHeight: '1.5rem' }} />
       <button className="btn-primary" disabled={!canSend} onClick={send}>Enviar proposta a {other.name}</button>
-      <p className="caption center" style={{ marginTop: 10 }}>Se {other.name} aceitar, vocês fecham o negócio<br />encostando o cartão de {other.name} no seu celular.</p>
+      <p className="caption center" style={{ marginTop: '0.625rem' }}>Se {other.name} aceitar, vocês fecham o negócio<br />encostando o cartão de {other.name} no seu celular.</p>
         </>
       )}
     </div>
@@ -221,7 +221,7 @@ function AddItem({ s, ownerId, offer, who, onChange, onDone }: { s: GameState; o
   const deeds = ownedBy(s, ownerId).filter((o) => !offer.deedIds.includes(o.deedId)).sort((a, b) => R.deed(s, a.deedId).position - R.deed(s, b.deedId).position)
   const [cash, setCash] = useState(offer.cash)
   return (
-    <div style={{ padding: '8px 0 12px', borderTop: '1px solid var(--line)' }}>
+    <div style={{ padding: '0.5rem 0 0.75rem', borderTop: '1px solid var(--line)' }}>
       {deeds.map((o) => {
         const d = R.deed(s, o.deedId)
         const can = o.level === 0
@@ -235,14 +235,14 @@ function AddItem({ s, ownerId, offer, who, onChange, onDone }: { s: GameState; o
       })}
       {owner.habeasCorpus > offer.habeasCorpus && (
         <button className="op-line" onClick={() => { onChange({ ...offer, habeasCorpus: offer.habeasCorpus + 1 }); onDone() }}>
-          <span style={{ width: 4 }} /><span style={{ flex: 1, textAlign: 'left' }}><span className="body" style={{ display: 'block' }}>Habeas Corpus</span><span className="caption">{owner.habeasCorpus - offer.habeasCorpus} disponível</span></span>
+          <span style={{ width: '0.25rem' }} /><span style={{ flex: 1, textAlign: 'left' }}><span className="body" style={{ display: 'block' }}>Habeas Corpus</span><span className="caption">{owner.habeasCorpus - offer.habeasCorpus} disponível</span></span>
         </button>
       )}
-      <div style={{ marginTop: 10, display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+      <div style={{ marginTop: '0.625rem', display: 'flex', gap: '0.5rem', alignItems: 'flex-end' }}>
         <div style={{ flex: 1 }}><MoneyInput label={`Dinheiro · ${who} ${money(owner.balance)}`} value={cash} onChange={(v) => setCash(Math.min(v, owner.balance))} /></div>
-        <button className="btn-gold sm" style={{ height: 48 }} onClick={() => { onChange({ ...offer, cash }); onDone() }}>OK</button>
+        <button className="btn-gold sm" style={{ height: '3rem' }} onClick={() => { onChange({ ...offer, cash }); onDone() }}>OK</button>
       </div>
-      <button className="link" style={{ marginTop: 8 }} onClick={onDone}>Fechar</button>
+      <button className="link" style={{ marginTop: '0.5rem' }} onClick={onDone}>Fechar</button>
     </div>
   )
 }

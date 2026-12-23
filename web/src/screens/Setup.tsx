@@ -1,3 +1,4 @@
+import { TextSizePicker } from '../ui/TextSize'
 import { isTv } from './Tv'
 import { useEffect, useRef, useState } from 'react'
 import { useDesk } from '../app/media'
@@ -23,28 +24,29 @@ export function HomeScreen() {
   return (
     <div className="home-hero">
     <div className="screen home-panel">
-      <div style={{ height: 36 }} />
+      <div style={{ height: '2.25rem' }} />
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
         <Monogram size={48} />
         {(desk || isTv()) && <button className="iconbtn tv-icon" title="Abrir telão" aria-label="Abrir telão" onClick={() => app.go({ name: 'tvJoin' })}><ITv size={18} /></button>}
       </div>
-      <div className="display-xl" style={{ marginTop: 20 }}>Herdade</div>
+      <div className="display-xl" style={{ marginTop: '1.25rem' }}>Herdade</div>
       <div className="caption">Private banking para quem joga grande.</div>
       <p className="body home-desc">Controle o dinheiro da partida pelo celular: cobranças, aluguéis, hipotecas, leilões e cartões por aproximação, sem notas de papel.</p>
-      <div style={{ height: 28 }} />
+      <div style={{ height: '1.75rem' }} />
       <TextInput label="Seu apelido na mesa" value={name} onChange={(v) => setName(v.slice(0, 16))} placeholder="Como os outros vão te ver" />
-      <p className="caption" style={{ marginTop: 6 }}>Use um apelido, não seu nome completo. <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'privacy' }) }}>Privacidade</a></p>
+      <p className="caption" style={{ marginTop: '0.375rem' }}>Use um apelido, não seu nome completo. <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'privacy' }) }}>Privacidade</a></p>
       <div className="grow" />
       <button className="btn-primary" onClick={() => go(() => app.go({ name: 'configure' }))}>Abrir uma mesa</button>
-      <button className="btn-secondary" style={{ marginTop: 12 }} onClick={() => go(() => app.go({ name: 'join' }))}>Entrar numa mesa</button>
-      <button style={{ marginTop: 4, height: 48, border: 'none', background: 'none', color: 'var(--gold)', fontSize: 15, fontWeight: 500 }}
+      <button className="btn-secondary" style={{ marginTop: '0.75rem' }} onClick={() => go(() => app.go({ name: 'join' }))}>Entrar numa mesa</button>
+      <button style={{ marginTop: '0.25rem', height: '3rem', border: 'none', background: 'none', color: 'var(--gold)', fontSize: '0.9375rem', fontWeight: 500 }}
         onClick={() => { if (name.trim()) app.setName(name); app.experiment() }}>Experimentar</button>
-      <p className="caption center" style={{ marginTop: 16 }}>Quem abre a mesa é o banqueiro: o aparelho dele guarda os saldos e aprova as operações com o banco.</p>
-      <p className="caption center" style={{ marginTop: 8 }}>Para jogar em família: crianças devem usar com um adulto responsável.</p>
-      <div className="caption center" style={{ marginTop: 12, display: 'flex', justifyContent: 'center', gap: 20, flexWrap: 'wrap' }}>
+      <p className="caption center" style={{ marginTop: '1rem' }}>Quem abre a mesa é o banqueiro: o aparelho dele guarda os saldos e aprova as operações com o banco.</p>
+      <p className="caption center" style={{ marginTop: '0.5rem' }}>Para jogar em família: crianças devem usar com um adulto responsável.</p>
+      <div className="caption center" style={{ marginTop: '0.75rem', display: 'flex', justifyContent: 'center', gap: '1.25rem', flexWrap: 'wrap' }}>
         <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'privacy' }) }}>Privacidade</a>
         <a href="#" onClick={(e) => { e.preventDefault(); if (confirm('Apagar tudo o que o Herdade guardou neste aparelho? Seu apelido e as partidas salvas serão apagados.')) app.wipe() }}>Apagar meus dados deste aparelho</a>
       </div>
+      <TextSizePicker compact />
       <p className="caption center version">Versão {__APP_VERSION__} · © 2026 João Santanna</p>
     </div>
     </div>
@@ -73,10 +75,10 @@ export function ConfigureScreen() {
     <div className="home-hero side-hero">
     <div className="screen home-panel config-panel">
       <TopBar title="Nova partida" />
-      <h1 className="h1" style={{ marginTop: 20 }}>Regras da mesa</h1>
+      <h1 className="h1" style={{ marginTop: '1.25rem' }}>Regras da mesa</h1>
 
-      <div className="overline" style={{ marginTop: 20 }}>Tabuleiro</div>
-      <div role="group" aria-label="Tabuleiro" style={{ marginTop: 8, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
+      <div className="overline" style={{ marginTop: '1.25rem' }}>Tabuleiro</div>
+      <div role="group" aria-label="Tabuleiro" style={{ marginTop: '0.5rem', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.5rem' }}>
         {boards.map((b) => (
           <button key={b.id} aria-pressed={!cfg.moneyOnly && !custom && cfg.boardId === b.id} className={'choice' + (!cfg.moneyOnly && !custom && cfg.boardId === b.id ? ' sel' : '')} onClick={() => pickBoard(b.id)}>
             {boardLabel(b.id, b.name)}
@@ -86,41 +88,41 @@ export function ConfigureScreen() {
         <button aria-pressed={!!cfg.moneyOnly} className={'choice' + (cfg.moneyOnly ? ' sel' : '')}
           onClick={() => !cfg.moneyOnly && setCfg({ ...cfg, moneyOnly: true, mortgageEnabled: false, auctionEnabled: false })}>Apenas transações<small>só dinheiro</small></button>
       </div>
-      {custom && <p className="caption" style={{ marginTop: 8 }}>{cfg.customBoard!.deeds.length} títulos · <a href="#" onClick={(e) => { e.preventDefault(); const sp = loadBoards().find((b) => b.id === cfg.boardId); if (!sp) { app.say('Este tabuleiro não está guardado neste aparelho'); return } app.editingConfig = cfg; app.editingSpec = sp; app.go({ name: 'boardEditor' }) }}>Editar tabuleiro</a></p>}
+      {custom && <p className="caption" style={{ marginTop: '0.5rem' }}>{cfg.customBoard!.deeds.length} títulos · <a href="#" onClick={(e) => { e.preventDefault(); const sp = loadBoards().find((b) => b.id === cfg.boardId); if (!sp) { app.say('Este tabuleiro não está guardado neste aparelho'); return } app.editingConfig = cfg; app.editingSpec = sp; app.go({ name: 'boardEditor' }) }}>Editar tabuleiro</a></p>}
       {picker && <CustomPicker cfg={cfg} onClose={() => setPicker(false)} onPick={(c) => { setCfg(c); setPicker(false) }} />}
-      {cfg.moneyOnly && <p className="caption" style={{ marginTop: 8 }}>Só as transações de dinheiro entre jogadores e com o banco. Imobiliária, Construtora, Negociar, Detenção e falência ficam desligadas.</p>}
+      {cfg.moneyOnly && <p className="caption" style={{ marginTop: '0.5rem' }}>Só as transações de dinheiro entre jogadores e com o banco. Imobiliária, Construtora, Negociar, Detenção e falência ficam desligadas.</p>}
 
       {!cfg.moneyOnly && <>
-      <div className="overline" style={{ marginTop: 20 }}>Estoque de construções</div>
-      <div role="group" aria-label="Estoque de construções" style={{ marginTop: 8, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
-        <button aria-pressed={cfg.stockPreset === 'UNLIMITED'} className={'choice' + (cfg.stockPreset === 'UNLIMITED' ? ' sel' : '')} style={{ minHeight: 64 }} onClick={() => stock('UNLIMITED')}>Banco Imobiliário<small>sem limite</small></button>
-        <button aria-pressed={cfg.stockPreset === 'MONOPOLY'} className={'choice' + (cfg.stockPreset === 'MONOPOLY' ? ' sel' : '')} style={{ minHeight: 64 }} onClick={() => stock('MONOPOLY')}>Monopoly<small>32 · 12</small></button>
-        <button aria-pressed={cfg.stockPreset === 'CUSTOM'} className={'choice' + (cfg.stockPreset === 'CUSTOM' ? ' sel' : '')} style={{ minHeight: 64 }} onClick={() => stock('CUSTOM')}>Personalizada<small>você define</small></button>
+      <div className="overline" style={{ marginTop: '1.25rem' }}>Estoque de construções</div>
+      <div role="group" aria-label="Estoque de construções" style={{ marginTop: '0.5rem', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '0.5rem' }}>
+        <button aria-pressed={cfg.stockPreset === 'UNLIMITED'} className={'choice' + (cfg.stockPreset === 'UNLIMITED' ? ' sel' : '')} style={{ minHeight: '4rem' }} onClick={() => stock('UNLIMITED')}>Banco Imobiliário<small>sem limite</small></button>
+        <button aria-pressed={cfg.stockPreset === 'MONOPOLY'} className={'choice' + (cfg.stockPreset === 'MONOPOLY' ? ' sel' : '')} style={{ minHeight: '4rem' }} onClick={() => stock('MONOPOLY')}>Monopoly<small>32 · 12</small></button>
+        <button aria-pressed={cfg.stockPreset === 'CUSTOM'} className={'choice' + (cfg.stockPreset === 'CUSTOM' ? ' sel' : '')} style={{ minHeight: '4rem' }} onClick={() => stock('CUSTOM')}>Personalizada<small>você define</small></button>
       </div>
-      {cfg.stockPreset !== 'UNLIMITED' && baseBoard(cfg).deeds.some((d) => d.levels?.some((l) => l.kind === 'SHOPPING')) && <p className="caption" style={{ marginTop: 8 }}>Com estoque limitado, cada terreno recebe até 4 casas e depois 1 hotel no lugar delas, com aluguéis na proporção do Monopoly.</p>}
+      {cfg.stockPreset !== 'UNLIMITED' && baseBoard(cfg).deeds.some((d) => d.levels?.some((l) => l.kind === 'SHOPPING')) && <p className="caption" style={{ marginTop: '0.5rem' }}>Com estoque limitado, cada terreno recebe até 4 casas e depois 1 hotel no lugar delas, com aluguéis na proporção do Monopoly.</p>}
       {cfg.stockPreset === 'CUSTOM' && (
-        <div style={{ marginTop: 8, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+        <div style={{ marginTop: '0.5rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
           <TextInput label="Casas" inputMode="numeric" value={String(cfg.houseStock ?? '')} onChange={(v) => setCfg({ ...cfg, houseStock: Number(v.replace(/\D/g, '')) || 0 })} />
           <TextInput label="Hotéis" inputMode="numeric" value={String(cfg.hotelStock ?? '')} onChange={(v) => setCfg({ ...cfg, hotelStock: Number(v.replace(/\D/g, '')) || 0 })} />
         </div>
       )}
       </>}
 
-      <div className="panel" style={{ marginTop: 20 }}>
+      <div className="panel" style={{ marginTop: '1.25rem' }}>
         <EditableRow label="Saldo inicial" value={cfg.startMoney} onChange={(v) => setCfg({ ...cfg, startMoney: v })} />
         <EditableRow label="Pró-labore no Início" value={cfg.salary} onChange={(v) => setCfg({ ...cfg, salary: v })} />
         {!cfg.moneyOnly && <EditableRow label="Fiança da Detenção" value={cfg.bail} onChange={(v) => setCfg({ ...cfg, bail: v })} />}
-        <div className="row" style={{ padding: '10px 16px' }}>
+        <div className="row" style={{ padding: '0.625rem 1rem' }}>
           <div className="fill"><div className="body">Hipoteca</div><div className="caption">{cfg.moneyOnly ? `Recebe ${cfg.mortgageReceivePct}% do valor digitado · quita com ${cfg.mortgagePayoffPct}%` : `Recebe ${cfg.mortgageReceivePct}% · quita com ${cfg.mortgagePayoffPct}%`}</div></div>
           <Switch label="Hipoteca" checked={cfg.mortgageEnabled} onChange={(v) => setCfg({ ...cfg, mortgageEnabled: v })} />
         </div>
-        <div className="row" style={{ padding: '10px 16px' }}>
+        <div className="row" style={{ padding: '0.625rem 1rem' }}>
           <div className="fill"><div className="body">Leilão</div><div className="caption">{cfg.moneyOnly ? 'O banqueiro leiloa o que quiser' : 'Propriedade recusada vai a lance'}</div></div>
           <Switch label="Leilão" checked={cfg.auctionEnabled} onChange={(v) => setCfg({ ...cfg, auctionEnabled: v })} />
         </div>
       </div>
 
-      <div className="grow" style={{ minHeight: 24 }} />
+      <div className="grow" style={{ minHeight: '1.5rem' }} />
       <button className="btn-primary" onClick={confirm}>{inLobby ? 'Salvar regras' : 'Abrir a mesa'}</button>
       <p className="caption center version">Herdade · versão {__APP_VERSION__} · © 2026 João Santanna</p>
     </div>
@@ -142,11 +144,11 @@ function CustomPicker({ cfg, onClose, onPick }: { cfg: GameConfig; onClose: () =
   return (
     <Sheet onClose={onClose}>
       <div className="title">Tabuleiros personalizados</div>
-      <p className="caption" style={{ marginTop: 4 }}>Ficam guardados neste aparelho. Use “Compartilhar código” no editor para levar a outro.</p>
+      <p className="caption" style={{ marginTop: '0.25rem' }}>Ficam guardados neste aparelho. Use “Compartilhar código” no editor para levar a outro.</p>
       {list.length > 0 && (
-        <div className="panel" style={{ marginTop: 12 }}>
+        <div className="panel" style={{ marginTop: '0.75rem' }}>
           {list.map((b) => (
-            <div key={b.id} className="row" style={{ gap: 8 }}>
+            <div key={b.id} className="row" style={{ gap: '0.5rem' }}>
               <button className="fill" style={{ background: 'none', border: 0, color: 'var(--ink)', textAlign: 'left', padding: 0 }} onClick={() => onPick(applySpec(cfg, b))}>
                 <span className="body" style={{ display: 'block', fontWeight: 500 }}>{b.name}</span>
                 <span className="caption">{b.groups.reduce((a, g) => a + g.props.length, 0)} propriedades · {b.mode === 'BI' ? 'Casa, Hotel, Shopping' : '4 casas e Hotel'}</span>
@@ -157,18 +159,18 @@ function CustomPicker({ cfg, onClose, onPick }: { cfg: GameConfig; onClose: () =
           ))}
         </div>
       )}
-      <div className="overline" style={{ marginTop: 16 }}>Criar novo</div>
-      <div style={{ marginTop: 8, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+      <div className="overline" style={{ marginTop: '1rem' }}>Criar novo</div>
+      <div style={{ marginTop: '0.5rem', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '0.5rem' }}>
         <button className="choice" onClick={() => edit(templates.bi())}>A partir do<br />Banco Imob.</button>
         <button className="choice" onClick={() => edit(templates.mono())}>A partir do<br />Monopoly</button>
         <button className="choice" onClick={() => edit(templates.blank())}>Do zero<small>8 grupos</small></button>
       </div>
       {importing ? (
-        <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div style={{ marginTop: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
           <div className="field"><label>Código do tabuleiro</label><textarea rows={3} value={code} onChange={(e) => setCode(e.target.value)} placeholder="HERDADE1:…" /></div>
           <button className="btn-gold" disabled={!code.trim()} onClick={doImport}>Importar</button>
         </div>
-      ) : <button className="link" style={{ marginTop: 12 }} onClick={() => setImporting(true)}>Importar código</button>}
+      ) : <button className="link" style={{ marginTop: '0.75rem' }} onClick={() => setImporting(true)}>Importar código</button>}
     </Sheet>
   )
 }
@@ -217,23 +219,23 @@ export function JoinScreen({ code: initial }: { code?: string }) {
     <div className="home-hero side-hero">
     <div className="screen home-panel config-panel">
       <TopBar title="Entrar numa mesa" onBack={() => (app.stack.length > 1 ? app.back() : app.replace({ name: 'home' }))} />
-      <h1 className="h1" style={{ marginTop: 28 }}>Qual é a mesa?</h1>
+      <h1 className="h1" style={{ marginTop: '1.75rem' }}>Qual é a mesa?</h1>
       <p className="lead">Confira o número na tela do banqueiro, ou aponte a câmera do celular para o QR code dele.</p>
-      <div style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ marginTop: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
         <TextInput label="Seu apelido na mesa" value={name} onChange={(v) => setName(v.slice(0, 16))} />
-        <p className="caption" style={{ marginTop: 6 }}>Use um apelido, não seu nome completo. <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'privacy' }) }}>Privacidade</a></p>
+        <p className="caption" style={{ marginTop: '0.375rem' }}>Use um apelido, não seu nome completo. <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'privacy' }) }}>Privacidade</a></p>
         <TextInput label="Número da mesa" inputMode="numeric" value={digits.length > 3 ? digits.slice(0, 3) + ' ' + digits.slice(3) : digits} onChange={setCode} placeholder="000 000" maxLength={7} />
       </div>
       {scanning ? (
-        <div style={{ marginTop: 16 }}>
+        <div style={{ marginTop: '1rem' }}>
           <div className="sunken-box" style={{ aspectRatio: '1 / 1', overflow: 'hidden', position: 'relative' }}>
             <video ref={video} muted playsInline style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
             <div aria-hidden="true" style={{ position: 'absolute', inset: '15%', border: '1px solid var(--hairline-gold)', borderRadius: 6 }} />
           </div>
-          <button className="link" style={{ marginTop: 10 }} onClick={() => setScanning(false)}>Cancelar leitura</button>
+          <button className="link" style={{ marginTop: '0.625rem' }} onClick={() => setScanning(false)}>Cancelar leitura</button>
         </div>
       ) : (
-        <button className="btn-secondary" style={{ marginTop: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }} onClick={() => setScanning(true)}>
+        <button className="btn-secondary" style={{ marginTop: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.625rem' }} onClick={() => setScanning(true)}>
           <IQr size={20} color="#CDAE68" />Ler QR code da mesa
         </button>
       )}
@@ -259,22 +261,22 @@ export function LobbyScreen() {
   const leave = () => { if (confirm(isHost ? 'Fechar a mesa? Os jogadores serão desconectados.' : 'Sair da mesa?')) app.leave() }
   const qrCard = (big: boolean) => (
     <div className="panel gold" style={{ marginTop: big ? 0 : 24, borderRadius: 'var(--radius-lg)', padding: big ? 32 : 24, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: big ? 20 : 16 }}>
-      <div style={{ width: big ? 236 : 168, height: big ? 236 : 168, background: '#F2EDE3', borderRadius: 6, padding: 14 }} role="img" aria-label="QR code da mesa"
+      <div style={{ width: big ? 236 : 168, height: big ? 236 : 168, background: '#F2EDE3', borderRadius: 6, padding: '0.875rem' }} role="img" aria-label="QR code da mesa"
         dangerouslySetInnerHTML={{ __html: svg.replace('<svg', big ? '<svg width="208" height="208"' : '<svg width="140" height="140"') }} />
       <div className="center">
         <div className="overline">Número da mesa</div>
-        <div style={{ marginTop: 4, fontFamily: 'var(--display)', fontSize: big ? 44 : 34, lineHeight: big ? '48px' : '38px', letterSpacing: '0.12em', color: 'var(--gold)' }}>{code}</div>
+        <div style={{ marginTop: '0.25rem', fontFamily: 'var(--display)', fontSize: big ? 44 : 34, lineHeight: big ? '48px' : '38px', letterSpacing: '0.12em', color: 'var(--gold)' }}>{code}</div>
       </div>
       {big && <p className="caption" style={{ margin: 0, textAlign: 'center' }}>Aponte a câmera do celular para o código ou digite o número em “Entrar numa mesa”.</p>}
     </div>
   )
   const players = (
     <>
-      <div style={{ marginTop: 28, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+      <div style={{ marginTop: '1.75rem', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
         <div className="overline">À mesa · {s.players.length} de {s.config.maxPlayers}</div>
         <div className="caption">Saldo inicial {money(s.config.startMoney)}</div>
       </div>
-      <div className="panel" style={{ marginTop: 8 }}>
+      <div className="panel" style={{ marginTop: '0.5rem' }}>
         {s.players.map((p) => (
           <div className="row" key={p.id}>
             <Dot color={playerColor(p.colorIndex)} />
@@ -285,13 +287,13 @@ export function LobbyScreen() {
           </div>
         ))}
       </div>
-      <div className="caption" style={{ marginTop: 8 }}>{s.config.moneyOnly ? 'Apenas transações financeiras' : board.name}</div>
+      <div className="caption" style={{ marginTop: '0.5rem' }}>{s.config.moneyOnly ? 'Apenas transações financeiras' : board.name}</div>
     </>
   )
   const actions = me?.isBanker ? (
     <>
       <button className="btn-primary" disabled={s.players.length < 2} onClick={() => app.dispatch({ t: 'start' })}>Começar partida</button>
-      <div style={{ marginTop: 14, display: 'flex', justifyContent: desk ? 'flex-start' : 'center', gap: 32, fontSize: 13 }}>
+      <div style={{ marginTop: '0.875rem', display: 'flex', justifyContent: desk ? 'flex-start' : 'center', gap: '2rem', fontSize: '0.8125rem' }}>
         {!desk && <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'cards' }) }}>Gravar cartões</a>}
         <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'configure' }) }}>Regras</a>
       </div>
@@ -304,14 +306,14 @@ export function LobbyScreen() {
     <div className="home-hero side-hero">
       <div className="screen home-panel lobby-panel">
         <TopBar title="Nova partida" onBack={leave} />
-        <h1 className="h1" style={{ marginTop: 28 }}>{isHost ? 'A mesa está aberta' : 'Você está na mesa'}</h1>
-        <p className="lead" style={{ maxWidth: 560 }}>Cada jogador entra pelo próprio celular ou computador. Quando todos estiverem na lista, {me?.isBanker ? 'comece a partida' : 'o banqueiro começa a partida'}.</p>
+        <h1 className="h1" style={{ marginTop: '1.75rem' }}>{isHost ? 'A mesa está aberta' : 'Você está na mesa'}</h1>
+        <p className="lead" style={{ maxWidth: '35rem' }}>Cada jogador entra pelo próprio celular ou computador. Quando todos estiverem na lista, {me?.isBanker ? 'comece a partida' : 'o banqueiro começa a partida'}.</p>
         <div className="lobby-grid">
           <div>
             {players}
-            <div style={{ marginTop: 28 }}>{actions}</div>
+            <div style={{ marginTop: '1.75rem' }}>{actions}</div>
           </div>
-          <div style={{ paddingTop: 28 }}>{qrCard(true)}</div>
+          <div style={{ paddingTop: '1.75rem' }}>{qrCard(true)}</div>
         </div>
       </div>
     </div>
@@ -320,11 +322,11 @@ export function LobbyScreen() {
   return (
     <div className="screen">
       <TopBar title="Nova partida" onBack={leave} />
-      <h1 className="h1" style={{ marginTop: 28 }}>{isHost ? 'A mesa está aberta' : 'Você está na mesa'}</h1>
+      <h1 className="h1" style={{ marginTop: '1.75rem' }}>{isHost ? 'A mesa está aberta' : 'Você está na mesa'}</h1>
       <p className="lead">Cada jogador aponta a câmera para o código ou digita o número da mesa no próprio celular.</p>
       {qrCard(false)}
       {players}
-      <div className="grow" style={{ minHeight: 24 }} />
+      <div className="grow" style={{ minHeight: '1.5rem' }} />
       {actions}
     </div>
   )
@@ -359,37 +361,37 @@ export function CardsScreen() {
   return (
     <div className="screen">
       <TopBar title="Nova partida" />
-      <h1 className="h1" style={{ marginTop: 24 }}>Cartões Herdade</h1>
-      <p className="lead" style={{ marginTop: 6 }}>Grave um cartão ou adesivo NFC para cada jogador. Na partida, o cartão de quem paga é encostado no celular de quem cobra.</p>
+      <h1 className="h1" style={{ marginTop: '1.5rem' }}>Cartões Herdade</h1>
+      <p className="lead" style={{ marginTop: '0.375rem' }}>Grave um cartão ou adesivo NFC para cada jogador. Na partida, o cartão de quem paga é encostado no celular de quem cobra.</p>
 
-      <div className="sunken-box" style={{ marginTop: 20, padding: 24, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+      <div className="sunken-box" style={{ marginTop: '1.25rem', padding: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.875rem' }}>
         <NfcCardArt size={96} />
         <div className="center">
           {!supported ? (
             <>
               <div className="title">Este aparelho não grava NFC</div>
-              <div className="caption" style={{ marginTop: 4 }}>Use o Chrome num Android com NFC para gravar os cartões.</div>
+              <div className="caption" style={{ marginTop: '0.25rem' }}>Use o Chrome num Android com NFC para gravar os cartões.</div>
             </>
           ) : current ? (
             <>
               <div className="title">Encoste o cartão de {current.name}</div>
-              <div className="caption" style={{ marginTop: 4 }}>Nas costas deste celular, até vibrar.</div>
+              <div className="caption" style={{ marginTop: '0.25rem' }}>Nas costas deste celular, até vibrar.</div>
             </>
           ) : (
             <>
               <div className="title">Escolha um jogador abaixo</div>
-              <div className="caption" style={{ marginTop: 4 }}>Depois encoste o cartão nas costas deste celular.</div>
+              <div className="caption" style={{ marginTop: '0.25rem' }}>Depois encoste o cartão nas costas deste celular.</div>
             </>
           )}
         </div>
       </div>
 
-      <div className="overline" style={{ marginTop: 24 }}>Jogadores · {recorded} de {s.players.length} {recorded === 1 ? 'gravado' : 'gravados'}</div>
-      <div className="panel" style={{ marginTop: 8 }}>
+      <div className="overline" style={{ marginTop: '1.5rem' }}>Jogadores · {recorded} de {s.players.length} {recorded === 1 ? 'gravado' : 'gravados'}</div>
+      <div className="panel" style={{ marginTop: '0.5rem' }}>
         {s.players.map((p) => {
           const isCurrent = p.id === writing
           return (
-            <div className={'row' + (isCurrent ? ' selected' : '')} key={p.id} style={!isCurrent && !hasCard(p.id) ? { padding: '8px 16px' } : undefined}>
+            <div className={'row' + (isCurrent ? ' selected' : '')} key={p.id} style={!isCurrent && !hasCard(p.id) ? { padding: '0.5rem 1rem' } : undefined}>
               <Dot color={playerColor(p.colorIndex)} />
               <span className="fill body" style={isCurrent ? { fontWeight: 600, color: 'var(--gold)' } : undefined}>{p.name}{p.id === app.myId ? ' (você)' : ''}</span>
               {isCurrent ? <span className="caption gold">Gravando…</span>
@@ -400,9 +402,9 @@ export function CardsScreen() {
         })}
       </div>
 
-      <div className="grow" style={{ minHeight: 24 }} />
+      <div className="grow" style={{ minHeight: '1.5rem' }} />
       <button className="btn-primary" onClick={() => app.back()}>Concluir</button>
-      <p className="caption center" style={{ marginTop: 12 }}>Quem ficar sem cartão paga pelo QR code.<br />Um cartão gravado de novo troca de dono.</p>
+      <p className="caption center" style={{ marginTop: '0.75rem' }}>Quem ficar sem cartão paga pelo QR code.<br />Um cartão gravado de novo troca de dono.</p>
     </div>
   )
 }
