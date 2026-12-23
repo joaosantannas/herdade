@@ -63,7 +63,7 @@
   --gold-press: #E6D5A8;
   --jail-ink: #24594A;
   --tabs-shadow: 0 10px 30px rgba(60, 48, 20, 0.18), 0 2px 6px rgba(60, 48, 20, 0.12);
-  /* Trocar pela foto clara quando chegar. */
+  --hero-photo: url('/herdade/home-dia.webp');
   --hero-0: #F6F2E9; --hero-30: rgba(246,242,233,0.95); --hero-52: rgba(246,242,233,0.6); --hero-75: rgba(246,242,233,0.15); --hero-100: rgba(246,242,233,0);
 }
 @media (prefers-contrast: more) {
