@@ -4,6 +4,7 @@ Numeração: o primeiro número muda em reformulações completas (a 2 começou 
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| 2.35.5 | 23/12/2026 | Volta ao visual da 2.35.1: desfeitas as mudanças da tela inicial das versões 2.35.2 a 2.35.4 |
 | 2.35.4 | 23/12/2026 | Tela inicial no celular: a foto se ajusta à altura livre, deixando o rapaz, a mesa e a xícara sempre acima dos botões; imagens com novo nome para o celular não mostrar a versão antiga guardada |
 | 2.35.3 | 23/12/2026 | Tela inicial no celular sem rolagem: ocupa exatamente a altura da tela |
 | 2.35.2 | 23/12/2026 | Tela inicial no celular: novas fotos (escura e clara) ocupando até o fim da tela, com os botões e a versão por cima da imagem |
