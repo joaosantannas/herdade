@@ -566,13 +566,20 @@ select.mini-input { font: inherit; font-size: 0.875rem; }
 .sound-pick-row select { width: 11.5rem; }
 .sound-pick-row .iconbtn { margin-left: 0.5rem; }
 
-/* Foto da tela inicial (só celular): ocupa da descrição até o fim da tela; os botões ficam por cima, sobre o tapete */
-.home-photo { position: relative; flex: 1 1 auto; min-height: 30rem; margin: 1rem -1.5rem calc(-1.75rem - env(safe-area-inset-bottom)); padding: 0 1.5rem calc(1.75rem + env(safe-area-inset-bottom));
+/* Foto da tela inicial (só celular): ocupa da descrição até o fim da tela; os botões ficam por cima, sobre o tapete.
+   A foto é dimensionada pela altura livre acima dos botões (100% - 12rem), para o rapaz e a xícara nunca ficarem
+   embaixo deles; nas laterais que sobram, o fundo continua a cor do céu e do tapete. */
+.home-photo { position: relative; overflow: hidden; flex: 1 1 auto; min-height: 30rem; margin: 1rem -1.5rem calc(-1.75rem - env(safe-area-inset-bottom)); padding: 0 1.5rem calc(1.75rem + env(safe-area-inset-bottom));
   display: flex; flex-direction: column; justify-content: flex-end;
-  background-color: #000; background-image: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.5)), var(--photo-dark); background-size: cover; background-position: 55% 0; background-repeat: no-repeat;
+  --k: 1.92; --hz: 0.612; --sky: #000; --carpet: #523725; --img: var(--photo-dark);
+  background: linear-gradient(to bottom, var(--sky) min(calc((100% - 12rem) * var(--hz)), calc(165vw * var(--hz) / var(--k))), var(--carpet) min(calc((100% - 12rem) * var(--hz)), calc(165vw * var(--hz) / var(--k))));
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 2.5rem); mask-image: linear-gradient(to bottom, transparent 0, #000 2.5rem); }
-[data-theme="light"] .home-photo { background-color: #F1EEE3; background-image: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.5)), var(--photo-light); }
-.home-photo-actions { display: flex; flex-direction: column; }
+[data-theme="light"] .home-photo { --k: 1.78; --hz: 0.643; --sky: #F2EEE4; --carpet: #553D29; --img: var(--photo-light); }
+.home-photo::before { content: ''; position: absolute; top: 0; left: 50%; height: min(calc((100% - 12rem) * var(--k)), 165vw); aspect-ratio: 2 / 3; transform: translateX(-55%);
+  background: var(--img) center / 100% 100% no-repeat;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%); }
+.home-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 45%, rgba(0,0,0,0.5)); pointer-events: none; }
+.home-photo-actions { position: relative; z-index: 1; display: flex; flex-direction: column; }
 .home-photo-actions .btn-quiet { color: #E2C88A; }
 .home-photo-actions .version { color: #F2EDE3; opacity: .78; }
 .home-photo-actions .ig-link { text-decoration-color: rgba(242,237,227,.5); }
