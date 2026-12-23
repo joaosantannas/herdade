@@ -225,8 +225,40 @@ export function PanelScreen() {
           <button className="link" onClick={() => app.dispatch({ t: 'endTurn' })}>Encerrar a vez de {nameOf(s, s.turnPlayerId)}</button>
         ) : null}
       </div>
+      <Discover />
       <Tabs current="panel" />
     </div>
+  )
+}
+
+const SITE = 'https://joaosantannas.github.io/herdade/'
+
+/** Descubra mais: blocos com outras funcionalidades. */
+function Discover() {
+  const app = useStore()
+  const invite = async () => {
+    const text = 'Conheça o Herdade: o banco digital para jogos de tabuleiro. Cobranças, aluguéis e cartões por aproximação, sem notas de papel.'
+    try {
+      if (navigator.share) { await navigator.share({ title: 'Herdade', text, url: SITE }); return }
+    } catch (e) { if ((e as Error)?.name === 'AbortError') return }
+    try { await navigator.clipboard.writeText(SITE); app.say('Link copiado. É só colar para seus amigos.') }
+    catch { app.say(SITE) }
+  }
+  return (
+    <section className="discover">
+      <div className="overline" style={{ padding: '0 1.5rem' }}>Descubra mais</div>
+      <div className="discover-row">
+        <article className="discover-card">
+          <img src={import.meta.env.BASE_URL + 'indique.webp'} alt="Duas pessoas rindo; uma delas mostra um cartão Herdade" loading="lazy" />
+          <div className="discover-body">
+            <h3 className="title">Indique o Herdade para amigos</h3>
+            <p className="caption">Mostre como é simples controlar o dinheiro da partida pelo celular.</p>
+            <div className="grow" />
+            <button className="btn-gold sm" onClick={invite}>Indicar amigos</button>
+          </div>
+        </article>
+      </div>
+    </section>
   )
 }
 

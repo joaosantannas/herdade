@@ -4,6 +4,7 @@ Numeração: o primeiro número muda em reformulações completas (a 2 começou 
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| 2.27.0 | 23/12/2026 | Painel: seção "Descubra mais" com o bloco "Indique o Herdade para amigos" (compartilhar o link do site) |
 | 2.26.0 | 23/12/2026 | Tela inicial com "Começar a jogar" e "Como funciona?"; apelido, abrir/entrar e experimentar passam para a tela Começar a jogar; nova tela explicando o app, a conexão entre aparelhos e os cartões NFC |
 | 2.25.0 | 23/12/2026 | Menu Configurações na tela inicial (tema, tamanho do texto, privacidade e apagar dados) |
 | 2.24.1 | 23/12/2026 | Foto própria do tema claro nas telas de entrada do computador |
