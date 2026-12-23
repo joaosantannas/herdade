@@ -1,4 +1,5 @@
-import { CLICKS, playClick, setSound, useSound } from '../app/sound'
+import { CLICKS, type ClickSound, playClick, setSound, useSound } from '../app/sound'
+import { IPlay } from './icons'
 import { Switch } from './kit'
 
 /** Sons: ligar ou desligar e escolher o clique dos botões (cada opção toca ao ser escolhida). */
@@ -11,14 +12,12 @@ export function SoundPicker() {
         <Switch label="Sons" checked={on} onChange={(v) => { setSound({ on: v }); if (v) playClick() }} />
       </div>
       {on && (
-        <div className="text-size" role="radiogroup" aria-label="Clique dos botões" style={{ marginTop: '0.75rem' }}>
-          <span className="body fill">Clique</span>
-          <span className="text-size-opts theme-opts">
-            {CLICKS.map((c) => (
-              <button key={c.value} role="radio" aria-checked={click === c.value} className={click === c.value ? 'sel' : ''}
-                onClick={() => { setSound({ click: c.value }); playClick(c.value) }}>{c.label}</button>
-            ))}
-          </span>
+        <div className="sound-pick-row">
+          <label className="body fill" htmlFor="click-sound">Clique</label>
+          <select id="click-sound" className="mini-input" value={click} onChange={(e) => { const v = e.target.value as ClickSound; setSound({ click: v }); playClick(v) }}>
+            {CLICKS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+          </select>
+          <button className="iconbtn sm" aria-label="Ouvir o clique escolhido" onClick={() => playClick(click)}><IPlay size={16} /></button>
         </div>
       )}
     </div>

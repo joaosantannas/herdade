@@ -565,3 +565,7 @@ select.mini-input { font: inherit; font-size: 0.875rem; }
 .sound-picker { width: 100%; }
 .sound-picker-top { display: flex; align-items: center; }
 .logo-btn { padding: 0; border: 0; background: none; display: inline-flex; border-radius: var(--radius-sm); cursor: pointer; }
+
+.sound-pick-row { display: flex; align-items: center; margin-top: 0.75rem; }
+.sound-pick-row select { width: 11.5rem; }
+.sound-pick-row .iconbtn { margin-left: 0.5rem; }

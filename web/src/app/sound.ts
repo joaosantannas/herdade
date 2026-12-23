@@ -1,12 +1,28 @@
 // Sons discretos, feitos no próprio navegador (Web Audio): nenhum arquivo para baixar.
 import { useSyncExternalStore } from 'react'
 
-export type ClickSound = 'suave' | 'madeira' | 'cristal'
-export const CLICKS: { value: ClickSound; label: string }[] = [
+export const CLICKS = [
   { value: 'suave', label: 'Suave' },
   { value: 'madeira', label: 'Madeira' },
   { value: 'cristal', label: 'Cristal' },
-]
+  { value: 'cofre', label: 'Cofre' },
+  { value: 'carimbo', label: 'Carimbo' },
+  { value: 'abaco', label: 'Ábaco' },
+  { value: 'relogio', label: 'Relógio' },
+  { value: 'caneta', label: 'Caneta' },
+  { value: 'vidro', label: 'Toque de vidro' },
+  { value: 'teclado', label: 'Teclado virtual' },
+  { value: 'interruptor', label: 'Interruptor' },
+  { value: 'pop', label: 'Pop de menu' },
+  { value: 'confirmacao', label: 'Confirmação' },
+  { value: 'mensagem', label: 'Mensagem' },
+  { value: 'caixa', label: 'Caixa registradora' },
+  { value: 'carta', label: 'Carta virando' },
+  { value: 'fosco', label: 'Vidro fosco' },
+  { value: 'gota', label: 'Gota de vidro' },
+  { value: 'duplo', label: 'Duplo clique' },
+] as const
+export type ClickSound = (typeof CLICKS)[number]['value']
 interface Prefs { on: boolean; click: ClickSound }
 const KEY = 'herdade.sound'
 const listeners = new Set<() => void>()
@@ -48,21 +64,24 @@ function env(g: GainNode, t: number, v: number, att: number, dec: number) {
   g.gain.exponentialRampToValueAtTime(v, t + att)
   g.gain.exponentialRampToValueAtTime(0.0001, t + att + dec)
 }
-function tone(a: AudioContext, t: number, type: OscillatorType, f1: number, f2: number, v: number, dec: number) {
+function tone(a: AudioContext, t: number, type: OscillatorType, f1: number, f2: number, v: number, dec: number, att = 0.002, lpf?: number) {
   const o = a.createOscillator(); const g = a.createGain()
   o.type = type
   o.frequency.setValueAtTime(f1, t)
   o.frequency.exponentialRampToValueAtTime(f2, t + dec)
-  env(g, t, v, 0.002, dec)
-  o.connect(g).connect(a.destination)
-  o.start(t); o.stop(t + dec + 0.05)
+  env(g, t, v, att, dec)
+  let out: AudioNode = o.connect(g)
+  if (lpf) { const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = lpf; out = out.connect(lp) }
+  out.connect(a.destination)
+  o.start(t); o.stop(t + att + dec + 0.05)
+  return o
 }
-function knock(a: AudioContext, t: number, f: number, q: number, v: number, dec: number) {
+function knock(a: AudioContext, t: number, f: number, q: number, v: number, dec: number, type: BiquadFilterType = 'bandpass', att = 0.001) {
   const s = a.createBufferSource(); const bp = a.createBiquadFilter(); const g = a.createGain()
-  s.buffer = noise; bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q
-  env(g, t, v, 0.001, dec)
+  s.buffer = noise; bp.type = type; bp.frequency.value = f; bp.Q.value = q
+  env(g, t, v, att, dec)
   s.connect(bp).connect(g).connect(a.destination)
-  s.start(t, Math.random() * 0.5); s.stop(t + dec + 0.05)
+  s.start(t, Math.random() * 0.5); s.stop(t + att + dec + 0.05)
 }
 const R = (lo: number, hi: number) => lo + Math.random() * (hi - lo)
 
@@ -74,6 +93,33 @@ export function playClick(which?: ClickSound) {
   switch (which ?? prefs.click) {
     case 'madeira': tone(a, t, 'triangle', 430, 300, 0.14, 0.05); knock(a, t, 1800, 2, 0.09, 0.025); return
     case 'cristal': tone(a, t, 'sine', 2600, 2600, 0.05, 0.14); tone(a, t, 'sine', 3900, 3900, 0.02, 0.09); return
+    case 'cofre': knock(a, t, 2400, 10, 0.12, 0.015); knock(a, t + 0.004, 900, 6, 0.08, 0.03); tone(a, t, 'triangle', 220, 200, 0.03, 0.04); return
+    case 'carimbo': knock(a, t, 260, 1.2, 0.22, 0.05, 'lowpass'); tone(a, t, 'sine', 140, 90, 0.07, 0.06); knock(a, t + 0.005, 1800, 1, 0.02, 0.02); return
+    case 'abaco': knock(a, t, 1300, 9, 0.16, 0.035); tone(a, t, 'sine', 1300, 1250, 0.03, 0.04); return
+    case 'relogio': knock(a, t, 5200, 12, 0.1, 0.008); tone(a, t, 'sine', 5200, 5200, 0.01, 0.02); return
+    case 'caneta':
+      knock(a, t, 3000, 6, 0.27, 0.02); knock(a, t + 0.045, 2600, 6, 0.21, 0.02)
+      knock(a, t, 1500, 4, 0.12, 0.015); knock(a, t + 0.045, 1300, 4, 0.09, 0.015); return
+    case 'vidro': tone(a, t, 'sine', 1800, 1700, 0.07, 0.03); knock(a, t, 6000, 1, 0.02, 0.006, 'highpass'); return
+    case 'teclado': knock(a, t, 2200, 2.5, 0.14, 0.014); knock(a, t, 7000, 1, 0.02, 0.005, 'highpass'); return
+    case 'interruptor': knock(a, t, 1600, 5, 0.12, 0.012); tone(a, t, 'triangle', 500, 480, 0.03, 0.02); knock(a, t + 0.06, 2200, 5, 0.09, 0.01); return
+    case 'pop': tone(a, t, 'sine', 900, 300, 0.13, 0.05); return
+    case 'confirmacao': tone(a, t, 'sine', 880, 880, 0.06, 0.07); tone(a, t + 0.07, 'sine', 1320, 1320, 0.06, 0.1); return
+    case 'mensagem': {
+      const o = tone(a, t, 'sine', 700, 1050, 0.1, 0.09, 0.004)
+      const l = a.createOscillator(); const lg = a.createGain(); l.frequency.value = 30; lg.gain.value = 25
+      l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + 0.15); return
+    }
+    case 'caixa':
+      tone(a, t, 'sine', 2637, 2637, 0.035, 0.3); tone(a, t, 'sine', 3950, 3950, 0.012, 0.15)
+      for (let i = 0; i < 4; i++) knock(a, t + 0.03 + i * 0.025, R(4500, 6000), 8, 0.03, 0.02)
+      return
+    case 'carta': knock(a, t, 2500, 0.8, 0.07, 0.04, 'bandpass', 0.015); knock(a, t + 0.05, 1200, 1.5, 0.06, 0.02); return
+    case 'fosco': tone(a, t, 'sine', 2200, 2150, 0.06, 0.04, 0.002, 3000); knock(a, t, 1800, 3, 0.03, 0.01); return
+    case 'gota': tone(a, t, 'sine', 1500, 1950, 0.06, 0.05); tone(a, t, 'sine', 3900, 3900, 0.006, 0.03); return
+    case 'duplo':
+      knock(a, t, 2000, 3, 0.08, 0.012); tone(a, t, 'sine', 500, 450, 0.02, 0.02)
+      knock(a, t + 0.09, 2000, 3, 0.07, 0.012); tone(a, t + 0.09, 'sine', 500, 450, 0.018, 0.02); return
     default: tone(a, t, 'sine', 1100, 650, 0.12, 0.06)
   }
 }

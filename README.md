@@ -23,7 +23,7 @@ Funciona no navegador, sem instalar nada, e também pode ser instalado como app 
 - **Tabuleiros:** dois tabuleiros prontos, um **Personalizado** (nomes e valores das propriedades do seu jeito, compartilhável por código) e o modo **Apenas transações**, só com o dinheiro.
 - **Experimentar:** uma mesa de teste para conhecer o app sem chamar ninguém.
 - **Como funciona:** um tutorial no próprio site, com a conexão entre aparelhos e os cartões NFC.
-- **Sons:** cliques discretos nos botões (três opções) e o som dos dados, feitos no próprio navegador; dá para desligar.
+- **Sons:** cliques discretos nos botões (19 opções) e o som dos dados, feitos no próprio navegador; dá para desligar.
 - **Acessibilidade:** tema claro e escuro, tamanho do texto ajustável (75% a 130%) e respeito às preferências do aparelho (letra maior, menos movimento, mais contraste).
 
 ## Onde funciona
