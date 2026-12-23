@@ -1,3 +1,4 @@
+import { HowToScreen } from './screens/HowTo'
 import { TvJoinScreen, TvScreen, isTv } from './screens/Tv'
 import { BoardEditorScreen } from './screens/BoardEditor'
 import { useEffect } from 'react'
@@ -11,7 +12,7 @@ import { ChargeScreen, PayScreen, ReceiptScreen, ScanScreen, StatementScreen } f
 import { DeskShell } from './screens/Desk'
 import { PrivacyScreen } from './screens/Privacy'
 import { BoardScreen, PanelScreen, SettingsScreen } from './screens/Panel'
-import { CardsScreen, ConfigureScreen, HomeScreen, JoinScreen, LobbyScreen } from './screens/Setup'
+import { CardsScreen, ConfigureScreen, HomeScreen, JoinScreen, LobbyScreen, StartScreen } from './screens/Setup'
 
 let booted = false
 const inGame = new Set(['panel', 'charge', 'pay', 'scan', 'receipt', 'bank', 'approvals', 'build', 'deals', 'newDeal', 'statement', 'estate', 'settings', 'board', 'buyConfirm', 'bankruptcy', 'realty'])
@@ -82,6 +83,8 @@ export function App() {
   else if (!s && (inGame.has(screen.name) || screen.name === 'lobby' || screen.name === 'cards')) view = <HomeScreen />
   else switch (screen.name) {
     case 'home': view = <HomeScreen />; break
+    case 'start': view = <StartScreen />; break
+    case 'howto': view = <HowToScreen />; break
     case 'configure': view = <ConfigureScreen />; break
     case 'join': view = <JoinScreen code={screen.code} />; break
     case 'lobby': view = <LobbyScreen />; break

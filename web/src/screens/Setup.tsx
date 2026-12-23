@@ -20,9 +20,7 @@ import { Dot, MoneyInput, Monogram, Sheet, Switch, TextInput, TopBar, money, pla
 export function HomeScreen() {
   const app = useStore()
   const desk = useDesk()
-  const [name, setName] = useState(app.myName)
   const [menu, setMenu] = useState(false)
-  const go = (next: () => void) => { if (!name.trim()) return app.say('Digite seu apelido'); app.setName(name); next() }
   return (
     <div className="home-hero">
     <div className="screen home-panel">
@@ -37,16 +35,9 @@ export function HomeScreen() {
       <div className="display-xl" style={{ marginTop: '1.25rem' }}>Herdade</div>
       <div className="caption">Private banking para quem joga grande.</div>
       <p className="body home-desc">Controle o dinheiro da partida pelo celular: cobranças, aluguéis, hipotecas, leilões e cartões por aproximação, sem notas de papel.</p>
-      <div style={{ height: '1.75rem' }} />
-      <TextInput label="Seu apelido na mesa" value={name} onChange={(v) => setName(v.slice(0, 16))} placeholder="Como os outros vão te ver" />
-      <p className="caption" style={{ marginTop: '0.375rem' }}>Use um apelido, não seu nome completo. <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'privacy' }) }}>Privacidade</a></p>
       <div className="grow" />
-      <button className="btn-primary" onClick={() => go(() => app.go({ name: 'configure' }))}>Abrir uma mesa</button>
-      <button className="btn-secondary" style={{ marginTop: '0.75rem' }} onClick={() => go(() => app.go({ name: 'join' }))}>Entrar numa mesa</button>
-      <button style={{ marginTop: '0.25rem', height: '3rem', border: 'none', background: 'none', color: 'var(--gold)', fontSize: '0.9375rem', fontWeight: 500 }}
-        onClick={() => { if (name.trim()) app.setName(name); app.experiment() }}>Experimentar</button>
-      <p className="caption center" style={{ marginTop: '1rem' }}>Quem abre a mesa é o banqueiro: o aparelho dele guarda os saldos e aprova as operações com o banco.</p>
-      <p className="caption center" style={{ marginTop: '0.5rem' }}>Para jogar em família: crianças devem usar com um adulto responsável.</p>
+      <button className="btn-primary" style={{ marginTop: '2rem' }} onClick={() => app.go({ name: 'start' })}>Começar a jogar</button>
+      <button className="btn-quiet" onClick={() => app.go({ name: 'howto' })}>Como funciona?</button>
       <p className="caption center version">Versão {__APP_VERSION__} · © 2026 João Santanna</p>
       {menu && (
         <Sheet onClose={() => setMenu(false)}>
@@ -61,6 +52,31 @@ export function HomeScreen() {
           <p className="caption center version">Herdade · versão {__APP_VERSION__} · © 2026 João Santanna</p>
         </Sheet>
       )}
+    </div>
+    </div>
+  )
+}
+
+/** Começar a jogar: apelido e as três formas de entrar. */
+export function StartScreen() {
+  const app = useStore()
+  const [name, setName] = useState(app.myName)
+  const go = (next: () => void) => { if (!name.trim()) return app.say('Digite seu apelido'); app.setName(name); next() }
+  return (
+    <div className="home-hero side-hero">
+    <div className="screen home-panel config-panel">
+      <TopBar title="Começar a jogar" />
+      <h1 className="h1" style={{ marginTop: '1.25rem' }}>Quem vai jogar?</h1>
+      <p className="lead">Escolha como os outros vão te ver e depois abra uma mesa ou entre na de alguém.</p>
+      <div style={{ height: '1.25rem' }} />
+      <TextInput label="Seu apelido na mesa" value={name} onChange={(v) => setName(v.slice(0, 16))} placeholder="Como os outros vão te ver" />
+      <p className="caption" style={{ marginTop: '0.375rem' }}>Use um apelido, não seu nome completo. <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'privacy' }) }}>Privacidade</a></p>
+      <div className="grow" style={{ minHeight: '2rem' }} />
+      <button className="btn-primary" onClick={() => go(() => app.go({ name: 'configure' }))}>Abrir uma mesa</button>
+      <button className="btn-secondary" style={{ marginTop: '0.75rem' }} onClick={() => go(() => app.go({ name: 'join' }))}>Entrar numa mesa</button>
+      <button className="btn-quiet" onClick={() => { if (name.trim()) app.setName(name); app.experiment() }}>Experimentar</button>
+      <p className="caption center" style={{ marginTop: '1rem' }}>Quem abre a mesa é o banqueiro: o aparelho dele guarda os saldos e aprova as operações com o banco.</p>
+      <p className="caption center" style={{ marginTop: '0.5rem' }}>Para jogar em família: crianças devem usar com um adulto responsável.</p>
     </div>
     </div>
   )

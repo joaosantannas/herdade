@@ -8,6 +8,8 @@ import { ClientSession, HostSession } from '../net/session'
 
 export type Screen =
   | { name: 'home' }
+  | { name: 'start' }
+  | { name: 'howto' }
   | { name: 'configure' }
   | { name: 'join'; code?: string }
   | { name: 'lobby' }

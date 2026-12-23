@@ -478,3 +478,19 @@ body:has(.desk-shell.has-aside) .toast { left: calc(15.5rem + (100% - 38rem) / 2
 
 .theme-opts button { font-family: var(--sans); font-size: .8125rem; align-items: center; padding: 0 .75rem; padding-bottom: 0; }
 .text-size.compact + .text-size.compact { margin-top: .5rem; }
+
+.btn-quiet { margin-top: .25rem; height: 3rem; border: none; background: none; color: var(--gold); font-size: .9375rem; font-weight: 500; width: 100%; }
+.btn-quiet:hover { color: var(--gold-hover); }
+
+/* Como funciona */
+.howto-step { display: flex; gap: 1rem; margin-top: 1.75rem; }
+.howto-num { flex: none; width: 2rem; height: 2rem; border: 1px solid var(--hairline-gold); border-radius: var(--radius-sm); color: var(--gold); font-family: var(--display); font-size: 1.25rem; display: flex; align-items: center; justify-content: center; }
+.howto-body { color: var(--ink-muted); font-size: .9375rem; line-height: 1.55; }
+.howto-body p { margin: .5rem 0 0; }
+.howto-body strong { color: var(--ink); font-weight: 600; }
+.howto-body ol { margin: .5rem 0 0; padding-left: 1.25rem; }
+.howto-body ol li { margin-top: .375rem; }
+.howto-list { list-style: none; margin: .5rem 0 0; padding: 0; }
+.howto-list li { display: flex; gap: .625rem; align-items: flex-start; margin-top: .5rem; }
+.howto-list li svg { flex: none; margin-top: .2rem; color: var(--gold); }
+.howto-art { margin-top: .75rem; }
