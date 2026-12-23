@@ -511,5 +511,8 @@ body:has(.desk-shell.has-aside) .toast { left: calc(15.5rem + (100% - 38rem) / 2
 .perk-row { align-items: flex-start; }
 .perk-mark { flex: none; width: 0.5rem; height: 0.5rem; margin-top: 0.45rem; transform: rotate(45deg); background: var(--gold); }
 
-.home-photo { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 20%; border-radius: var(--radius-md); border: 1px solid var(--line); margin-top: 1.5rem; min-height: 0; flex-shrink: 1; }
-@media (max-height: 44rem) { .home-photo { aspect-ratio: 16 / 9; } }
+
+/* Foto da tela inicial (só celular): sangra até as bordas e ocupa o espaço livre */
+.home-photo { flex: 1 1 auto; min-height: 16rem; margin: 1rem -1.5rem 0; background-color: #000; background-size: cover; background-position: 58% 100%; background-repeat: no-repeat;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 2.5rem); mask-image: linear-gradient(to bottom, transparent 0, #000 2.5rem); }
+[data-theme="light"] .home-photo { -webkit-mask-image: none; mask-image: none; }
