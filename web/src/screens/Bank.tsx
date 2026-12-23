@@ -481,7 +481,7 @@ export function BuyConfirmScreen({ deedId, free }: { deedId: string; free: boole
       {after < 0 && <p className="caption neg" style={{ marginTop: '0.75rem' }}>Seu saldo não cobre o preço. Hipoteque ou negocie antes de comprar.</p>}
       {taken && <p className="caption neg" style={{ marginTop: '0.75rem' }}>Esta propriedade já tem dono: {nameOf(s, taken.ownerId)}.</p>}
 
-      <div className="grow" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', minHeight: '10rem' }}>
+      <div className="grow" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', minHeight: '10rem', paddingTop: '2rem' }}>
         {after >= 0 && !taken ? (
           <>
             <HoldButton label={`Segure para confirmar a compra de ${d.name} por ${money(d.price)}`} onConfirm={confirm} />
