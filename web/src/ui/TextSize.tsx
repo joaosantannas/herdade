@@ -11,7 +11,7 @@ export function TextSizePicker({ compact = false }: { compact?: boolean }) {
         {TEXT_SCALES.map((t, i) => (
           <button key={t.value} role="radio" aria-checked={v === t.value} aria-label={t.label} title={t.label}
             className={v === t.value ? 'sel' : ''} onClick={() => setTextScale(t.value)}>
-            <span style={{ fontSize: `${1 + i * 0.25}em` }}>A</span>
+            <span style={{ fontSize: `${0.8 + i * 0.22}em` }}>A</span>
           </button>
         ))}
       </span>

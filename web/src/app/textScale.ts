@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react'
 
 export const TEXT_SCALES = [
+  { value: 0.9, label: 'Pequeno' },
   { value: 1, label: 'Normal' },
   { value: 1.15, label: 'Grande' },
   { value: 1.3, label: 'Muito grande' },

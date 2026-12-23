@@ -94,10 +94,10 @@ export function ConfigureScreen() {
 
       {!cfg.moneyOnly && <>
       <div className="overline" style={{ marginTop: '1.25rem' }}>Estoque de construções</div>
-      <div role="group" aria-label="Estoque de construções" style={{ marginTop: '0.5rem', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '0.5rem' }}>
-        <button aria-pressed={cfg.stockPreset === 'UNLIMITED'} className={'choice' + (cfg.stockPreset === 'UNLIMITED' ? ' sel' : '')} style={{ minHeight: '4rem' }} onClick={() => stock('UNLIMITED')}>Banco Imobiliário<small>sem limite</small></button>
-        <button aria-pressed={cfg.stockPreset === 'MONOPOLY'} className={'choice' + (cfg.stockPreset === 'MONOPOLY' ? ' sel' : '')} style={{ minHeight: '4rem' }} onClick={() => stock('MONOPOLY')}>Monopoly<small>32 · 12</small></button>
-        <button aria-pressed={cfg.stockPreset === 'CUSTOM'} className={'choice' + (cfg.stockPreset === 'CUSTOM' ? ' sel' : '')} style={{ minHeight: '4rem' }} onClick={() => stock('CUSTOM')}>Personalizada<small>você define</small></button>
+      <div role="group" aria-label="Estoque de construções" className="choice-list" style={{ marginTop: '0.5rem' }}>
+        <button aria-pressed={cfg.stockPreset === 'UNLIMITED'} className={'choice' + (cfg.stockPreset === 'UNLIMITED' ? ' sel' : '')}  onClick={() => stock('UNLIMITED')}>Banco Imobiliário<small>sem limite</small></button>
+        <button aria-pressed={cfg.stockPreset === 'MONOPOLY'} className={'choice' + (cfg.stockPreset === 'MONOPOLY' ? ' sel' : '')}  onClick={() => stock('MONOPOLY')}>Monopoly<small>32 · 12</small></button>
+        <button aria-pressed={cfg.stockPreset === 'CUSTOM'} className={'choice' + (cfg.stockPreset === 'CUSTOM' ? ' sel' : '')}  onClick={() => stock('CUSTOM')}>Personalizada<small>você define</small></button>
       </div>
       {cfg.stockPreset !== 'UNLIMITED' && baseBoard(cfg).deeds.some((d) => d.levels?.some((l) => l.kind === 'SHOPPING')) && <p className="caption" style={{ marginTop: '0.5rem' }}>Com estoque limitado, cada terreno recebe até 4 casas e depois 1 hotel no lugar delas, com aluguéis na proporção do Monopoly.</p>}
       {cfg.stockPreset === 'CUSTOM' && (

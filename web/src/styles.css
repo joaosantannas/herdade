@@ -48,7 +48,7 @@ button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
   display: flex; flex-direction: column;
   padding: calc(1.25rem + env(safe-area-inset-top)) 1.5rem calc(1.75rem + env(safe-area-inset-bottom));
 }
-.screen.with-tabs { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+.screen.with-tabs { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
 .grow { flex: 1; }
 
 /* Tipografia */
@@ -169,21 +169,21 @@ a.btn-primary { color: var(--on-gold); }
 
 /* Barra inferior flutuante */
 .tabs {
-  position: fixed; left: 0; right: 0; bottom: calc(1rem + env(safe-area-inset-bottom));
+  position: fixed; left: 0; right: 0; bottom: calc(16px + env(safe-area-inset-bottom));
   display: flex; justify-content: center; pointer-events: none; z-index: 20;
 }
 .tabs nav {
-  pointer-events: auto; display: flex; gap: 0.25rem; padding: 0.375rem; position: relative;
+  pointer-events: auto; display: flex; gap: 4px; padding: 6px; position: relative;
   background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: 999px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 .tabs button {
-  width: 4.25rem; height: 3.625rem; border-radius: 999px; background: none; border: none; color: var(--ink-muted);
+  width: 68px; height: 58px; border-radius: 999px; background: none; border: none; color: var(--ink-muted);
   display: flex; align-items: center; justify-content: center; transition: color .25s; position: relative; z-index: 1;
 }
 .tabs button.on { color: var(--gold); }
 .tab-pill {
-  position: absolute; left: 0.375rem; top: 0.375rem; width: 4.25rem; height: 3.625rem; border-radius: 999px; background: var(--gold-soft);
+  position: absolute; left: 6px; top: 6px; width: 68px; height: 58px; border-radius: 999px; background: var(--gold-soft);
   transition: transform .32s cubic-bezier(.3, 1.3, .5, 1);
 }
 /* A página que entra pela direita não pode alargar a tela (no Android a tela balança). */
@@ -430,3 +430,8 @@ body:has(.desk-shell.has-aside) .toast { left: calc(15.5rem + (100% - 38rem) / 2
 [data-text-big] .quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 [data-text-big] .text-size-opts { margin-left: auto; }
 [data-text-big] .topbar-right .seal { font-size: .7rem; letter-spacing: 0; padding: .2rem .35rem; }
+
+/* Escolhas em lista: um bloco embaixo do outro, retangulares */
+.choice-list { display: grid; grid-template-columns: 1fr; gap: .5rem; }
+.choice-list .choice { display: flex; align-items: baseline; justify-content: space-between; text-align: left; min-height: 3rem; padding: .75rem 1rem; font-size: .9375rem; }
+.choice-list .choice small { display: inline; margin-left: .75rem; text-align: right; }

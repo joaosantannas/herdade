@@ -4,6 +4,7 @@ Numeração: o primeiro número muda em reformulações completas (a 2 começou 
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| 2.23.1 | 23/12/2026 | Tamanho de texto Pequeno (90%); estoque de construções em lista; barra inferior com tamanho fixo |
 | 2.23.0 | 23/12/2026 | Acessibilidade: segue o tamanho de letra do aparelho, opção Tamanho do texto, contraste maior, letra mínima de 13 px, reduzir movimento e aumentar contraste do sistema |
 | 2.22.0 | 22/12/2026 | Telão: placar pela ordem do dinheiro em conta e imóveis em destaque no centro, com cartões maiores |
 | 2.21.4 | 22/12/2026 | Telão: espaçamentos refeitos para navegadores antigos de TV (LG webOS 5) |
