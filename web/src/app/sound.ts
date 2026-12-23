@@ -135,6 +135,32 @@ export function playDice() {
   knock(a, t + x + 0.2, 1000, 4, 0.22, 0.06); tone(a, t + x + 0.2, 'sine', 280, 220, 0.05, 0.05)
 }
 
+let room: ConvolverNode | null = null
+/** Sino de duas notas com um pouco de eco (opção B3): toca no celular de quem comprou quando a compra é aprovada. */
+export function playApproved() {
+  if (!prefs.on) return
+  const a = audio(); if (!a) return
+  if (!room) {
+    const n = Math.floor(a.sampleRate * 1.2); const b = a.createBuffer(2, n, a.sampleRate)
+    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3) }
+    room = a.createConvolver(); room.buffer = b
+    const wet = a.createGain(); wet.gain.value = 0.22; room.connect(wet).connect(a.destination)
+  }
+  const bellNote = (t: number, f: number, v: number, d: number) => {
+    const out = a.createGain(); out.connect(a.destination); out.connect(room!)
+    for (const [m, k] of [[1, 1], [2, 0.28], [3, 0.1], [4.2, 0.05]]) {
+      const o = a.createOscillator(); const g = a.createGain()
+      o.type = 'sine'; o.frequency.value = f * m
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v * k, t + 0.006)
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d / (m * 0.6 + 0.4))
+      o.connect(g).connect(out); o.start(t); o.stop(t + d + 0.1)
+    }
+  }
+  const t = a.currentTime + 0.02
+  bellNote(t, 1318.5, 0.16, 0.35)
+  bellNote(t + 0.11, 1760, 0.17, 0.7)
+}
+
 // Botões de ação tocam o clique; campos, links pequenos e o botão dos dados (que tem som próprio) não.
 const CLICKABLE = '.btn-primary, .btn-secondary, .btn-gold, .btn-bankrupt, .quick button, .tabs button, button.desk-nav, .choice, .switch, .text-size-opts button, button.row, .iconbtn'
 export function installClickSounds() {

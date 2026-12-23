@@ -1,7 +1,8 @@
 import { HowToScreen } from './screens/HowTo'
 import { TvJoinScreen, TvScreen, isTv } from './screens/Tv'
 import { BoardEditorScreen } from './screens/BoardEditor'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { playApproved } from './app/sound'
 import { useDesk, useWide } from './app/media'
 import { store, useStore } from './app/store'
 import { parseLink } from './device/qr'
@@ -73,6 +74,17 @@ export function App() {
     if (c) {
       app.seenCharges.add(c.id)
       if (!(screen.name === 'pay' && screen.chargeId === c.id)) app.go({ name: 'pay', chargeId: c.id })
+    }
+  }, [s?.version])
+
+  // Minha compra foi aprovada (estava pendente e agora não está mais): toca o som de compra aprovada.
+  const waitingBuys = useRef(new Set<string>())
+  useEffect(() => {
+    if (!s) return
+    for (const r of s.requests) {
+      if (r.playerId !== app.myId || r.op.t !== 'buy') continue
+      if (r.status === 'PENDING') waitingBuys.current.add(r.id)
+      else if (waitingBuys.current.delete(r.id) && r.status === 'APPROVED') playApproved()
     }
   }, [s?.version])
 
