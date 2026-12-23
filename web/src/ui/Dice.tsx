@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { type DiceRoll, type DieSpec, type GameState, dieFaces, nameOf } from '../game/model'
 import { useStore } from '../app/store'
 import { useDesk } from '../app/media'
+import { playDice } from '../app/sound'
 
 // Posição dos pontos (em terços do quadrado) para as faces de 1 a 6.
 const PIPS: Record<string, [number, number][]> = {
@@ -48,7 +49,7 @@ function useTumble(seq: number | undefined, specs: DieSpec[]) {
     let n = 0
     const spin = () => specs.map((d) => { const f = dieFaces(d); return f[Math.floor(Math.random() * f.length)] })
     setTumble(spin())
-    const id = window.setInterval(() => { n += 1; if (n >= 8) { window.clearInterval(id); setTumble(null) } else setTumble(spin()) }, 70)
+    const id = window.setInterval(() => { n += 1; if (n >= 12) { window.clearInterval(id); setTumble(null) } else setTumble(spin()) }, 70)
     return () => window.clearInterval(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seq])
@@ -89,7 +90,7 @@ export function DiceBox({ s }: { s: GameState }) {
         {settled && dc.showSum && roll!.sum != null && roll!.faces.length > 1 && <span className="dice-sum">= {roll!.sum}</span>}
       </div>
       <p className="caption dice-msg" aria-live="polite">{settled ? RESULT(roll!, dc.showSum) : tumble ? 'Rolando…' : 'Jogue os dados para começar a sua vez.'}</p>
-      {canRoll && <button className={desk ? 'btn-gold soft' : 'btn-primary'} disabled={!!tumble} onClick={() => app.dispatch({ t: 'rollDice' })}>{roll ? 'Jogar de novo' : 'Jogar dados'}</button>}
+      {canRoll && <button data-sound="off" className={desk ? 'btn-gold soft' : 'btn-primary'} disabled={!!tumble} onClick={() => { playDice(); app.dispatch({ t: 'rollDice' }) }}>{roll ? 'Jogar de novo' : 'Jogar dados'}</button>}
     </section>
   )
 }

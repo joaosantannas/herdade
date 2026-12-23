@@ -1,5 +1,6 @@
 import { ThemePicker } from '../ui/ThemePicker'
 import { TextSizePicker } from '../ui/TextSize'
+import { SoundPicker } from '../ui/SoundPicker'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useDesk } from '../app/media'
 import { store, useStore } from '../app/store'
@@ -415,6 +416,7 @@ export function SettingsScreen() {
         )}
         <div className="row"><ThemePicker /></div>
         <div className="row"><TextSizePicker /></div>
+        <div className="row"><SoundPicker /></div>
         <button className="row" onClick={() => app.go({ name: 'privacy' })}><span className="fill body">Privacidade</span><Chevron /></button>
         <button className="row" onClick={() => { if (confirm('Apagar tudo o que o Herdade guardou neste aparelho? Você sairá da mesa' + (isHost ? ' e ela será fechada para todos' : '') + '.')) app.wipe() }}><span className="fill body">Apagar meus dados deste aparelho</span><Chevron /></button>
         {s.phase === 'PLAYING' && !me.bankrupt && !s.config.sandbox && !s.config.moneyOnly && (

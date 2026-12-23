@@ -561,3 +561,6 @@ select.mini-input { font: inherit; font-size: 0.875rem; }
 .connecting-tips { margin-top: 1.5rem; padding: 1rem 1.125rem; align-self: stretch; }
 .connecting-tips ul { margin: 0.5rem 0 0; padding-left: 1.1rem; }
 .connecting-tips li { margin-top: 0.25rem; }
+
+.sound-picker { width: 100%; }
+.sound-picker-top { display: flex; align-items: center; }

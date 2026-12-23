@@ -1,5 +1,6 @@
 import { ThemePicker } from '../ui/ThemePicker'
 import { TextSizePicker } from '../ui/TextSize'
+import { SoundPicker } from '../ui/SoundPicker'
 import { isTv } from './Tv'
 import { useEffect, useRef, useState } from 'react'
 import { useDesk } from '../app/media'
@@ -47,6 +48,7 @@ export function HomeScreen() {
           <div className="panel" style={{ marginTop: '1rem' }}>
             <div className="row"><ThemePicker /></div>
             <div className="row"><TextSizePicker /></div>
+            <div className="row"><SoundPicker /></div>
             <a className="row" href="https://www.instagram.com/jogueherdade/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', color: 'inherit' }}><span className="fill body">Siga no Instagram</span><span className="caption" style={{ marginRight: '0.375rem' }}>@jogueherdade</span><IChevron size={18} /></a>
             <button className="row" onClick={() => { setMenu(false); app.go({ name: 'privacy' }) }}><span className="fill body">Privacidade</span><IChevron size={18} /></button>
             <button className="row" onClick={() => { if (confirm('Apagar tudo o que o Herdade guardou neste aparelho? Seu apelido e as partidas salvas serão apagados.')) app.wipe() }}><span className="fill body neg">Apagar meus dados deste aparelho</span><IChevron size={18} /></button>
