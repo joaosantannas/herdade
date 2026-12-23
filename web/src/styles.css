@@ -512,10 +512,6 @@ body:has(.desk-shell.has-aside) .toast { left: calc(15.5rem + (100% - 38rem) / 2
 .perk-mark { flex: none; width: 0.5rem; height: 0.5rem; margin-top: 0.45rem; transform: rotate(45deg); background: var(--gold); }
 
 
-/* Foto da tela inicial (só celular): sangra até as bordas e ocupa o espaço livre */
-.home-photo { flex: 1 1 auto; min-height: 16rem; margin: 1rem -1.5rem 0; background-color: #000; background-image: var(--photo-dark); background-size: cover; background-position: 58% 100%; background-repeat: no-repeat;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 2.5rem); mask-image: linear-gradient(to bottom, transparent 0, #000 2.5rem); }
-[data-theme="light"] .home-photo { background-color: var(--surface); background-image: var(--photo-light); -webkit-mask-image: none; mask-image: none; }
 
 .ig-link { color: inherit; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 2px; }
 .ig-link:hover { color: var(--gold); }
@@ -569,3 +565,16 @@ select.mini-input { font: inherit; font-size: 0.875rem; }
 .sound-pick-row { display: flex; align-items: center; margin-top: 0.75rem; }
 .sound-pick-row select { width: 11.5rem; }
 .sound-pick-row .iconbtn { margin-left: 0.5rem; }
+
+/* Foto da tela inicial (só celular): ocupa da descrição até o fim da tela; os botões ficam por cima, sobre o tapete */
+.home-photo { position: relative; flex: 1 1 auto; min-height: 30rem; margin: 1rem -1.5rem calc(-1.75rem - env(safe-area-inset-bottom)); padding: 0 1.5rem calc(1.75rem + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; justify-content: flex-end;
+  background-color: #000; background-image: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.5)), var(--photo-dark); background-size: cover; background-position: 55% 0; background-repeat: no-repeat;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 2.5rem); mask-image: linear-gradient(to bottom, transparent 0, #000 2.5rem); }
+[data-theme="light"] .home-photo { background-color: #F1EEE3; background-image: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.5)), var(--photo-light); }
+.home-photo-actions { display: flex; flex-direction: column; }
+.home-photo-actions .btn-quiet { color: #E2C88A; }
+.home-photo-actions .version { color: #F2EDE3; opacity: .78; }
+.home-photo-actions .ig-link { text-decoration-color: rgba(242,237,227,.5); }
+.home-photo-actions .ig-link:hover { color: #E2C88A; }
+@media (max-height: 44rem) { .home-photo { min-height: 21rem; } }

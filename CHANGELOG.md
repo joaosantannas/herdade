@@ -4,6 +4,7 @@ Numeração: o primeiro número muda em reformulações completas (a 2 começou 
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| 2.35.2 | 23/12/2026 | Tela inicial no celular: novas fotos (escura e clara) ocupando até o fim da tela, com os botões e a versão por cima da imagem |
 | 2.35.1 | 23/12/2026 | Cobrar: ao digitar outro valor, o rótulo "Valor a receber" não aparece mais repetido |
 | 2.35.0 | 23/12/2026 | 16 novos sons de clique (Cofre, Carimbo, Ábaco, Relógio, Caneta, Toque de vidro, Teclado virtual, Interruptor, Pop de menu, Confirmação, Mensagem, Caixa registradora, Carta virando, Vidro fosco, Gota de vidro, Duplo clique); escolha numa lista com botão para ouvir |
 | 2.34.0 | 23/12/2026 | Tocar no monograma H durante a partida abre o menu da mesa com Sair da mesa (ou Fechar a mesa, para o banqueiro); janelas do computador passam a abrir por cima de tudo |
