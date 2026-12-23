@@ -38,7 +38,7 @@ export function HomeScreen() {
       {!desk && !isTv() ? <div className="home-photo" role="img" aria-label="Homem sorrindo sentado numa poltrona, olhando o celular" style={{ ['--photo-dark' as string]: `url(${import.meta.env.BASE_URL}home-celular.webp)`, ['--photo-light' as string]: `url(${import.meta.env.BASE_URL}home-celular-claro.webp)` }} /> : <div className="grow" />}
       <button className="btn-primary" style={{ marginTop: '1.5rem' }} onClick={() => app.go({ name: 'start' })}>Começar a jogar</button>
       <button className="btn-quiet" onClick={() => app.go({ name: 'howto' })}>Como funciona?</button>
-      <p className="caption center version">Versão {__APP_VERSION__} · © 2026 João Santanna</p>
+      <p className="caption center version">Versão {__APP_VERSION__} · © 2026 João Santanna · <a href="https://www.instagram.com/jogueherdade/" target="_blank" rel="noopener noreferrer" className="ig-link">@jogueherdade</a></p>
       {menu && (
         <Sheet onClose={() => setMenu(false)}>
           <div className="title">Configurações</div>
@@ -46,6 +46,7 @@ export function HomeScreen() {
           <div className="panel" style={{ marginTop: '1rem' }}>
             <div className="row"><ThemePicker /></div>
             <div className="row"><TextSizePicker /></div>
+            <a className="row" href="https://www.instagram.com/jogueherdade/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', color: 'inherit' }}><span className="fill body">Siga no Instagram</span><span className="caption" style={{ marginRight: '0.375rem' }}>@jogueherdade</span><IChevron size={18} /></a>
             <button className="row" onClick={() => { setMenu(false); app.go({ name: 'privacy' }) }}><span className="fill body">Privacidade</span><IChevron size={18} /></button>
             <button className="row" onClick={() => { if (confirm('Apagar tudo o que o Herdade guardou neste aparelho? Seu apelido e as partidas salvas serão apagados.')) app.wipe() }}><span className="fill body neg">Apagar meus dados deste aparelho</span><IChevron size={18} /></button>
           </div>
