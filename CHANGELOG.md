@@ -4,6 +4,7 @@ Numeração: o primeiro número muda em reformulações completas (a 2 começou 
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| 2.29.0 | 23/12/2026 | Tela inicial no celular: foto entre a descrição e o botão Começar a jogar |
 | 2.28.1 | 23/12/2026 | Nova foto no bloco "Por que jogar com o Herdade" |
 | 2.28.0 | 23/12/2026 | Descubra mais: bloco "Por que jogar com o Herdade" e tela de vantagens |
 | 2.27.0 | 23/12/2026 | Painel: seção "Descubra mais" com o bloco "Indique o Herdade para amigos" (compartilhar o link do site) |

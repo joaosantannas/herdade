@@ -35,8 +35,9 @@ export function HomeScreen() {
       <div className="display-xl" style={{ marginTop: '1.25rem' }}>Herdade</div>
       <div className="caption">Private banking para quem joga grande.</div>
       <p className="body home-desc">Controle o dinheiro da partida pelo celular: cobranças, aluguéis, hipotecas, leilões e cartões por aproximação, sem notas de papel.</p>
+      {!desk && !isTv() && <img className="home-photo" src={import.meta.env.BASE_URL + 'home-celular.webp'} alt="Homem sorrindo sentado numa poltrona, olhando o celular" />}
       <div className="grow" />
-      <button className="btn-primary" style={{ marginTop: '2rem' }} onClick={() => app.go({ name: 'start' })}>Começar a jogar</button>
+      <button className="btn-primary" style={{ marginTop: '1.5rem' }} onClick={() => app.go({ name: 'start' })}>Começar a jogar</button>
       <button className="btn-quiet" onClick={() => app.go({ name: 'howto' })}>Como funciona?</button>
       <p className="caption center version">Versão {__APP_VERSION__} · © 2026 João Santanna</p>
       {menu && (
