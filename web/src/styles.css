@@ -519,3 +519,6 @@ body:has(.desk-shell.has-aside) .toast { left: calc(15.5rem + (100% - 38rem) / 2
 
 .ig-link { color: inherit; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 2px; }
 .ig-link:hover { color: var(--gold); }
+.discover-body a.btn-gold { display: inline-flex; align-items: center; text-decoration: none; }
+.desk-shell .discover-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.75rem; overflow: visible; }
+.desk-shell .discover-card { width: auto; max-width: none; margin-right: 0; }

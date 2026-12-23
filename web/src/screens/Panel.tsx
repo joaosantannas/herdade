@@ -266,6 +266,15 @@ function Discover() {
             <button className="btn-gold sm" onClick={() => app.go({ name: 'perks' })}>Ver vantagens</button>
           </div>
         </article>
+        <article className="discover-card">
+          <img src={import.meta.env.BASE_URL + 'home-celular.webp'} alt="Homem sorrindo sentado numa poltrona, olhando o celular" loading="lazy" style={{ objectPosition: '58% 30%' }} />
+          <div className="discover-body">
+            <h3 className="title">Siga o Herdade no Instagram</h3>
+            <p className="caption">Novidades, dicas de partida e tutoriais em @jogueherdade.</p>
+            <div className="grow" />
+            <a className="btn-gold sm" href="https://www.instagram.com/jogueherdade/" target="_blank" rel="noopener noreferrer">Seguir @jogueherdade</a>
+          </div>
+        </article>
       </div>
     </section>
   )
