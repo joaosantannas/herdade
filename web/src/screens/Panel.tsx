@@ -3,6 +3,7 @@ import { TextSizePicker } from '../ui/TextSize'
 import { SoundPicker } from '../ui/SoundPicker'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useDesk } from '../app/media'
+import { JailHold } from '../ui/JailHold'
 import { store, useStore } from '../app/store'
 import { nfcSupported, scanCards } from '../device/nfc'
 import { type GameState, type Proposal, nameOf, ownedBy } from '../game/model'
@@ -182,7 +183,7 @@ export function PanelScreen() {
         {!s.config.moneyOnly && <button onClick={() => app.go({ name: 'realty' })}><IRealty size={22} color="var(--gold)" />Imobiliária</button>}
         {!s.config.moneyOnly && <button onClick={() => app.go({ name: 'build' })}><IBuild size={22} color="var(--gold)" />Construtora</button>}
       </nav>}
-      {!me.bankrupt && !me.jail && !s.config.moneyOnly && <JailButton />}
+      {!me.bankrupt && !me.jail && !s.config.moneyOnly && <JailHold />}
       {!me.bankrupt && !s.config.sandbox && !s.config.moneyOnly && (
         <div className="jail-row" style={{ padding: '0.5rem 1.5rem 0' }}>
           <button className="btn-bankrupt" onClick={() => app.go({ name: 'bankruptcy' })}>Declarar falência</button>
@@ -464,22 +465,3 @@ export function BoardScreen() {
 
 export { store }
 
-/** Botão verde do painel para ir à Detenção (casa "Vá para a Detenção"). Pede um segundo toque. */
-function JailButton() {
-  const app = useStore()
-  const [armed, setArmed] = useState(false)
-  useEffect(() => {
-    if (!armed) return
-    const t = setTimeout(() => setArmed(false), 4000)
-    return () => clearTimeout(t)
-  }, [armed])
-  return (
-    <div className="jail-row" style={{ padding: '0.75rem 1.5rem 0' }}>
-      <button className="btn-jail" onClick={() => {
-        if (!armed) { setArmed(true); return }
-        app.dispatch({ t: 'goToJail', reason: 'caiu na casa Vá para a Detenção' })
-        setArmed(false)
-      }}>{armed ? 'Toque de novo para confirmar' : 'Ir para a Detenção'}</button>
-    </div>
-  )
-}

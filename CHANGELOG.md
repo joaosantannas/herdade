@@ -4,6 +4,7 @@ Numeração: o primeiro número muda em reformulações completas (a 2 começou 
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| 2.38.0 | 23/12/2026 | Ir para a Detenção: agora é preciso segurar o botão por 2,5 segundos; o verde enche enquanto segura e volta rápido se soltar (celular e computador) |
 | 2.37.0 | 23/12/2026 | Computador com tela a partir de 1440 px: as abas do menu abrem à esquerda e o painel inicial fica visível à direita, ao mesmo tempo |
 | 2.36.0 | 23/12/2026 | Som de compra aprovada: um sino de duas notas toca no celular de quem comprou quando o banqueiro aprova a compra (segue o botão Sons) |
 | 2.35.5 | 23/12/2026 | Volta ao visual da 2.35.1: desfeitas as mudanças da tela inicial das versões 2.35.2 a 2.35.4 |

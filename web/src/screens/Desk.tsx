@@ -1,10 +1,11 @@
-import { Fragment, type ReactNode, useEffect, useState } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { type Screen, useStore } from '../app/store'
 import { nameOf } from '../game/model'
 import * as R from '../game/rules'
-import { IBank, IBuild, IClose, IEstate, IGavel, IGear, IHome, IRealty, IStatement, ISwap } from '../ui/icons'
+import { IBank, IBuild, IClose, IEstate, IGear, IHome, IRealty, IStatement, ISwap } from '../ui/icons'
 import { Chevron, Dot, money, playerColor, signed } from '../ui/kit'
 import { TableMenuLogo } from '../ui/TableMenu'
+import { JailHold } from '../ui/JailHold'
 import { describe } from './Bank'
 import { Incoming } from './Deals'
 import { PanelScreen, pendingApprovalsFor } from './Panel'
@@ -47,7 +48,7 @@ export function DeskShell({ children, wide }: { children: ReactNode; wide: boole
           {NAV.filter(([id]) => !(s.config.moneyOnly && (id === 'estate' || id === 'deals' || id === 'realty' || id === 'build')))
             .filter(([id]) => !me.bankrupt || (id !== 'deals' && id !== 'realty' && id !== 'build' && (id !== 'bank' || me.isBanker))).map(([id, label, Icon]) => (
             <Fragment key={id}>
-              {id === 'settings' && !me.bankrupt && !me.jail && !s.config.moneyOnly && s.phase === 'PLAYING' && <JailNav />}
+              {id === 'settings' && !me.bankrupt && !me.jail && !s.config.moneyOnly && s.phase === 'PLAYING' && <JailHold nav />}
               {id === 'settings' && !me.bankrupt && !s.config.sandbox && !s.config.moneyOnly && s.phase === 'PLAYING' && (
                 <button className={'desk-nav danger' + (name === 'bankruptcy' ? ' on' : '')} onClick={() => app.replace({ name: 'bankruptcy' })}>
                   <IClose size={20} />Declarar falência
@@ -174,25 +175,5 @@ function DealsAside() {
         <button className="link" style={{ marginTop: '0.75rem', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }} onClick={() => app.replace({ name: 'deals' })}>Ver todos os negócios <Chevron /></button>
       </section>
     </>
-  )
-}
-
-/** Ir para a Detenção pelo menu lateral (pede um segundo clique). */
-function JailNav() {
-  const app = useStore()
-  const [armed, setArmed] = useState(false)
-  useEffect(() => {
-    if (!armed) return
-    const t = setTimeout(() => setArmed(false), 4000)
-    return () => clearTimeout(t)
-  }, [armed])
-  return (
-    <button className={'desk-nav jail' + (armed ? ' armed' : '')} onClick={() => {
-      if (!armed) { setArmed(true); return }
-      app.dispatch({ t: 'goToJail', reason: 'caiu na casa Vá para a Detenção' })
-      setArmed(false)
-    }}>
-      <IGavel size={20} />{armed ? 'Confirmar Detenção' : 'Ir para a Detenção'}
-    </button>
   )
 }

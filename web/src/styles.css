@@ -270,6 +270,14 @@ html, body { overflow-x: clip; }
 .desk-nav.danger { color: var(--negative); }
 .desk-nav.danger.on { background: var(--surface-raised); border-color: var(--line); }
 .desk-shell .jail-row { display: none; }
+/* Ir para a Detenção: segure 2,5 s; o verde enche e volta rápido se soltar. */
+.jail-hold { position: relative; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: none; -webkit-touch-callout: none; }
+.jail-hold .jail-fill { position: absolute; inset: 0; transform-origin: left center; background: rgba(255, 253, 248, 0.2); pointer-events: none; }
+.desk-nav.jail-hold .jail-fill { background: var(--emerald); }
+.jail-hold .jail-label { position: relative; display: inline-flex; align-items: center; gap: 0.75rem; }
+.btn-jail.jail-hold .jail-label { display: flex; width: 100%; justify-content: center; }
+.desk-nav.jail-hold.holding { color: var(--on-emerald); border-color: #2F6E5C; background: #3D7C68; }
+.desk-nav.jail-hold .jail-label { white-space: nowrap; }
 .desk-nav.on { color: var(--gold); background: var(--surface-raised); border-color: var(--line); font-weight: 600; }
 .desk-main { min-width: 0; }
 .desk-main > main { min-height: 100%; }
