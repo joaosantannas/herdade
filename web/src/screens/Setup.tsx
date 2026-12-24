@@ -196,6 +196,15 @@ export function ConfigureScreen() {
       </div>
 
       <DiceSettings cfg={cfg} setCfg={setCfg} />
+      {!cfg.moneyOnly && baseBoard(cfg).cards.length > 0 && <>
+        <div className="overline" style={{ marginTop: '1.25rem' }}>Cartas</div>
+        <div className="panel" style={{ marginTop: '0.5rem' }}>
+          <div className="row" style={{ padding: '0.625rem 1rem' }}>
+            <div className="fill"><div className="body">Sorte ou Revés no app</div><div className="caption">{cfg.cardDeck ? 'O app sorteia a carta, sem repetir até todas saírem' : 'Cada um escolhe no app a carta física que tirou'}</div></div>
+            <Switch label="Sorte ou Revés no app" checked={!!cfg.cardDeck} onChange={(v) => setCfg({ ...cfg, cardDeck: v })} />
+          </div>
+        </div>
+      </>}
 
       <div className="grow" style={{ minHeight: '1.5rem' }} />
       <button className="btn-primary" onClick={confirm}>{inLobby ? 'Salvar regras' : 'Abrir a mesa'}</button>

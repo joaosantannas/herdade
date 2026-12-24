@@ -383,3 +383,27 @@ describe('dados', () => {
     expect(() => roll(off, 'm', 1)).toThrow('Os dados do app estão desligados nesta mesa')
   })
 })
+
+describe('baralho de Sorte ou Revés', () => {
+  const draw = (s: GameState, who: string, r = 0) => act(s, who, { t: 'drawCard', rand: [r, .1, .2] })
+  it('tira cartas sem repetir, embaralha quando acaba e guarda Habeas Corpus até ser usado', () => {
+    let s = started()
+    const total = R.board(s).cards.length
+    const who = s.turnPlayerId!
+    const seen = new Set<number>()
+    for (let i = 0; i < total; i++) { s = draw(s, who, .37); const n = s.lastCard!.number; expect(seen.has(n)).toBe(false); seen.add(n); expect(s.lastCard!.reshuffled).toBe(false) }
+    expect(seen.size).toBe(total)
+    const kept = (s.deck!.held).length
+    expect(kept).toBeGreaterThan(0)
+    s = draw(s, who, .37)
+    expect(s.lastCard!.reshuffled).toBe(true)
+    expect(s.deck!.held).not.toContain(s.lastCard!.number)
+  })
+  it('só na vez de quem tira e desligado recusa', () => {
+    const s = started()
+    const other = s.players.find((p) => p.id !== s.turnPlayerId)!.id
+    expect(() => draw(s, other)).toThrow('Não é a sua vez')
+    const off = started({ ...defaultConfig(), cardDeck: false })
+    expect(() => draw(off, off.turnPlayerId!)).toThrow('desligado')
+  })
+})

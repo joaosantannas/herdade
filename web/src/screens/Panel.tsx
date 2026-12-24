@@ -11,6 +11,7 @@ import * as R from '../game/rules'
 import { IBank, IBell, IBuild, IDown, IRealty, IEstate, IGear, IHome, ISwap, IStatement, IUp, NfcCardArt } from '../ui/icons'
 import { Chevron, Dot, TopBar, TxnLine, money, playerColor } from '../ui/kit'
 import { DiceBox } from '../ui/Dice'
+import { CardStrip } from '../ui/LuckCard'
 import { TableMenuLogo } from '../ui/TableMenu'
 
 const ALL_TABS = ['panel', 'statement', 'estate', 'settings'] as const
@@ -143,6 +144,7 @@ export function PanelScreen() {
           </div>
         )}
         <DiceBox s={s} />
+        <CardStrip s={s} />
         {me.bankrupt && (
           <div className="alert danger" style={{ marginBottom: '0.75rem', cursor: 'default' }}>
             <div style={{ flex: 1 }}>

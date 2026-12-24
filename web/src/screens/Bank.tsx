@@ -5,6 +5,7 @@ import * as R from '../game/rules'
 import { ICheck, IChevron, IClose, IDoc, IDown, IGavel, IStatement, ISwap, IUp, IBank } from '../ui/icons'
 import { Bar, Dot, HoldButton, KeyValue, MoneyInput, TextInput, TopBar, money, signed } from '../ui/kit'
 import { pendingApprovalsFor } from './Panel'
+import { LuckCardView, deckLeft } from '../ui/LuckCard'
 
 const kindName = { SORTE: 'Sorte', REVES: 'Revés', SORTE_OU_REVES: 'Sorte ou Revés' } as const
 
@@ -50,6 +51,8 @@ export function BankScreen() {
   const s = app.state!
   const me = s.players.find((p) => p.id === app.myId)!
   const [open, setOpen] = useState<string | null>(null)
+  /** A carta só aparece aqui se foi tirada depois de abrir a aba. */
+  const [seenSeq] = useState(() => s.lastCard?.seq ?? 0)
   const toggle = (id: string) => setOpen(open === id ? null : id)
   const request = (op: BankOp) => { app.dispatch({ t: 'requestBank', op }); setOpen(null); app.say(sentMsg(s, me.isBanker)) }
   const pendingForMe = pendingApprovalsFor(s, app.myId)
@@ -80,7 +83,10 @@ export function BankScreen() {
       {me.bankrupt ? <p className="caption" style={{ marginTop: '1rem' }}>Depois da falência você não faz mais operações próprias, só cuida dos pedidos e leilões da mesa.</p> : <>
       <div className="panel" style={{ marginTop: '1rem' }}>
         <OpRow icon={<IDown color="var(--gold)" />} title="Receber pró-labore" sub={`Passou pela casa Início · ${money(s.config.salary)}`} onClick={() => request({ t: 'salary' })} />
-        {cards.length > 0 && !s.config.moneyOnly && <OpRow icon={<IDoc color="var(--gold)" />} title="Carta de Sorte ou Revés" sub="Escolha a carta que você tirou" expanded={open === 'card'} onClick={() => toggle('card')} />}
+        {cards.length > 0 && !s.config.moneyOnly && s.config.cardDeck && (() => { const { left, total } = deckLeft(s); const myTurn = !s.turnPlayerId || s.turnPlayerId === app.myId
+          return <OpRow icon={<IDoc color="var(--gold)" />} title="Tirar carta de Sorte ou Revés" sub={myTurn ? (left === 0 ? `Todas as ${total} cartas já saíram: embaralha de novo` : `${left} de ${total} cartas no baralho`) : 'Só na sua vez'} onClick={() => myTurn ? app.dispatch({ t: 'drawCard' }) : app.say('Só dá para tirar carta na sua vez')} /> })()}
+        {s.config.cardDeck && s.lastCard && s.lastCard.playerId === app.myId && s.lastCard.seq > seenSeq && <LuckCardView s={s} draw={s.lastCard} />}
+        {cards.length > 0 && !s.config.moneyOnly && !s.config.cardDeck && <OpRow icon={<IDoc color="var(--gold)" />} title="Carta de Sorte ou Revés" sub="Escolha a carta que você tirou" expanded={open === 'card'} onClick={() => toggle('card')} />}
         {open === 'card' && <CardPicker onPick={request} />}
         {s.config.moneyOnly && s.config.mortgageEnabled && <OpRow icon={<IBank color="var(--gold)" />} title="Hipotecar" sub={`Recebe ${s.config.mortgageReceivePct}% do valor da propriedade`} expanded={open === 'mvalue'} onClick={() => toggle('mvalue')} />}
         {open === 'mvalue' && <MortgageByValue onSend={(value, label) => request({ t: 'mortgageValue', value, label })} />}

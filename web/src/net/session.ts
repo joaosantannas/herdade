@@ -184,6 +184,7 @@ export class HostSession extends Base {
     if (!this.state) return 'Partida encerrada'
     // O sorteio dos dados acontece aqui, no aparelho do banqueiro: ninguém escolhe o próprio resultado.
     if (action.t === 'rollDice') action = { t: 'rollDice', rand: secureRandoms(8) }
+    if (action.t === 'drawCard') action = { t: 'drawCard', rand: secureRandoms(3) }
     try {
       const next = reduce(this.state, playerId, action, Date.now())
       this.history.push(this.state)

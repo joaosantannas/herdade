@@ -4,6 +4,7 @@ Numeração: o primeiro número muda em reformulações completas (a 2 começou 
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| 2.39.0 | 24/12/2026 | Sorte ou Revés no app: na aba Banco, Tirar carta sorteia uma carta sem repetir na partida (embaralha de novo quando acabam), vale na hora e todos veem; opção para ligar ou desligar ao abrir a mesa |
 | 2.38.0 | 23/12/2026 | Ir para a Detenção: agora é preciso segurar o botão por 2,5 segundos; o verde enche enquanto segura e volta rápido se soltar (celular e computador) |
 | 2.37.0 | 23/12/2026 | Computador com tela a partir de 1440 px: as abas do menu abrem à esquerda e o painel inicial fica visível à direita, ao mesmo tempo |
 | 2.36.0 | 23/12/2026 | Som de compra aprovada: um sino de duas notas toca no celular de quem comprou quando o banqueiro aprova a compra (segue o botão Sons) |

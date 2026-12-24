@@ -583,3 +583,12 @@ select.mini-input { font: inherit; font-size: 0.875rem; }
 .sound-pick-row { display: flex; align-items: center; margin-top: 0.75rem; }
 .sound-pick-row select { width: 11.5rem; }
 .sound-pick-row .iconbtn { margin-left: 0.5rem; }
+/* Carta de Sorte ou Revés tirada no app: cerimônia com fio dourado. */
+.luck-card { margin: 0.75rem 1rem 1rem; padding: 1.25rem; border: 1px solid var(--hairline-gold); border-radius: var(--radius-lg); background: var(--surface-raised); display: flex; flex-direction: column; gap: 0.625rem; }
+.luck-head { display: flex; align-items: baseline; justify-content: space-between; }
+.luck-card.sorte .overline { color: var(--positive); }
+.luck-card.reves .overline { color: var(--negative); }
+.luck-text { margin: 0; font-family: var(--display); font-weight: 500; font-size: 1.625rem; line-height: 1.2; color: var(--ink); }
+.luck-dice { display: flex; gap: 0.375rem; }
+.luck-fx { margin: 0; font-weight: 600; font-size: 1rem; color: var(--ink); }
+.luck-strip .caption { line-height: 1.45; }

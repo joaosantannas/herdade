@@ -94,6 +94,8 @@ export interface GameConfig {
   customBoard?: BoardPreset
   /** Dados do app. Ausente (mesas antigas) = desligados. */
   dice?: DiceConfig
+  /** Baralho de Sorte ou Revés no app: sorteia sem repetir até acabar. Ausente = desligado (escolhe a carta física). */
+  cardDeck?: boolean
 }
 
 export const defaultConfig = (): GameConfig => ({
@@ -114,6 +116,7 @@ export const defaultConfig = (): GameConfig => ({
   requireFullGroupToBuild: true,
   maxPlayers: 6,
   dice: defaultDice(),
+  cardDeck: true,
 })
 
 export function withStock(c: GameConfig, preset: StockPreset): GameConfig {
@@ -123,6 +126,8 @@ export function withStock(c: GameConfig, preset: StockPreset): GameConfig {
 }
 
 export type RollOutcome = 'NORMAL' | 'DOUBLES_AGAIN' | 'THIRD_DOUBLES_JAIL' | 'LEFT_JAIL' | 'STAYED_IN_JAIL'
+/** Última carta tirada do baralho do app (todos veem). */
+export interface CardDraw { seq: number; playerId: string; number: number; dice?: number[]; reshuffled?: boolean; at: number }
 export interface DiceRoll { seq: number; playerId: string; faces: string[]; sum: number | null; doubles: boolean; outcome: RollOutcome; at: number }
 
 export interface JailState { failedAttempts: number }
@@ -246,6 +251,9 @@ export interface GameState {
   series?: { at: number; v: Record<string, number> }[]
   /** Última jogada de dados da mesa (todos veem). */
   lastRoll?: DiceRoll | null
+  /** Baralho do app: cartas já tiradas e cartas guardadas por jogadores (Habeas Corpus, Compra livre). */
+  deck?: { drawn: number[]; held: number[] } | null
+  lastCard?: CardDraw | null
   /** Controle da vez atual: quantas duplas seguidas e se ainda pode jogar. */
   turnDice?: { playerId: string; doublesInRow: number; canRoll: boolean } | null
   winnerId: string | null

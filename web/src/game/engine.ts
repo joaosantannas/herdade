@@ -43,6 +43,7 @@ export type Action =
   | { t: 'declareBankruptcy' }
   /** rand é preenchido pelo aparelho do banqueiro (números de 0 a 1); o que vier de outro aparelho é trocado. */
   | { t: 'rollDice'; rand?: number[] }
+  | { t: 'drawCard'; rand?: number[] }
 
 export class GameError extends Error {}
 const fail = (msg: string): never => { throw new GameError(msg) }
@@ -138,6 +139,7 @@ class Ctx {
       case 'closeAuction': this.closeAuction(); break
       case 'declareBankruptcy': this.declareBankruptcy(); break
       case 'rollDice': this.rollDice(a.rand); break
+      case 'drawCard': this.drawCard(a.rand); break
     }
     return this.s
   }
@@ -294,6 +296,7 @@ class Ctx {
     // 4. Os imóveis que sobrarem voltam ao banco e vão a leilão.
     props = ownedBy(this.s, id)
     for (const o of props) this.setOwnership(null, o.deedId)
+    { const bp = player(this.s, id); this.returnHeld('habeasCorpus', bp.habeasCorpus); this.returnHeld('compraLivre', bp.compraLivre) }
     this.updatePlayer(id, (x) => ({ ...x, balance: 0, bankrupt: true, bankruptRound: this.s.round, recovery: null, jail: null, habeasCorpus: 0, compraLivre: 0 }))
     this.s = {
       ...this.s,
@@ -616,6 +619,39 @@ class Ctx {
     this.payNow(this.actorId, o.ownerId, d.price, 'BUY', `Compra livre de ${d.name}`)
     this.setOwnership({ ...o, ownerId: this.actorId }, deedId)
     this.updatePlayer(this.actorId, (p) => ({ ...p, compraLivre: p.compraLivre - 1 }))
+    this.returnHeld('compraLivre')
+  }
+
+  // ---------- baralho de Sorte ou Revés ----------
+
+  /** Tira uma carta que ainda não saiu nesta partida; quando todas já saíram, embaralha de novo. Vale na hora. */
+  drawCard(rand?: number[]) {
+    const cards = R.board(this.s).cards
+    if (!this.s.config.cardDeck || this.s.config.moneyOnly || cards.length === 0) fail('O baralho de Sorte ou Revés está desligado nesta mesa')
+    if (this.actor.bankrupt) fail('Depois da falência você não tira mais cartas')
+    if (this.s.turnPlayerId && this.s.turnPlayerId !== this.actorId) fail('Não é a sua vez')
+    if (!rand || rand.length < 3) fail('Sorteio inválido')
+    const deck = this.s.deck ?? { drawn: [], held: [] }
+    let drawn = deck.drawn
+    let avail = cards.filter((c) => !drawn.includes(c.number) && !deck.held.includes(c.number))
+    let reshuffled = false
+    if (avail.length === 0) { drawn = []; reshuffled = true; avail = cards.filter((c) => !deck.held.includes(c.number)) }
+    if (avail.length === 0) fail('Todas as cartas estão guardadas com os jogadores')
+    const c = avail[Math.min(avail.length - 1, Math.floor(rand![0] * avail.length))]
+    const keep = c.effect.t === 'habeasCorpus' || c.effect.t === 'compraLivre'
+    const dice = c.effect.t === 'evenOdd' ? [1 + Math.floor(rand![1] * 6), 1 + Math.floor(rand![2] * 6)] : undefined
+    if (reshuffled) this.log(null, null, 0, 'CARD', 'Todas as cartas já saíram: baralho de Sorte ou Revés embaralhado de novo')
+    this.s = { ...this.s,
+      deck: { drawn: keep ? drawn : [...drawn, c.number], held: keep ? [...deck.held, c.number] : deck.held },
+      lastCard: { seq: (this.s.lastCard?.seq ?? 0) + 1, playerId: this.actorId, number: c.number, dice, reshuffled, at: this.now } }
+    this.applyCard(this.actorId, c, dice ? (dice[0] + dice[1]) % 2 === 0 : undefined)
+  }
+  /** Uma carta guardada (Habeas Corpus, Compra livre) foi usada ou perdida: volta ao baralho. */
+  returnHeld(kind: 'habeasCorpus' | 'compraLivre', n = 1) {
+    if (!this.s.deck || n <= 0) return
+    const held = [...this.s.deck.held]
+    for (let k = 0; k < n; k++) { const i = held.findIndex((num) => R.card(this.s, num)?.effect.t === kind); if (i >= 0) held.splice(i, 1) }
+    this.s = { ...this.s, deck: { ...this.s.deck, held } }
   }
 
   // ---------- dados ----------
@@ -666,6 +702,7 @@ class Ctx {
     if (this.actor.habeasCorpus <= 0) fail('Você não tem Habeas Corpus')
     if (!this.actor.jail) fail('Você não está na Detenção')
     this.updatePlayer(this.actorId, (p) => ({ ...p, habeasCorpus: p.habeasCorpus - 1 }))
+    this.returnHeld('habeasCorpus')
     this.leaveJail('Habeas Corpus')
   }
 
