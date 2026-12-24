@@ -1,3 +1,7 @@
+import type React from 'react'
+import { useEffect, useState } from 'react'
+import { useStore } from '../app/store'
+import { playDice } from '../app/sound'
 import { type CardDraw, type GameState, type LuckCard, nameOf } from '../game/model'
 import * as R from '../game/rules'
 import { money } from './kit'
@@ -26,28 +30,52 @@ export function cardEffect(c: LuckCard, dice?: number[]): { text: string; tone?:
 }
 
 /** A carta sorteada, grande, com fio dourado: um momento de cerimônia. */
-export function LuckCardView({ s, draw }: { s: GameState; draw: CardDraw }) {
+export function LuckCardView({ s, draw, style }: { s: GameState; draw: CardDraw; style?: React.CSSProperties }) {
+  const app = useStore()
+  const faces = useRolling(draw)
   const c = R.card(s, draw.number)
   if (!c) return null
   const fx = cardEffect(c, draw.dice)
+  const mine = draw.playerId === app.myId
   return (
-    <section key={draw.seq} className={'luck-card ' + (c.kind === 'REVES' ? 'reves' : 'sorte')} aria-live="polite" aria-label={`${KIND[c.kind]} número ${c.number}`}>
+    <section key={draw.seq} style={style} className={'luck-card ' + (c.kind === 'REVES' ? 'reves' : 'sorte')} aria-live="polite" aria-label={`${KIND[c.kind]} número ${c.number}`}>
       <div className="luck-head"><span className="overline">{KIND[c.kind]}</span><span className="caption">nº {c.number}</span></div>
       <p className="luck-text">{c.text}</p>
-      {draw.dice && <div className="luck-dice">{draw.dice.map((f, i) => <DieFace key={i} spec={D6} face={String(f)} small />)}</div>}
-      <p className={'luck-fx num ' + (fx.tone ?? '')}>{fx.text}</p>
+      {(draw.pending || faces.rolling || draw.dice) && <div className={'luck-dice' + (faces.rolling ? ' rolling' : '')}>{faces.show.map((f, i) => <DieFace key={i} spec={D6} face={String(f)} />)}</div>}
+      {draw.pending || faces.rolling ? <>
+        <p className="caption">{faces.rolling ? 'Rolando…' : mine ? 'Jogue os dados: se der par, você recebe; se der ímpar, paga.' : `Esperando ${nameOf(s, draw.playerId)} jogar os dados.`}</p>
+        {mine && draw.pending && <button data-sound="off" className="btn-primary" disabled={faces.rolling} onClick={() => { faces.start(); playDice(); app.dispatch({ t: 'rollCardDice' }) }}>Jogar dados da carta</button>}
+      </> : <p className={'luck-fx num ' + (fx.tone ?? '')}>{fx.text}</p>}
       {draw.reshuffled && <p className="caption">Todas as cartas já tinham saído: o baralho foi embaralhado de novo.</p>}
     </section>
   )
 }
 
+/** Faces sorteadas só para a animação; o resultado vem do banqueiro. */
+function useRolling(draw: CardDraw) {
+  const [until, setUntil] = useState(0)
+  const [tick, setTick] = useState(0)
+  const rolling = until > 0 && (tick * 70 < 840 || !draw.dice)
+  useEffect(() => {
+    if (!until) return
+    const id = setInterval(() => setTick((k) => k + 1), 70)
+    return () => clearInterval(id)
+  }, [until])
+  useEffect(() => { if (until && !rolling) setUntil(0) }, [rolling, until])
+  const rnd = () => 1 + Math.floor(Math.random() * 6)
+  const show = rolling ? [rnd(), rnd()] : draw.dice ?? [1, 1]
+  return { rolling, show, start: () => { setTick(0); setUntil(1) } }
+}
+
 /** Faixa para a mesa: quem tirou qual carta nesta vez. */
 export function CardStrip({ s }: { s: GameState }) {
+  const app = useStore()
   const d = s.lastCard
   if (!s.config.cardDeck || !d || s.phase !== 'PLAYING' || (s.turnPlayerId && d.playerId !== s.turnPlayerId)) return null
   const c = R.card(s, d.number)
   if (!c) return null
-  const fx = cardEffect(c, d.dice)
+  if (d.playerId === app.myId && c.effect.t === 'evenOdd') return <LuckCardView s={s} draw={d} style={{ margin: '0 0 1rem' }} />
+  const fx = d.pending ? { text: 'jogando os dados…', tone: undefined } : cardEffect(c, d.dice)
   return (
     <div className="dice-strip luck-strip" aria-live="polite">
       <span className="caption" style={{ color: 'var(--ink)' }}>

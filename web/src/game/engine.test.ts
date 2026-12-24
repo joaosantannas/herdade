@@ -391,7 +391,7 @@ describe('baralho de Sorte ou Revés', () => {
     const total = R.board(s).cards.length
     const who = s.turnPlayerId!
     const seen = new Set<number>()
-    for (let i = 0; i < total; i++) { s = draw(s, who, .37); const n = s.lastCard!.number; expect(seen.has(n)).toBe(false); seen.add(n); expect(s.lastCard!.reshuffled).toBe(false) }
+    for (let i = 0; i < total; i++) { s = draw(s, who, .37); if (s.lastCard!.pending) { expect(() => draw(s, who)).toThrow('Jogue os dados'); s = act(s, who, { t: 'rollCardDice', rand: [.1, .5] }); expect(s.lastCard!.dice).toEqual([1, 4]) } const n = s.lastCard!.number; expect(seen.has(n)).toBe(false); seen.add(n); expect(s.lastCard!.reshuffled).toBe(false) }
     expect(seen.size).toBe(total)
     const kept = (s.deck!.held).length
     expect(kept).toBeGreaterThan(0)

@@ -127,7 +127,7 @@ export function withStock(c: GameConfig, preset: StockPreset): GameConfig {
 
 export type RollOutcome = 'NORMAL' | 'DOUBLES_AGAIN' | 'THIRD_DOUBLES_JAIL' | 'LEFT_JAIL' | 'STAYED_IN_JAIL'
 /** Última carta tirada do baralho do app (todos veem). */
-export interface CardDraw { seq: number; playerId: string; number: number; dice?: number[]; reshuffled?: boolean; at: number }
+export interface CardDraw { seq: number; playerId: string; number: number; dice?: number[]; reshuffled?: boolean; at: number; /** Carta de par ou ímpar esperando quem tirou jogar os dados. */ pending?: boolean }
 export interface DiceRoll { seq: number; playerId: string; faces: string[]; sum: number | null; doubles: boolean; outcome: RollOutcome; at: number }
 
 export interface JailState { failedAttempts: number }

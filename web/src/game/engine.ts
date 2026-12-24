@@ -44,6 +44,7 @@ export type Action =
   /** rand é preenchido pelo aparelho do banqueiro (números de 0 a 1); o que vier de outro aparelho é trocado. */
   | { t: 'rollDice'; rand?: number[] }
   | { t: 'drawCard'; rand?: number[] }
+  | { t: 'rollCardDice'; rand?: number[] }
 
 export class GameError extends Error {}
 const fail = (msg: string): never => { throw new GameError(msg) }
@@ -140,6 +141,7 @@ class Ctx {
       case 'declareBankruptcy': this.declareBankruptcy(); break
       case 'rollDice': this.rollDice(a.rand); break
       case 'drawCard': this.drawCard(a.rand); break
+      case 'rollCardDice': this.rollCardDice(a.rand); break
     }
     return this.s
   }
@@ -631,6 +633,7 @@ class Ctx {
     if (this.actor.bankrupt) fail('Depois da falência você não tira mais cartas')
     if (this.s.turnPlayerId && this.s.turnPlayerId !== this.actorId) fail('Não é a sua vez')
     if (!rand || rand.length < 3) fail('Sorteio inválido')
+    if (this.s.lastCard?.pending) fail('Jogue os dados da carta antes de tirar outra')
     const deck = this.s.deck ?? { drawn: [], held: [] }
     let drawn = deck.drawn
     let avail = cards.filter((c) => !drawn.includes(c.number) && !deck.held.includes(c.number))
@@ -639,12 +642,22 @@ class Ctx {
     if (avail.length === 0) fail('Todas as cartas estão guardadas com os jogadores')
     const c = avail[Math.min(avail.length - 1, Math.floor(rand![0] * avail.length))]
     const keep = c.effect.t === 'habeasCorpus' || c.effect.t === 'compraLivre'
-    const dice = c.effect.t === 'evenOdd' ? [1 + Math.floor(rand![1] * 6), 1 + Math.floor(rand![2] * 6)] : undefined
+    const pending = c.effect.t === 'evenOdd'
     if (reshuffled) this.log(null, null, 0, 'CARD', 'Todas as cartas já saíram: baralho de Sorte ou Revés embaralhado de novo')
     this.s = { ...this.s,
       deck: { drawn: keep ? drawn : [...drawn, c.number], held: keep ? [...deck.held, c.number] : deck.held },
-      lastCard: { seq: (this.s.lastCard?.seq ?? 0) + 1, playerId: this.actorId, number: c.number, dice, reshuffled, at: this.now } }
-    this.applyCard(this.actorId, c, dice ? (dice[0] + dice[1]) % 2 === 0 : undefined)
+      lastCard: { seq: (this.s.lastCard?.seq ?? 0) + 1, playerId: this.actorId, number: c.number, reshuffled, at: this.now, pending } }
+    if (!pending) this.applyCard(this.actorId, c)
+  }
+  /** Carta de par ou ímpar: quem tirou joga os dois dados na própria carta; o sorteio é do banqueiro. */
+  rollCardDice(rand?: number[]) {
+    const d = this.s.lastCard ?? fail('Nenhuma carta esperando os dados')
+    if (!d.pending) fail('Nenhuma carta esperando os dados')
+    if (d.playerId !== this.actorId) fail('Só quem tirou a carta joga os dados')
+    if (!rand || rand.length < 2) fail('Jogada inválida')
+    const dice = [1 + Math.floor(rand![0] * 6), 1 + Math.floor(rand![1] * 6)]
+    this.s = { ...this.s, lastCard: { ...d, dice, pending: false } }
+    this.applyCard(this.actorId, R.card(this.s, d.number)!, (dice[0] + dice[1]) % 2 === 0)
   }
   /** Uma carta guardada (Habeas Corpus, Compra livre) foi usada ou perdida: volta ao baralho. */
   returnHeld(kind: 'habeasCorpus' | 'compraLivre', n = 1) {

@@ -85,7 +85,7 @@ export function BankScreen() {
         <OpRow icon={<IDown color="var(--gold)" />} title="Receber pró-labore" sub={`Passou pela casa Início · ${money(s.config.salary)}`} onClick={() => request({ t: 'salary' })} />
         {cards.length > 0 && !s.config.moneyOnly && s.config.cardDeck && (() => { const { left, total } = deckLeft(s); const myTurn = !s.turnPlayerId || s.turnPlayerId === app.myId
           return <OpRow icon={<IDoc color="var(--gold)" />} title="Tirar carta de Sorte ou Revés" sub={myTurn ? (left === 0 ? `Todas as ${total} cartas já saíram: embaralha de novo` : `${left} de ${total} cartas no baralho`) : 'Só na sua vez'} onClick={() => myTurn ? app.dispatch({ t: 'drawCard' }) : app.say('Só dá para tirar carta na sua vez')} /> })()}
-        {s.config.cardDeck && s.lastCard && s.lastCard.playerId === app.myId && s.lastCard.seq > seenSeq && <LuckCardView s={s} draw={s.lastCard} />}
+        {s.config.cardDeck && s.lastCard && s.lastCard.playerId === app.myId && (s.lastCard.seq > seenSeq || s.lastCard.pending) && <LuckCardView s={s} draw={s.lastCard} />}
         {cards.length > 0 && !s.config.moneyOnly && !s.config.cardDeck && <OpRow icon={<IDoc color="var(--gold)" />} title="Carta de Sorte ou Revés" sub="Escolha a carta que você tirou" expanded={open === 'card'} onClick={() => toggle('card')} />}
         {open === 'card' && <CardPicker onPick={request} />}
         {s.config.moneyOnly && s.config.mortgageEnabled && <OpRow icon={<IBank color="var(--gold)" />} title="Hipotecar" sub={`Recebe ${s.config.mortgageReceivePct}% do valor da propriedade`} expanded={open === 'mvalue'} onClick={() => toggle('mvalue')} />}
