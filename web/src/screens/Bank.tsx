@@ -18,8 +18,10 @@ export function describe(s: GameState, op: BankOp): { title: string; detail?: st
       const card = R.card(s, op.number)!
       const e = card.effect
       const v = e.t === 'receive' || e.t === 'goToStartAndReceive' ? e.amount : e.t === 'pay' ? -e.amount
-        : e.t === 'receiveFromEach' ? e.amount * (activePlayers(s).length - 1) : e.t === 'evenOdd' ? (op.evenDice ? e.amount : -e.amount) : null
-      return { title: `${kindName[card.kind]} nº ${card.number}`, detail: card.text + (e.t === 'evenOdd' ? (op.evenDice ? ' · deu par' : ' · deu ímpar') : ''), value: v }
+        : e.t === 'receiveFromEach' ? e.amount * (activePlayers(s).length - 1) : e.t === 'payEach' ? -e.amount * (activePlayers(s).length - 1)
+        : e.t === 'chooseReceive' ? e.amount : e.t === 'choosePay' ? -e.amount : e.t === 'evenOdd' ? (op.evenDice ? e.amount : -e.amount) : null
+      const who = op.targetId ? ' · ' + (e.t === 'chooseReceive' ? 'paga: ' : 'recebe: ') + nameOf(s, op.targetId) : ''
+      return { title: `${kindName[card.kind]} nº ${card.number}`, detail: card.text + (e.t === 'evenOdd' ? (op.evenDice ? ' · deu par' : ' · deu ímpar') : '') + who, value: v }
     }
     case 'buy': { const d = R.deed(s, op.deedId); return { title: `Comprar ${d.name}`, detail: op.viaFreeBuySpace ? 'Casa Compra livre' : R.group(s, d.groupId).name, value: -d.price } }
     case 'build': {
@@ -152,11 +154,17 @@ function CardPicker({ onPick }: { onPick: (op: BankOp) => void }) {
         const d = describe(s, { t: 'card', number: c.number, evenDice: true })
         return (
           <div key={c.number}>
-            <button style={pickRow} onClick={() => (c.effect.t === 'evenOdd' ? setEvenOdd(c.number) : onPick({ t: 'card', number: c.number }))}>
+            <button style={pickRow} onClick={() => (c.effect.t === 'evenOdd' || c.effect.t === 'chooseReceive' || c.effect.t === 'choosePay' ? setEvenOdd(c.number) : onPick({ t: 'card', number: c.number }))}>
               <span style={{ flex: 1 }}>{kindName[c.kind]} nº {c.number} · {c.text}</span>
               {c.effect.t !== 'evenOdd' && d.value != null && <span className={'num ' + (d.value >= 0 ? 'pos' : 'neg')} style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{signed(d.value)}</span>}
             </button>
-            {evenOdd === c.number && (
+            {evenOdd === c.number && (c.effect.t === 'chooseReceive' || c.effect.t === 'choosePay') && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', padding: '0.375rem 1rem' }}>
+                <span className="caption" style={{ width: '100%' }}>{c.effect.t === 'chooseReceive' ? 'Quem paga a você?' : 'Quem recebe de você?'}</span>
+                {activePlayers(s).filter((p) => p.id !== app.myId).map((p) => <button key={p.id} className="btn-secondary" style={{ height: '2.75rem', width: 'auto', padding: '0 1rem' }} onClick={() => onPick({ t: 'card', number: c.number, targetId: p.id })}>{p.name}</button>)}
+              </div>
+            )}
+            {evenOdd === c.number && c.effect.t === 'evenOdd' && (
               <div style={{ display: 'flex', gap: '0.5rem', padding: '0.375rem 1rem' }}>
                 <button className="btn-gold" onClick={() => onPick({ t: 'card', number: c.number, evenDice: true })}>Deu par</button>
                 <button className="btn-secondary" style={{ height: '2.75rem' }} onClick={() => onPick({ t: 'card', number: c.number, evenDice: false })}>Deu ímpar</button>

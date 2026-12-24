@@ -36,6 +36,15 @@ export type CardEffect =
   | { t: 'habeasCorpus' }
   | { t: 'compraLivre' }
   | { t: 'rollAgain' }
+  | { t: 'payEach'; amount: Money }
+  /** Andar casas no tabuleiro físico (negativo volta); o app só registra. */
+  | { t: 'move'; steps: number }
+  /** Fica uma rodada sem jogar: o app pula a vez do jogador. */
+  | { t: 'skipTurn' }
+  /** Escolhe um jogador que paga a você. */
+  | { t: 'chooseReceive'; amount: Money }
+  /** Escolhe um jogador para receber de você. */
+  | { t: 'choosePay'; amount: Money }
 export interface LuckCard { number: number; kind: CardKind; text: string; effect: CardEffect }
 
 export interface BoardPreset {
@@ -127,7 +136,7 @@ export function withStock(c: GameConfig, preset: StockPreset): GameConfig {
 
 export type RollOutcome = 'NORMAL' | 'DOUBLES_AGAIN' | 'THIRD_DOUBLES_JAIL' | 'LEFT_JAIL' | 'STAYED_IN_JAIL'
 /** Última carta tirada do baralho do app (todos veem). */
-export interface CardDraw { seq: number; playerId: string; number: number; dice?: number[]; reshuffled?: boolean; at: number; /** Carta de par ou ímpar esperando quem tirou jogar os dados. */ pending?: boolean }
+export interface CardDraw { seq: number; playerId: string; number: number; dice?: number[]; reshuffled?: boolean; at: number; targetId?: string; /** Carta de par ou ímpar esperando quem tirou jogar os dados. */ pending?: boolean }
 export interface DiceRoll { seq: number; playerId: string; faces: string[]; sum: number | null; doubles: boolean; outcome: RollOutcome; at: number }
 
 export interface JailState { failedAttempts: number }
@@ -136,6 +145,8 @@ export interface Recovery { debts: Debt[]; turnEndsLeft: number }
 export const recoveryTotal = (r: Recovery) => r.debts.reduce((a, d) => a + d.amount, 0)
 
 export interface Player {
+  /** Vezes que o jogador vai perder (carta "fique uma rodada sem jogar"). */
+  skipTurns?: number
   id: string
   name: string
   colorIndex: number
@@ -169,7 +180,7 @@ export interface Txn {
 export type RequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
 export type BankOp =
   | { t: 'salary' }
-  | { t: 'card'; number: number; evenDice?: boolean }
+  | { t: 'card'; number: number; evenDice?: boolean; targetId?: string }
   | { t: 'buy'; deedId: string; viaFreeBuySpace?: boolean }
   | { t: 'build'; deedId: string; viaBuilderSpace?: boolean }
   | { t: 'sellBuilding'; deedId: string }

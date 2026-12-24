@@ -2,7 +2,7 @@ import type React from 'react'
 import { useEffect, useState } from 'react'
 import { useStore } from '../app/store'
 import { playDice } from '../app/sound'
-import { type CardDraw, type GameState, type LuckCard, nameOf } from '../game/model'
+import { type CardDraw, type GameState, type LuckCard, activePlayers, nameOf } from '../game/model'
 import * as R from '../game/rules'
 import { money } from './kit'
 import { DieFace } from './Dice'
@@ -11,7 +11,7 @@ const KIND = { SORTE: 'Sorte', REVES: 'Revés', SORTE_OU_REVES: 'Sorte ou Revés
 const D6 = { kind: 'num', sides: 6 } as const
 
 /** O que a carta fez, em uma linha: valor com sinal, ou a ação. */
-export function cardEffect(c: LuckCard, dice?: number[]): { text: string; tone?: 'pos' | 'neg' } {
+export function cardEffect(c: LuckCard, dice?: number[], target?: string): { text: string; tone?: 'pos' | 'neg' } {
   const e = c.effect
   switch (e.t) {
     case 'receive': return { text: '+ ' + money(e.amount), tone: 'pos' }
@@ -26,6 +26,11 @@ export function cardEffect(c: LuckCard, dice?: number[]): { text: string; tone?:
     case 'habeasCorpus': return { text: 'Guarde: Habeas Corpus' }
     case 'compraLivre': return { text: 'Guarde: Compra livre' }
     case 'rollAgain': return { text: 'Jogue os dados de novo' }
+    case 'payEach': return { text: '− ' + money(e.amount) + ' para cada jogador', tone: 'neg' }
+    case 'move': return { text: (e.steps > 0 ? 'Avance ' : 'Volte ') + Math.abs(e.steps) + ' casas no tabuleiro' }
+    case 'skipTurn': return { text: 'Fique uma rodada sem jogar', tone: 'neg' }
+    case 'chooseReceive': return target ? { text: target + ' pagou + ' + money(e.amount), tone: 'pos' } : { text: 'Escolha quem paga ' + money(e.amount) }
+    case 'choosePay': return target ? { text: '− ' + money(e.amount) + ' para ' + target, tone: 'neg' } : { text: 'Escolha quem recebe ' + money(e.amount) }
   }
 }
 
@@ -35,14 +40,20 @@ export function LuckCardView({ s, draw, style }: { s: GameState; draw: CardDraw;
   const faces = useRolling(draw)
   const c = R.card(s, draw.number)
   if (!c) return null
-  const fx = cardEffect(c, draw.dice)
+  const fx = cardEffect(c, draw.dice, draw.targetId ? nameOf(s, draw.targetId) : undefined)
   const mine = draw.playerId === app.myId
+  const isDice = c.effect.t === 'evenOdd'
+  const isChoose = c.effect.t === 'chooseReceive' || c.effect.t === 'choosePay'
+  const others = activePlayers(s).filter((p) => p.id !== draw.playerId)
   return (
     <section key={draw.seq} style={style} className={'luck-card ' + (c.kind === 'REVES' ? 'reves' : 'sorte')} aria-live="polite" aria-label={`${KIND[c.kind]} número ${c.number}`}>
       <div className="luck-head"><span className="overline">{KIND[c.kind]}</span><span className="caption">nº {c.number}</span></div>
       <p className="luck-text">{c.text}</p>
-      {(draw.pending || faces.rolling || draw.dice) && <div className={'luck-dice' + (faces.rolling ? ' rolling' : '')}>{faces.show.map((f, i) => <DieFace key={i} spec={D6} face={String(f)} />)}</div>}
-      {draw.pending || faces.rolling ? <>
+      {isChoose && draw.pending ? <>
+        <p className="caption">{mine ? (c.effect.t === 'chooseReceive' ? 'Escolha quem vai pagar a você:' : 'Escolha quem vai receber de você:') : `Esperando ${nameOf(s, draw.playerId)} escolher um jogador.`}</p>
+        {mine && <div className="luck-choose">{others.map((p) => <button key={p.id} className="btn-secondary" onClick={() => app.dispatch({ t: 'chooseCardPlayer', targetId: p.id })}>{p.name}</button>)}</div>}
+      </> : isDice && (draw.pending || faces.rolling || draw.dice) && <div className={'luck-dice' + (faces.rolling ? ' rolling' : '')}>{faces.show.map((f, i) => <DieFace key={i} spec={D6} face={String(f)} />)}</div>}
+      {isChoose && draw.pending ? null : (isDice && (draw.pending || faces.rolling)) ? <>
         <p className="caption">{faces.rolling ? 'Rolando…' : mine ? 'Jogue os dados: se der par, você recebe; se der ímpar, paga.' : `Esperando ${nameOf(s, draw.playerId)} jogar os dados.`}</p>
         {mine && draw.pending && <button data-sound="off" className="btn-primary" disabled={faces.rolling} onClick={() => { faces.start(); playDice(); app.dispatch({ t: 'rollCardDice' }) }}>Jogar dados da carta</button>}
       </> : <p className={'luck-fx num ' + (fx.tone ?? '')}>{fx.text}</p>}
@@ -74,8 +85,8 @@ export function CardStrip({ s }: { s: GameState }) {
   if (!s.config.cardDeck || !d || s.phase !== 'PLAYING' || (s.turnPlayerId && d.playerId !== s.turnPlayerId)) return null
   const c = R.card(s, d.number)
   if (!c) return null
-  if (d.playerId === app.myId && c.effect.t === 'evenOdd') return <LuckCardView s={s} draw={d} style={{ margin: '0 0 1rem' }} />
-  const fx = d.pending ? { text: 'jogando os dados…', tone: undefined } : cardEffect(c, d.dice)
+  if (d.playerId === app.myId && (c.effect.t === 'evenOdd' || c.effect.t === 'chooseReceive' || c.effect.t === 'choosePay')) return <LuckCardView s={s} draw={d} style={{ margin: '0 0 1rem' }} />
+  const fx = d.pending ? { text: c.effect.t === 'evenOdd' ? 'jogando os dados…' : 'escolhendo um jogador…', tone: undefined } : cardEffect(c, d.dice, d.targetId ? nameOf(s, d.targetId) : undefined)
   return (
     <div className="dice-strip luck-strip" aria-live="polite">
       <span className="caption" style={{ color: 'var(--ink)' }}>

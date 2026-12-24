@@ -591,6 +591,8 @@ select.mini-input { font: inherit; font-size: 0.875rem; }
 .luck-text { margin: 0; font-family: var(--display); font-weight: 500; font-size: 1.625rem; line-height: 1.2; color: var(--ink); }
 .luck-dice { display: flex; gap: 0.5rem; }
 .luck-card .btn-primary { margin-top: 0.25rem; }
+.luck-choose { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.5rem; }
+.luck-choose .btn-secondary { height: 2.75rem; }
 .panel-col .luck-card, .screen > .luck-card { margin: 0 0 1rem; }
 .luck-fx { margin: 0; font-weight: 600; font-size: 1rem; color: var(--ink); }
 .luck-strip .caption { line-height: 1.45; }

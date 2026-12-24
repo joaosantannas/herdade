@@ -1258,6 +1258,775 @@ export const biJunior: BoardPreset = {
     "t": "receive",
     "amount": 100000
    }
+  },
+  {
+   "number": 33,
+   "kind": "SORTE",
+   "text": "Sua empresa fechou um contrato de fornecimento com uma grande rede de supermercados.",
+   "effect": {
+    "t": "receive",
+    "amount": 80000
+   }
+  },
+  {
+   "number": 34,
+   "kind": "REVES",
+   "text": "Um processo trabalhista foi movido contra sua empresa. Você precisou pagar uma indenização.",
+   "effect": {
+    "t": "pay",
+    "amount": 35000
+   }
+  },
+  {
+   "number": 35,
+   "kind": "SORTE",
+   "text": "Você vendeu um terreno que estava parado há anos e conseguiu um ótimo lucro.",
+   "effect": {
+    "t": "receive",
+    "amount": 60000
+   }
+  },
+  {
+   "number": 36,
+   "kind": "REVES",
+   "text": "Uma tubulação estourou em sua propriedade e causou grandes prejuízos.",
+   "effect": {
+    "t": "pay",
+    "amount": 45000
+   }
+  },
+  {
+   "number": 37,
+   "kind": "SORTE",
+   "text": "Você ganhou uma ação judicial e recebeu uma indenização inesperada.",
+   "effect": {
+    "t": "receive",
+    "amount": 120000
+   }
+  },
+  {
+   "number": 38,
+   "kind": "REVES",
+   "text": "Seu carro sofreu uma pane e precisou passar por uma manutenção completa.",
+   "effect": {
+    "t": "pay",
+    "amount": 30000
+   }
+  },
+  {
+   "number": 39,
+   "kind": "SORTE",
+   "text": "Você criou um produto inovador e recebeu royalties pela sua comercialização.",
+   "effect": {
+    "t": "receive",
+    "amount": 50000
+   }
+  },
+  {
+   "number": 40,
+   "kind": "REVES",
+   "text": "Uma obra pública prejudicou o acesso ao seu estabelecimento, causando grandes perdas.",
+   "effect": {
+    "t": "pay",
+    "amount": 70000
+   }
+  },
+  {
+   "number": 41,
+   "kind": "SORTE",
+   "text": "Você recebeu uma proposta irrecusável para vender parte de sua empresa.",
+   "effect": {
+    "t": "receive",
+    "amount": 90000
+   }
+  },
+  {
+   "number": 42,
+   "kind": "REVES",
+   "text": "Você perdeu uma ação judicial por descumprimento de contrato.",
+   "effect": {
+    "t": "pay",
+    "amount": 25000
+   }
+  },
+  {
+   "number": 43,
+   "kind": "SORTE",
+   "text": "Um antigo investimento começou a render muito mais do que o esperado.",
+   "effect": {
+    "t": "receive",
+    "amount": 40000
+   }
+  },
+  {
+   "number": 44,
+   "kind": "REVES",
+   "text": "Uma carga de mercadorias foi danificada durante o transporte.",
+   "effect": {
+    "t": "pay",
+    "amount": 55000
+   }
+  },
+  {
+   "number": 45,
+   "kind": "SORTE",
+   "text": "Sua empresa foi escolhida para fornecer serviços a uma importante instituição.",
+   "effect": {
+    "t": "receive",
+    "amount": 100000
+   }
+  },
+  {
+   "number": 46,
+   "kind": "REVES",
+   "text": "Você esqueceu de renovar uma licença e recebeu uma multa administrativa.",
+   "effect": {
+    "t": "pay",
+    "amount": 20000
+   }
+  },
+  {
+   "number": 47,
+   "kind": "SORTE",
+   "text": "Um imóvel seu foi valorizado após a construção de um novo centro comercial na região.",
+   "effect": {
+    "t": "receive",
+    "amount": 75000
+   }
+  },
+  {
+   "number": 48,
+   "kind": "REVES",
+   "text": "Uma fraude financeira atingiu sua empresa. Você conseguiu recuperar apenas parte do dinheiro.",
+   "effect": {
+    "t": "pay",
+    "amount": 65000
+   }
+  },
+  {
+   "number": 49,
+   "kind": "SORTE",
+   "text": "Você ganhou um concurso empresarial e recebeu um prêmio em dinheiro.",
+   "effect": {
+    "t": "receive",
+    "amount": 30000
+   }
+  },
+  {
+   "number": 50,
+   "kind": "REVES",
+   "text": "Um fornecedor importante encerrou suas atividades e você teve despesas extras para substituí-lo.",
+   "effect": {
+    "t": "pay",
+    "amount": 40000
+   }
+  },
+  {
+   "number": 51,
+   "kind": "SORTE",
+   "text": "Você vendeu uma participação em uma empresa que teve uma valorização extraordinária.",
+   "effect": {
+    "t": "receive",
+    "amount": 150000
+   }
+  },
+  {
+   "number": 52,
+   "kind": "REVES",
+   "text": "Uma fiscalização encontrou irregularidades em sua empresa. Você precisou pagar multas e regularizar a situação.",
+   "effect": {
+    "t": "pay",
+    "amount": 85000
+   }
+  },
+  {
+   "number": 53,
+   "kind": "SORTE",
+   "text": "Você alugou um imóvel que estava desocupado e recebeu o pagamento antecipado de vários meses.",
+   "effect": {
+    "t": "receive",
+    "amount": 25000
+   }
+  },
+  {
+   "number": 54,
+   "kind": "REVES",
+   "text": "Uma campanha publicitária mal planejada gerou prejuízos e não trouxe os resultados esperados.",
+   "effect": {
+    "t": "pay",
+    "amount": 50000
+   }
+  },
+  {
+   "number": 55,
+   "kind": "SORTE",
+   "text": "Você recebeu uma proposta de compra por sua rede de estabelecimentos e decidiu aceitar.",
+   "effect": {
+    "t": "receive",
+    "amount": 200000
+   }
+  },
+  {
+   "number": 56,
+   "kind": "REVES",
+   "text": "Uma crise no setor em que você atua provocou uma queda expressiva no faturamento da sua empresa.",
+   "effect": {
+    "t": "pay",
+    "amount": 100000
+   }
+  },
+  {
+   "number": 57,
+   "kind": "SORTE",
+   "text": "Você encontrou um comprador interessado em adquirir equipamentos antigos da sua empresa.",
+   "effect": {
+    "t": "receive",
+    "amount": 15000
+   }
+  },
+  {
+   "number": 58,
+   "kind": "REVES",
+   "text": "Você perdeu um prazo importante e precisou pagar juros e encargos por atraso.",
+   "effect": {
+    "t": "pay",
+    "amount": 15000
+   }
+  },
+  {
+   "number": 59,
+   "kind": "SORTE",
+   "text": "Seu projeto foi aprovado em um programa de incentivo ao empreendedorismo.",
+   "effect": {
+    "t": "receive",
+    "amount": 65000
+   }
+  },
+  {
+   "number": 60,
+   "kind": "REVES",
+   "text": "Uma parceria comercial não deu certo e você precisou arcar com os custos do encerramento do contrato.",
+   "effect": {
+    "t": "pay",
+    "amount": 75000
+   }
+  },
+  {
+   "number": 61,
+   "kind": "SORTE",
+   "text": "Você recebeu uma promoção e decidiu comemorar! Avance três casas.",
+   "effect": {
+    "t": "move",
+    "steps": 3
+   }
+  },
+  {
+   "number": 62,
+   "kind": "REVES",
+   "text": "Você entrou no caminho errado durante uma viagem. Volte três casas.",
+   "effect": {
+    "t": "move",
+    "steps": -3
+   }
+  },
+  {
+   "number": 63,
+   "kind": "SORTE",
+   "text": "Você organizou um evento de sucesso! Receba 10.000 de cada jogador.",
+   "effect": {
+    "t": "receiveFromEach",
+    "amount": 10000
+   }
+  },
+  {
+   "number": 64,
+   "kind": "REVES",
+   "text": "Você perdeu uma aposta entre amigos. Pague 10.000 a cada jogador.",
+   "effect": {
+    "t": "payEach",
+    "amount": 10000
+   }
+  },
+  {
+   "number": 65,
+   "kind": "SORTE",
+   "text": "Você encontrou uma oportunidade de negócio imperdível. Jogue os dados novamente.",
+   "effect": {
+    "t": "rollAgain"
+   }
+  },
+  {
+   "number": 66,
+   "kind": "REVES",
+   "text": "Você precisou viajar às pressas para resolver um problema. Fique uma rodada sem jogar.",
+   "effect": {
+    "t": "skipTurn"
+   }
+  },
+  {
+   "number": 67,
+   "kind": "SORTE",
+   "text": "Você recebeu um prêmio de reconhecimento profissional.",
+   "effect": {
+    "t": "receive",
+    "amount": 50000
+   }
+  },
+  {
+   "number": 68,
+   "kind": "REVES",
+   "text": "Você foi flagrado cometendo uma infração grave. Vá diretamente para a Detenção.",
+   "effect": {
+    "t": "goToJail"
+   }
+  },
+  {
+   "number": 69,
+   "kind": "SORTE",
+   "text": "Sua empresa recebeu um bônus por atingir todas as metas anuais.",
+   "effect": {
+    "t": "receive",
+    "amount": 45000
+   }
+  },
+  {
+   "number": 70,
+   "kind": "REVES",
+   "text": "Uma máquina industrial apresentou defeito e precisou ser substituída.",
+   "effect": {
+    "t": "pay",
+    "amount": 60000
+   }
+  },
+  {
+   "number": 71,
+   "kind": "SORTE",
+   "text": "Você ganhou um processo contra uma empresa que utilizava sua marca indevidamente.",
+   "effect": {
+    "t": "receive",
+    "amount": 85000
+   }
+  },
+  {
+   "number": 72,
+   "kind": "REVES",
+   "text": "Você precisou contratar uma equipe especializada para reparar danos em seu estabelecimento.",
+   "effect": {
+    "t": "pay",
+    "amount": 30000
+   }
+  },
+  {
+   "number": 73,
+   "kind": "SORTE",
+   "text": "Um investidor decidiu financiar a expansão da sua empresa.",
+   "effect": {
+    "t": "receive",
+    "amount": 110000
+   }
+  },
+  {
+   "number": 74,
+   "kind": "REVES",
+   "text": "Seu estoque ficou ultrapassado e precisou ser vendido com grandes descontos.",
+   "effect": {
+    "t": "pay",
+    "amount": 45000
+   }
+  },
+  {
+   "number": 75,
+   "kind": "SORTE",
+   "text": "Você recebeu uma restituição de impostos maior do que esperava.",
+   "effect": {
+    "t": "receive",
+    "amount": 25000
+   }
+  },
+  {
+   "number": 76,
+   "kind": "REVES",
+   "text": "Um incêndio atingiu parte de seu galpão e destruiu mercadorias.",
+   "effect": {
+    "t": "pay",
+    "amount": 80000
+   }
+  },
+  {
+   "number": 77,
+   "kind": "SORTE",
+   "text": "Sua empresa conquistou um importante cliente internacional.",
+   "effect": {
+    "t": "receive",
+    "amount": 70000
+   }
+  },
+  {
+   "number": 78,
+   "kind": "REVES",
+   "text": "Você foi multado por estacionar em local proibido.",
+   "effect": {
+    "t": "pay",
+    "amount": 20000
+   }
+  },
+  {
+   "number": 79,
+   "kind": "SORTE",
+   "text": "Uma patente registrada por você começou a gerar lucros expressivos.",
+   "effect": {
+    "t": "receive",
+    "amount": 95000
+   }
+  },
+  {
+   "number": 80,
+   "kind": "REVES",
+   "text": "Uma greve no setor de transportes atrasou suas entregas e causou prejuízos.",
+   "effect": {
+    "t": "pay",
+    "amount": 55000
+   }
+  },
+  {
+   "number": 81,
+   "kind": "SORTE",
+   "text": "Você participou de um programa de televisão e ganhou um prêmio.",
+   "effect": {
+    "t": "receive",
+    "amount": 35000
+   }
+  },
+  {
+   "number": 82,
+   "kind": "REVES",
+   "text": "Uma infiltração comprometeu a estrutura de um imóvel seu.",
+   "effect": {
+    "t": "pay",
+    "amount": 40000
+   }
+  },
+  {
+   "number": 83,
+   "kind": "SORTE",
+   "text": "Você fechou uma parceria exclusiva com uma grande multinacional.",
+   "effect": {
+    "t": "receive",
+    "amount": 130000
+   }
+  },
+  {
+   "number": 84,
+   "kind": "REVES",
+   "text": "Seu principal cliente cancelou um contrato de longo prazo inesperadamente.",
+   "effect": {
+    "t": "pay",
+    "amount": 90000
+   }
+  },
+  {
+   "number": 85,
+   "kind": "SORTE",
+   "text": "Você recebeu uma herança de um parente distante.",
+   "effect": {
+    "t": "receive",
+    "amount": 55000
+   }
+  },
+  {
+   "number": 86,
+   "kind": "REVES",
+   "text": "Você perdeu uma bagagem durante uma viagem e precisou comprar novos pertences.",
+   "effect": {
+    "t": "pay",
+    "amount": 25000
+   }
+  },
+  {
+   "number": 87,
+   "kind": "SORTE",
+   "text": "Uma startup na qual você investiu foi comprada por uma grande empresa.",
+   "effect": {
+    "t": "receive",
+    "amount": 160000
+   }
+  },
+  {
+   "number": 88,
+   "kind": "REVES",
+   "text": "Uma falha no sistema de segurança permitiu que dados da sua empresa fossem roubados.",
+   "effect": {
+    "t": "pay",
+    "amount": 65000
+   }
+  },
+  {
+   "number": 89,
+   "kind": "SORTE",
+   "text": "Você vendeu uma coleção antiga por um valor muito acima do esperado.",
+   "effect": {
+    "t": "receive",
+    "amount": 20000
+   }
+  },
+  {
+   "number": 90,
+   "kind": "REVES",
+   "text": "Você precisou cancelar uma viagem de negócios e perdeu parte do valor pago.",
+   "effect": {
+    "t": "pay",
+    "amount": 35000
+   }
+  },
+  {
+   "number": 91,
+   "kind": "SORTE",
+   "text": "Seu restaurante recebeu um prêmio de melhor estabelecimento da região.",
+   "effect": {
+    "t": "receive",
+    "amount": 75000
+   }
+  },
+  {
+   "number": 92,
+   "kind": "REVES",
+   "text": "Uma grande encomenda foi cancelada depois que você já havia iniciado a produção.",
+   "effect": {
+    "t": "pay",
+    "amount": 120000
+   }
+  },
+  {
+   "number": 93,
+   "kind": "SORTE",
+   "text": "Você conseguiu renegociar uma dívida e economizou bastante dinheiro.",
+   "effect": {
+    "t": "receive",
+    "amount": 40000
+   }
+  },
+  {
+   "number": 94,
+   "kind": "REVES",
+   "text": "Uma reforma em seu imóvel custou muito mais do que o orçamento inicial.",
+   "effect": {
+    "t": "pay",
+    "amount": 50000
+   }
+  },
+  {
+   "number": 95,
+   "kind": "SORTE",
+   "text": "Sua empresa conseguiu um contrato exclusivo para distribuir uma nova marca.",
+   "effect": {
+    "t": "receive",
+    "amount": 100000
+   }
+  },
+  {
+   "number": 96,
+   "kind": "REVES",
+   "text": "Uma enchente atingiu sua propriedade e danificou diversos equipamentos.",
+   "effect": {
+    "t": "pay",
+    "amount": 70000
+   }
+  },
+  {
+   "number": 97,
+   "kind": "SORTE",
+   "text": "Você ganhou um sorteio de uma associação comercial.",
+   "effect": {
+    "t": "receive",
+    "amount": 30000
+   }
+  },
+  {
+   "number": 98,
+   "kind": "REVES",
+   "text": "Você perdeu o celular durante um evento e precisou comprar outro.",
+   "effect": {
+    "t": "pay",
+    "amount": 15000
+   }
+  },
+  {
+   "number": 99,
+   "kind": "SORTE",
+   "text": "Você vendeu uma propriedade comercial por um preço recorde.",
+   "effect": {
+    "t": "receive",
+    "amount": 180000
+   }
+  },
+  {
+   "number": 100,
+   "kind": "REVES",
+   "text": "Uma investigação revelou problemas contábeis e sua empresa teve despesas inesperadas.",
+   "effect": {
+    "t": "pay",
+    "amount": 100000
+   }
+  },
+  {
+   "number": 101,
+   "kind": "SORTE",
+   "text": "Você desenvolveu um aplicativo que se tornou um sucesso comercial.",
+   "effect": {
+    "t": "receive",
+    "amount": 65000
+   }
+  },
+  {
+   "number": 102,
+   "kind": "REVES",
+   "text": "O aumento inesperado no preço da energia elevou significativamente seus custos.",
+   "effect": {
+    "t": "pay",
+    "amount": 40000
+   }
+  },
+  {
+   "number": 103,
+   "kind": "SORTE",
+   "text": "Você ganhou uma licitação para prestar serviços ao governo.",
+   "effect": {
+    "t": "receive",
+    "amount": 90000
+   }
+  },
+  {
+   "number": 104,
+   "kind": "REVES",
+   "text": "Uma mercadoria importada ficou retida e gerou custos adicionais de armazenagem.",
+   "effect": {
+    "t": "pay",
+    "amount": 75000
+   }
+  },
+  {
+   "number": 105,
+   "kind": "SORTE",
+   "text": "Você recebeu uma bonificação por indicar um novo parceiro comercial.",
+   "effect": {
+    "t": "receive",
+    "amount": 50000
+   }
+  },
+  {
+   "number": 106,
+   "kind": "REVES",
+   "text": "Um equipamento alugado foi danificado enquanto estava sob sua responsabilidade.",
+   "effect": {
+    "t": "pay",
+    "amount": 30000
+   }
+  },
+  {
+   "number": 107,
+   "kind": "SORTE",
+   "text": "Sua empresa abriu uma filial em outra cidade e recebeu um incentivo financeiro.",
+   "effect": {
+    "t": "receive",
+    "amount": 140000
+   }
+  },
+  {
+   "number": 108,
+   "kind": "REVES",
+   "text": "Uma mudança na legislação exigiu adaptações caras em suas instalações.",
+   "effect": {
+    "t": "pay",
+    "amount": 85000
+   }
+  },
+  {
+   "number": 109,
+   "kind": "SORTE",
+   "text": "Você prestou um serviço de consultoria para os outros jogadores. Receba 15.000 de cada um.",
+   "effect": {
+    "t": "receiveFromEach",
+    "amount": 15000
+   }
+  },
+  {
+   "number": 110,
+   "kind": "REVES",
+   "text": "Você organizou uma festa e ficou responsável pela conta. Pague 10.000 a cada jogador.",
+   "effect": {
+    "t": "payEach",
+    "amount": 10000
+   }
+  },
+  {
+   "number": 111,
+   "kind": "SORTE",
+   "text": "Um parceiro lhe deve um favor. Escolha um jogador para lhe pagar 30.000.",
+   "effect": {
+    "t": "chooseReceive",
+    "amount": 30000
+   }
+  },
+  {
+   "number": 112,
+   "kind": "REVES",
+   "text": "Você perdeu uma negociação. Escolha um jogador para receber 25.000 seus.",
+   "effect": {
+    "t": "choosePay",
+    "amount": 25000
+   }
+  },
+  {
+   "number": 113,
+   "kind": "SORTE",
+   "text": "Você encontrou uma oportunidade única. Jogue os dados novamente.",
+   "effect": {
+    "t": "rollAgain"
+   }
+  },
+  {
+   "number": 114,
+   "kind": "REVES",
+   "text": "Você se perdeu durante uma viagem de negócios. Volte cinco casas.",
+   "effect": {
+    "t": "move",
+    "steps": -5
+   }
+  },
+  {
+   "number": 115,
+   "kind": "SORTE",
+   "text": "Seu negócio foi um sucesso e você ganhou reconhecimento. Avance quatro casas.",
+   "effect": {
+    "t": "move",
+    "steps": 4
+   }
+  },
+  {
+   "number": 116,
+   "kind": "REVES",
+   "text": "Você precisou resolver uma emergência profissional. Fique uma rodada sem jogar.",
+   "effect": {
+    "t": "skipTurn"
+   }
+  },
+  {
+   "number": 117,
+   "kind": "SORTE",
+   "text": "Você recebeu um prêmio de empreendedorismo.",
+   "effect": {
+    "t": "receive",
+    "amount": 100000
+   }
+  },
+  {
+   "number": 118,
+   "kind": "REVES",
+   "text": "Você esqueceu de pagar diversos compromissos financeiros. Pague 100.000.",
+   "effect": {
+    "t": "pay",
+    "amount": 100000
+   }
   }
  ],
  "startMoney": 2558000,

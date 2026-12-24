@@ -45,6 +45,7 @@ export type Action =
   | { t: 'rollDice'; rand?: number[] }
   | { t: 'drawCard'; rand?: number[] }
   | { t: 'rollCardDice'; rand?: number[] }
+  | { t: 'chooseCardPlayer'; targetId: string }
 
 export class GameError extends Error {}
 const fail = (msg: string): never => { throw new GameError(msg) }
@@ -142,6 +143,7 @@ class Ctx {
       case 'rollDice': this.rollDice(a.rand); break
       case 'drawCard': this.drawCard(a.rand); break
       case 'rollCardDice': this.rollCardDice(a.rand); break
+      case 'chooseCardPlayer': this.chooseCardPlayer(a.targetId); break
     }
     return this.s
   }
@@ -230,10 +232,18 @@ class Ctx {
     const idx = order.findIndex((p) => p.id === who)
     let next = idx
     let wrapped = false
-    do {
+    for (let guard = 0; guard < order.length * 4; guard++) {
       next = (next + 1) % order.length
       if (next === 0) wrapped = true
-    } while (order[next].bankrupt && next !== idx)
+      const cand = order[next]
+      if (cand.bankrupt && next !== idx) continue
+      if ((cand.skipTurns ?? 0) > 0 && next !== idx) {
+        this.updatePlayer(cand.id, (p) => ({ ...p, skipTurns: (p.skipTurns ?? 1) - 1 }))
+        this.log(null, cand.id, 0, 'CARD', 'Perdeu a vez (carta de Sorte ou Revés)')
+        continue
+      }
+      break
+    }
     this.s = { ...this.s, turnPlayerId: order[next].id, round: wrapped ? this.s.round + 1 : this.s.round, turnDice: null }
     if (wrapped) this.duePromissories()
   }
@@ -403,6 +413,7 @@ class Ctx {
       case 'card': {
         const c = R.card(this.s, op.number) ?? fail('Carta não encontrada')
         if (c.effect.t === 'evenOdd' && op.evenDice == null) fail('Informe se a soma dos dados foi par ou ímpar')
+        if ((c.effect.t === 'chooseReceive' || c.effect.t === 'choosePay') && !activePlayers(this.s).some((x) => x.id === op.targetId && x.id !== playerId)) fail('Escolha outro jogador da mesa')
         return
       }
       case 'buy':
@@ -438,7 +449,7 @@ class Ctx {
     const cfg = this.s.config
     switch (op.t) {
       case 'salary': this.pay(BANK_ID, playerId, cfg.salary, 'SALARY', 'Pró-labore'); return
-      case 'card': this.applyCard(playerId, R.card(this.s, op.number)!, op.evenDice); return
+      case 'card': this.applyCard(playerId, R.card(this.s, op.number)!, op.evenDice, op.targetId); return
       case 'buy': {
         const d = R.deed(this.s, op.deedId)
         this.payNow(playerId, BANK_ID, d.price, 'BUY', `Adquiriu ${d.name}` + (op.viaFreeBuySpace ? ' · Compra livre' : ''))
@@ -495,7 +506,7 @@ class Ctx {
     }
   }
 
-  applyCard(playerId: string, c: LuckCard, evenDice?: boolean) {
+  applyCard(playerId: string, c: LuckCard, evenDice?: boolean, targetId?: string) {
     const label = { SORTE: 'Sorte', REVES: 'Revés', SORTE_OU_REVES: 'Sorte ou Revés' }[c.kind] + ` nº ${c.number}`
     const e = c.effect
     switch (e.t) {
@@ -509,7 +520,7 @@ class Ctx {
         if (evenDice) this.pay(BANK_ID, playerId, e.amount, 'CARD', `${label} · par`)
         else this.pay(playerId, BANK_ID, e.amount, 'CARD', `${label} · ímpar`)
         return
-      case 'goToJail': this.goToJail(playerId, label); return
+      case 'goToJail': if (player(this.s, playerId).jail) this.log(null, playerId, 0, 'CARD', `${label} · já estava na Detenção`); else this.goToJail(playerId, label); return
       case 'habeasCorpus':
         this.updatePlayer(playerId, (p) => ({ ...p, habeasCorpus: p.habeasCorpus + 1 }))
         this.log(BANK_ID, playerId, 0, 'CARD', `${label} · Habeas Corpus`)
@@ -519,6 +530,20 @@ class Ctx {
         this.log(BANK_ID, playerId, 0, 'CARD', `${label} · Compra livre`)
         return
       case 'rollAgain': this.log(null, playerId, 0, 'CARD', `${label} · jogue de novo`); return
+      case 'payEach':
+        for (const p of activePlayers(this.s).filter((x) => x.id !== playerId)) this.pay(playerId, p.id, e.amount, 'CARD', label)
+        return
+      case 'move': this.log(null, playerId, 0, 'CARD', `${label} · ${e.steps > 0 ? 'avance' : 'volte'} ${Math.abs(e.steps)} casas`); return
+      case 'skipTurn':
+        this.updatePlayer(playerId, (p) => ({ ...p, skipTurns: (p.skipTurns ?? 0) + 1 }))
+        this.log(null, playerId, 0, 'CARD', `${label} · fica uma rodada sem jogar`)
+        return
+      case 'chooseReceive': case 'choosePay': {
+        const t = activePlayers(this.s).find((x) => x.id === targetId && x.id !== playerId) ?? fail('Escolha outro jogador da mesa')
+        if (e.t === 'chooseReceive') this.pay(t.id, playerId, e.amount, 'CARD', label)
+        else this.pay(playerId, t.id, e.amount, 'CARD', label)
+        return
+      }
     }
   }
 
@@ -642,22 +667,34 @@ class Ctx {
     if (avail.length === 0) fail('Todas as cartas estão guardadas com os jogadores')
     const c = avail[Math.min(avail.length - 1, Math.floor(rand![0] * avail.length))]
     const keep = c.effect.t === 'habeasCorpus' || c.effect.t === 'compraLivre'
-    const pending = c.effect.t === 'evenOdd'
+    const choose = c.effect.t === 'chooseReceive' || c.effect.t === 'choosePay'
+    const alone = activePlayers(this.s).filter((x) => x.id !== this.actorId).length === 0
+    const pending = c.effect.t === 'evenOdd' || (choose && !alone)
     if (reshuffled) this.log(null, null, 0, 'CARD', 'Todas as cartas já saíram: baralho de Sorte ou Revés embaralhado de novo')
     this.s = { ...this.s,
       deck: { drawn: keep ? drawn : [...drawn, c.number], held: keep ? [...deck.held, c.number] : deck.held },
       lastCard: { seq: (this.s.lastCard?.seq ?? 0) + 1, playerId: this.actorId, number: c.number, reshuffled, at: this.now, pending } }
-    if (!pending) this.applyCard(this.actorId, c)
+    if (choose && alone) this.log(null, this.actorId, 0, 'CARD', `${c.kind === 'REVES' ? 'Revés' : 'Sorte'} nº ${c.number} · não há outro jogador para escolher`)
+    else if (!pending) this.applyCard(this.actorId, c)
   }
   /** Carta de par ou ímpar: quem tirou joga os dois dados na própria carta; o sorteio é do banqueiro. */
   rollCardDice(rand?: number[]) {
     const d = this.s.lastCard ?? fail('Nenhuma carta esperando os dados')
-    if (!d.pending) fail('Nenhuma carta esperando os dados')
+    if (!d.pending || R.card(this.s, d.number)?.effect.t !== 'evenOdd') fail('Nenhuma carta esperando os dados')
     if (d.playerId !== this.actorId) fail('Só quem tirou a carta joga os dados')
     if (!rand || rand.length < 2) fail('Jogada inválida')
     const dice = [1 + Math.floor(rand![0] * 6), 1 + Math.floor(rand![1] * 6)]
     this.s = { ...this.s, lastCard: { ...d, dice, pending: false } }
     this.applyCard(this.actorId, R.card(this.s, d.number)!, (dice[0] + dice[1]) % 2 === 0)
+  }
+  /** Carta de escolher jogador: quem tirou escolhe quem paga ou recebe. */
+  chooseCardPlayer(targetId: string) {
+    const d = this.s.lastCard ?? fail('Nenhuma carta esperando uma escolha')
+    const c = R.card(this.s, d.number)
+    if (!d.pending || !c || (c.effect.t !== 'chooseReceive' && c.effect.t !== 'choosePay')) fail('Nenhuma carta esperando uma escolha')
+    if (d.playerId !== this.actorId) fail('Só quem tirou a carta escolhe')
+    this.s = { ...this.s, lastCard: { ...d, pending: false, targetId } }
+    this.applyCard(this.actorId, c!, undefined, targetId)
   }
   /** Uma carta guardada (Habeas Corpus, Compra livre) foi usada ou perdida: volta ao baralho. */
   returnHeld(kind: 'habeasCorpus' | 'compraLivre', n = 1) {

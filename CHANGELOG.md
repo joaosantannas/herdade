@@ -4,6 +4,7 @@ Numeração: o primeiro número muda em reformulações completas (a 2 começou 
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| 2.41.0 | 24/12/2026 | 86 cartas novas de Sorte ou Revés (nº 33 a 118), com novos efeitos: pagar a cada jogador, escolher um jogador para pagar ou receber, avançar ou voltar casas e ficar uma rodada sem jogar (o app pula a vez) |
 | 2.40.1 | 24/12/2026 | Barras de rolagem escondidas em todo o app; a rolagem continua funcionando com roda do mouse, teclado, trackpad e toque |
 | 2.40.0 | 24/12/2026 | Sorte ou Revés no app: na carta de par ou ímpar o resultado não aparece direto; quem tirou aperta Jogar dados da carta e os dados rolam na própria carta (no Banco e no painel) |
 | 2.39.0 | 24/12/2026 | Sorte ou Revés no app: na aba Banco, Tirar carta sorteia uma carta sem repetir na partida (embaralha de novo quando acabam), vale na hora e todos veem; opção para ligar ou desligar ao abrir a mesa |

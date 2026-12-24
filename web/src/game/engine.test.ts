@@ -391,7 +391,7 @@ describe('baralho de Sorte ou Revés', () => {
     const total = R.board(s).cards.length
     const who = s.turnPlayerId!
     const seen = new Set<number>()
-    for (let i = 0; i < total; i++) { s = draw(s, who, .37); if (s.lastCard!.pending) { expect(() => draw(s, who)).toThrow('Jogue os dados'); s = act(s, who, { t: 'rollCardDice', rand: [.1, .5] }); expect(s.lastCard!.dice).toEqual([1, 4]) } const n = s.lastCard!.number; expect(seen.has(n)).toBe(false); seen.add(n); expect(s.lastCard!.reshuffled).toBe(false) }
+    for (let i = 0; i < total; i++) { s = draw(s, who, .37); if (s.lastCard!.pending) { expect(() => draw(s, who)).toThrow('Jogue os dados'); const ef = R.card(s, s.lastCard!.number)!.effect.t; if (ef === 'evenOdd') { s = act(s, who, { t: 'rollCardDice', rand: [.1, .5] }); expect(s.lastCard!.dice).toEqual([1, 4]) } else s = act(s, who, { t: 'chooseCardPlayer', targetId: s.players.find((p) => p.id !== who)!.id }) } const n = s.lastCard!.number; expect(seen.has(n)).toBe(false); seen.add(n); expect(s.lastCard!.reshuffled).toBe(false) }
     expect(seen.size).toBe(total)
     const kept = (s.deck!.held).length
     expect(kept).toBeGreaterThan(0)
@@ -405,5 +405,27 @@ describe('baralho de Sorte ou Revés', () => {
     expect(() => draw(s, other)).toThrow('Não é a sua vez')
     const off = started({ ...defaultConfig(), cardDeck: false })
     expect(() => draw(off, off.turnPlayerId!)).toThrow('desligado')
+  })
+})
+
+describe('cartas novas', () => {
+  const card = (s: GameState, who: string, number: number, targetId?: string) => approveLast(act(s, who, { t: 'requestBank', op: { t: 'card', number, targetId } }), who === 'm' ? 'a' : 'm')
+  it('paga a cada jogador, escolhe quem paga e perde a vez', () => {
+    let s = started({ ...defaultConfig(), cardDeck: false })
+    const a0 = player(s, 'a').balance, b0 = player(s, 'b').balance
+    s = card(s, 'a', 64)
+    expect(player(s, 'a').balance).toBe(a0 - 20000)
+    expect(player(s, 'b').balance).toBe(b0 + 10000)
+    s = card(s, 'a', 111, 'b')
+    expect(player(s, 'b').balance).toBe(b0 + 10000 - 30000)
+    expect(() => card(s, 'a', 112)).toThrow('Escolha outro jogador')
+    s = card(s, 'a', 66)
+    expect(player(s, 'a').skipTurns).toBe(1)
+    const order = s.players.map((p) => p.id)
+    let guard = 0
+    while (s.turnPlayerId !== order[order.indexOf('a') - 1 < 0 ? order.length - 1 : order.indexOf('a') - 1] && guard++ < 10) s = act(s, 'm', { t: 'endTurn' })
+    s = act(s, 'm', { t: 'endTurn' })
+    expect(s.turnPlayerId).not.toBe('a')
+    expect(player(s, 'a').skipTurns).toBe(0)
   })
 })
