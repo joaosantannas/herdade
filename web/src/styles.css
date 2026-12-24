@@ -291,6 +291,12 @@ html, body { overflow-x: clip; }
 .deal-sides { display: grid; grid-template-columns: minmax(0, 1fr) 3rem minmax(0, 1fr); align-items: start; }
 .deal-foot { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
 .desk-shell .end-turn .btn-primary { width: auto; padding: 0 2rem; }
+/* Telas a partir de 1440 px: aba aberta à esquerda, painel inicial à direita. */
+.desk-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.split-main { min-width: 0; }
+.split-panel { min-width: 0; position: sticky; top: 0; height: 100vh; height: 100dvh; overflow-y: auto; border-left: 1px solid var(--line); }
+.desk-split .screen { max-width: none; padding-left: 1.75rem; padding-right: 1.75rem; }
+.split-panel .screen { padding-left: 0; padding-right: 0; }
 
 /* Tela inicial no computador: informações à esquerda, foto ao fundo. */
 @media (min-width: 1024px) {

@@ -7,7 +7,8 @@ import { Chevron, Dot, money, playerColor, signed } from '../ui/kit'
 import { TableMenuLogo } from '../ui/TableMenu'
 import { describe } from './Bank'
 import { Incoming } from './Deals'
-import { pendingApprovalsFor } from './Panel'
+import { PanelScreen, pendingApprovalsFor } from './Panel'
+import { useSplit } from '../app/media'
 
 type NavId = 'panel' | 'statement' | 'estate' | 'deals' | 'bank' | 'realty' | 'build' | 'settings'
 const NAV: [NavId, string, (p: { size?: number }) => JSX.Element][] = [
@@ -29,6 +30,8 @@ export function DeskShell({ children, wide }: { children: ReactNode; wide: boole
   const name = app.screen.name
   const current = SECTION[name]
   const aside = wide && name !== 'charge'
+  // Telas bem largas: qualquer aba do menu (menos o Início) abre à esquerda, com o painel inicial à direita.
+  const split = useSplit() && wide && !!current && current !== 'panel'
   const badge: Partial<Record<NavId, boolean>> = {
     deals: s.proposals.some((p) => (p.status === 'OPEN' && p.toId === app.myId) || (p.status === 'AWAITING_TAP' && p.fromId === app.myId)),
     bank: pendingApprovalsFor(s, app.myId).length > 0,
@@ -64,7 +67,12 @@ export function DeskShell({ children, wide }: { children: ReactNode; wide: boole
           </span>
         </div>
       </aside>
-      <div className="desk-main">{children}</div>
+      {split ? (
+        <div className="desk-main desk-split">
+          <div className="split-main">{children}</div>
+          <section className="split-panel" aria-label="Painel inicial"><PanelScreen /></section>
+        </div>
+      ) : <div className="desk-main">{children}</div>}
       {aside && <aside className="desk-right">{name === 'newDeal' ? <DealsAside /> : <TableAside />}</aside>}
     </div>
   )
