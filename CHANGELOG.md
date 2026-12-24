@@ -4,6 +4,7 @@ Numeração: o primeiro número muda em reformulações completas (a 2 começou 
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| 2.40.1 | 24/12/2026 | Barras de rolagem escondidas em todo o app; a rolagem continua funcionando com roda do mouse, teclado, trackpad e toque |
 | 2.40.0 | 24/12/2026 | Sorte ou Revés no app: na carta de par ou ímpar o resultado não aparece direto; quem tirou aperta Jogar dados da carta e os dados rolam na própria carta (no Banco e no painel) |
 | 2.39.0 | 24/12/2026 | Sorte ou Revés no app: na aba Banco, Tirar carta sorteia uma carta sem repetir na partida (embaralha de novo quando acabam), vale na hora e todos veem; opção para ligar ou desligar ao abrir a mesa |
 | 2.38.0 | 23/12/2026 | Ir para a Detenção: agora é preciso segurar o botão por 2,5 segundos; o verde enche enquanto segura e volta rápido se soltar (celular e computador) |
