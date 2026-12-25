@@ -179,12 +179,8 @@ export function playNotice(kind: 'proposal' | 'auction' | 'turn' = 'proposal') {
   const bell = (at: number, f: number, v: number, d: number) => { tone(a, at, 'sine', f, f, v, d); tone(a, at, 'sine', f * 2, f * 2, v * 0.28, d * 0.6) }
   if (kind === 'turn') { bell(t, 1318.5, 0.12, 0.3); return }
   if (kind === 'auction') { [880, 1108.7, 1318.5].forEach((f, i) => bell(t + i * 0.1, f, 0.11, 0.4)); return }
-  bell(t, 1174.7, 0.12, 0.3); bell(t + 0.16, 1568, 0.12, 0.4)
+  // P1 · Mensagem: duas notas curtas e limpas, a segunda uma quinta acima.
+  tone(a, t, 'sine', 987.8, 987.8, 0.13, 0.12); tone(a, t + 0.11, 'sine', 1480, 1480, 0.13, 0.22)
 }
-/** Fim do segurar para confirmar (compra e pagamento). */
-export function playConfirm() {
-  if (!prefs.on) return
-  const a = audio(); if (!a) return
-  const t = a.currentTime + 0.01
-  tone(a, t, 'sine', 1760, 1760, 0.13, 0.18); tone(a, t, 'sine', 2637, 2637, 0.05, 0.14)
-}
+/** Fim do segurar para confirmar (compra e pagamento): o mesmo sino B3 da compra aprovada. */
+export function playConfirm() { playApproved() }

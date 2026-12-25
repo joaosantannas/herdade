@@ -67,8 +67,12 @@ export function Tabs({ current }: { current: TabId }) {
       <Icon size={28} /><span className="tab-label">{label}</span>
     </button>
   )
+  const st = app.state
+  const meP = st?.players.find((p) => p.id === app.myId)
+  const myTurn = !!st && st.phase === 'PLAYING' && st.turnPlayerId === app.myId && !!meP && !meP.bankrupt
   return (
-    <div className="tabs" ref={root}>
+    <div className={'tabs' + (myTurn ? ' has-end' : '')} ref={root}>
+      {myTurn && <button className="tabs-end" onClick={() => app.dispatch({ t: 'endTurn' })}>Encerrar minha vez</button>}
       <nav aria-label="Navegação principal">
         <span className="tab-pill" aria-hidden="true" style={{ transform: `translateX(${shown * 72}px)` }} />
         {tab('panel', 'Início', IHome)}
@@ -188,7 +192,7 @@ export function PanelScreen() {
       </nav>}
       <div className="end-turn" style={{ padding: '0.75rem 1.5rem 0' }}>
         {s.turnPlayerId === app.myId && !me.bankrupt ? (
-          <button className={desk ? 'btn-primary' : 'btn-gold'} onClick={() => app.dispatch({ t: 'endTurn' })}>Encerrar minha vez</button>
+          desk && <button className="btn-primary" onClick={() => app.dispatch({ t: 'endTurn' })}>Encerrar minha vez</button>
         ) : me.isBanker && s.turnPlayerId ? (
           <button className="link" onClick={() => app.dispatch({ t: 'endTurn' })}>Encerrar a vez de {nameOf(s, s.turnPlayerId)}</button>
         ) : null}
