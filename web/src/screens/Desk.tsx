@@ -20,7 +20,7 @@ const NAV: [NavId, string, (p: { size?: number }) => JSX.Element][] = [
 const SECTION: Partial<Record<Screen['name'], NavId>> = {
   panel: 'panel', charge: 'panel', pay: 'panel', scan: 'panel', receipt: 'panel',
   statement: 'statement', estate: 'estate', build: 'build', realty: 'realty', deals: 'deals', newDeal: 'deals',
-  bank: 'bank', approvals: 'bank', buyConfirm: 'realty', settings: 'settings', board: 'settings', bankruptcy: undefined,
+  bank: 'bank', approvals: 'bank', auction: 'bank', buyConfirm: 'realty', settings: 'settings', board: 'settings', bankruptcy: undefined,
 }
 
 /** Versão para computador: menu lateral, tela no meio e, em telas largas, Mesa e avisos à direita. */
@@ -95,7 +95,7 @@ function TableAside() {
     </button>
   )
   const forMe = [
-    ...(s.auction && !me.bankrupt ? [card('auction', `Leilão aberto · ${R.auctionName(s, s.auction)}`, s.auction.highestBidderId ? `Lance atual ${money(s.auction.highestBid)} de ${nameOf(s, s.auction.highestBidderId)}` : 'Ainda sem lances', 'Dar lance', () => app.go({ name: 'bank' }), true)] : []),
+    ...(s.auction && !me.bankrupt ? [card('auction', `Leilão aberto · ${R.auctionName(s, s.auction)}`, s.auction.highestBidderId ? `Lance atual ${money(s.auction.highestBid)} de ${nameOf(s, s.auction.highestBidderId)}` : 'Ainda sem lances', 'Dar lance', () => app.go({ name: 'auction' }), true)] : []),
     ...charges.map((c) => card(c.id, `Cobrança de ${nameOf(s, c.receiverId)}`, `${money(c.amount)} · ${c.reason}`, 'Pagar', () => app.go({ name: 'pay', chargeId: c.id }), true)),
     ...incoming.map((p) => card(p.id, `Proposta de ${nameOf(s, p.fromId)}`, p.counterOf ? 'Contraproposta' : 'Toque para ver o que ele oferece', 'Ver proposta', () => app.go({ name: 'deals' }))),
   ]

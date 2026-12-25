@@ -4,6 +4,7 @@ Numeração: o primeiro número muda em reformulações completas (a 2 começou 
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| 2.42.0 | 25/12/2026 | Leilão em vez com tela própria e aviso em todos os aparelhos (lista de lances, vence quem sobrar); ordem dos jogadores pelos dados (opcional); qualquer jogador aprova pedidos (opção, ligada por padrão); cartas de Sorte ou Revés passam por aprovação; operações próprias só na sua vez; não dá para passar a vez depois de dupla; Encerrar minha vez abaixo dos botões do painel; Cobrar com Cartão, QR code e Lista lado a lado; tecla OK do teclado confirma o dinheiro na negociação; sons ao confirmar compra e pagamento e ao chegar proposta |
 | 2.41.0 | 24/12/2026 | 86 cartas novas de Sorte ou Revés (nº 33 a 118), com novos efeitos: pagar a cada jogador, escolher um jogador para pagar ou receber, avançar ou voltar casas e ficar uma rodada sem jogar (o app pula a vez) |
 | 2.40.1 | 24/12/2026 | Barras de rolagem escondidas em todo o app; a rolagem continua funcionando com roda do mouse, teclado, trackpad e toque |
 | 2.40.0 | 24/12/2026 | Sorte ou Revés no app: na carta de par ou ímpar o resultado não aparece direto; quem tirou aperta Jogar dados da carta e os dados rolam na própria carta (no Banco e no painel) |

@@ -1,3 +1,4 @@
+import { playConfirm } from '../app/sound'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useDesk } from '../app/media'
 import { store, useStore } from '../app/store'
@@ -5,7 +6,7 @@ import { nfcSupported, scanCards } from '../device/nfc'
 import { chargeUrl, parseLink, qrSvg, scanQr } from '../device/qr'
 import { type Charge, type Txn, nameOf, ownedBy } from '../game/model'
 import * as R from '../game/rules'
-import { ICheck, IClose, NfcCardArt } from '../ui/icons'
+import { ICheck, IClose, IList, INfc, IQr, NfcCardArt } from '../ui/icons'
 import { Bar, Chevron, Dot, HoldButton, KeyValue, MoneyInput, Monogram, Sheet, TopBar, TxnLine, money, playerColor } from '../ui/kit'
 import { Tabs } from './Panel'
 
@@ -166,7 +167,17 @@ export function ChargeScreen() {
 
       </div>
       <div className={desk ? 'charge-pay' : 'contents'}>
-      <div className="sunken-box grow" style={{ marginTop: '2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1.125rem', padding: '1.5rem', minHeight: '15rem' }}>
+      {!charge?.payerId && (
+        <div className="method-seg" role="tablist" aria-label="Como cobrar" style={{ marginTop: '2rem' }}>
+          {([['nfc', 'Cartão'], ['qr', 'QR code'], ['list', 'Lista']] as const).map(([k, l]) => {
+            const off = k === 'nfc' && !nfcSupported()
+            return <button key={k} role="tab" aria-selected={mode === k} className={mode === k ? 'on' : ''} disabled={off} title={off ? 'Este aparelho não lê cartões por aproximação' : undefined} onClick={() => setMode(k)}>
+              {k === 'nfc' ? <INfc size={18} /> : k === 'qr' ? <IQr size={18} /> : <IList size={18} />}<span>{l}</span>
+            </button>
+          })}
+        </div>
+      )}
+      <div className="sunken-box grow" style={{ marginTop: charge?.payerId ? '2rem' : '0.75rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1.125rem', padding: '1.5rem', minHeight: '15rem' }}>
         {charge?.payerId ? (
           <div className="center">
             <div className="title">{nameOf(s, charge.payerId)} está confirmando</div>
@@ -190,18 +201,6 @@ export function ChargeScreen() {
         )}
       </div>
 
-      {!charge?.payerId && (
-        <div style={{ marginTop: '1.125rem', display: 'flex', justifyContent: 'center', gap: '1.5rem' }}>
-          {mode !== 'qr' && <button className="link" onClick={() => setMode('qr')}>{mode === 'nfc' ? 'Sem NFC? Mostrar QR code de cobrança' : 'Mostrar QR code'}</button>}
-          {mode === 'qr' && !desk && <button className="link" onClick={() => setMode('list')}>Escolher quem paga na lista</button>}
-          {mode !== 'nfc' && nfcSupported() && <button className="link" onClick={() => setMode('nfc')}>Usar cartão</button>}
-        </div>
-      )}
-      {desk && mode === 'qr' && !charge?.payerId && (
-        <div style={{ marginTop: '1.5rem' }}>
-          <PayerList title="Ou escolha quem paga" onPick={(pid) => (charge ? app.dispatch({ t: 'assignChargePayer', chargeId: charge.id, payerId: pid, via: 'mesa' }) : open(pid, 'mesa'))} />
-        </div>
-      )}
       </div>
       </div>
 
@@ -325,7 +324,7 @@ export function PayScreen({ chargeId }: { chargeId: string }) {
       <div className="grow" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', minHeight: '10rem', paddingTop: '2rem' }}>
         {after >= 0 ? (
           <>
-            <HoldButton label={`Segure para confirmar o pagamento de ${money(c.amount)}`} onConfirm={() => { if (!sent.current) { sent.current = true; setTimeout(() => { sent.current = false }, 2500); app.dispatch({ t: 'payCharge', chargeId: c.id }) } }} />
+            <HoldButton label={`Segure para confirmar o pagamento de ${money(c.amount)}`} onConfirm={() => { playConfirm(); if (!sent.current) { sent.current = true; setTimeout(() => { sent.current = false }, 2500); app.dispatch({ t: 'payCharge', chargeId: c.id }) } }} />
             <div className="body" style={{ fontWeight: 500 }}>Segure para confirmar</div>
           </>
         ) : (

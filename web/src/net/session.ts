@@ -186,6 +186,7 @@ export class HostSession extends Base {
     if (action.t === 'rollDice') action = { t: 'rollDice', rand: secureRandoms(8) }
     if (action.t === 'drawCard') action = { t: 'drawCard', rand: secureRandoms(3) }
     if (action.t === 'rollCardDice') action = { t: 'rollCardDice', rand: secureRandoms(2) }
+    if (action.t === 'rollOrder') action = { t: 'rollOrder', rand: secureRandoms(2) }
     try {
       const next = reduce(this.state, playerId, action, Date.now())
       this.history.push(this.state)

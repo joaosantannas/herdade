@@ -13,6 +13,8 @@ import { type DiceConfig, type DieSpec, type GameConfig, type StockPreset, DIE_S
 import { boardById } from '../game/data/boards'
 import { type CustomSpec, decodeSpec, templates } from '../game/custom'
 import { baseBoard } from '../game/rules'
+import { canRollOrder, orderByRolls, orderReady } from '../game/engine'
+import { playDice } from '../app/sound'
 import { deleteBoard, loadBoards, saveBoard } from '../app/boards'
 import { applySpec } from './BoardEditor'
 import { IChevron, IGear, IQr, ITv, NfcCardArt } from '../ui/icons'
@@ -192,6 +194,18 @@ export function ConfigureScreen() {
         <div className="row" style={{ padding: '0.625rem 1rem' }}>
           <div className="fill"><div className="body">Leilão</div><div className="caption">{cfg.moneyOnly ? 'O banqueiro leiloa o que quiser' : 'Propriedade recusada vai a lance'}</div></div>
           <Switch label="Leilão" checked={cfg.auctionEnabled} onChange={(v) => setCfg({ ...cfg, auctionEnabled: v })} />
+        </div>
+      </div>
+
+      <div className="overline" style={{ marginTop: '1.25rem' }}>Mesa</div>
+      <div className="panel" style={{ marginTop: '0.5rem' }}>
+        <div className="row" style={{ padding: '0.625rem 1rem' }}>
+          <div className="fill"><div className="body">Qualquer jogador aprova pedidos</div><div className="caption">{(cfg.approvals ?? 'banker') === 'anyone' ? 'Compras, cartas e demais pedidos: aprova quem estiver livre, menos quem pediu' : 'Só o banqueiro aprova; os pedidos dele, outro jogador'}</div></div>
+          <Switch label="Qualquer jogador aprova pedidos" checked={(cfg.approvals ?? 'banker') === 'anyone'} onChange={(v) => setCfg({ ...cfg, approvals: v ? 'anyone' : 'banker' })} />
+        </div>
+        <div className="row" style={{ padding: '0.625rem 1rem' }}>
+          <div className="fill"><div className="body">Ordem pelos dados</div><div className="caption">{cfg.orderByDice ? 'Antes de começar, cada um joga os dados: o maior resultado começa' : 'A ordem é a de entrada na mesa'}</div></div>
+          <Switch label="Ordem pelos dados" checked={!!cfg.orderByDice} onChange={(v) => setCfg({ ...cfg, orderByDice: v })} />
         </div>
       </div>
 
@@ -378,6 +392,41 @@ export function JoinScreen({ code: initial }: { code?: string }) {
 }
 
 /** 1 · Entrar na partida (lobby) */
+/** Ordem pelos dados: cada um joga no próprio aparelho; empate joga de novo só entre os empatados. */
+function OrderDice() {
+  const app = useStore()
+  const s = app.state!
+  const rolls = s.orderRolls ?? {}
+  const ranked = orderByRolls(s)
+  const canMe = canRollOrder(s, app.myId)
+  const mine = rolls[app.myId] ?? []
+  const ready = orderReady(s)
+  return (
+    <section className="order-dice">
+      <div className="overline" style={{ marginTop: '1.5rem' }}>Ordem dos jogadores</div>
+      <div className="panel" style={{ marginTop: '0.5rem' }}>
+        {ranked.map((p, i) => {
+          const r = rolls[p.id] ?? []
+          const tie = r.length > 0 && canRollOrder(s, p.id)
+          return (
+            <div className="row" key={p.id} style={{ padding: '0.625rem 1rem' }}>
+              <span className="num caption" style={{ width: '1.5rem', color: r.length && !tie ? 'var(--gold)' : undefined }}>{r.length && !tie ? `${i + 1}º` : '—'}</span>
+              <Dot color={playerColor(p.colorIndex)} />
+              <span className="fill body">{p.name}{p.id === app.myId ? ' (você)' : ''}</span>
+              <span className="caption" style={{ marginRight: '0.5rem' }}>{r.length === 0 ? 'Falta jogar' : tie ? 'Empate: joga de novo' : ''}</span>
+              <span className="body num" style={{ fontWeight: 600 }}>{r.length ? r.join(' · ') : ''}</span>
+            </div>
+          )
+        })}
+      </div>
+      {canMe && s.players.some((p) => p.id === app.myId) && (
+        <button className="btn-gold" style={{ marginTop: '0.75rem' }} data-sound="off" onClick={() => { playDice(); app.dispatch({ t: 'rollOrder' }) }}>{mine.length ? 'Desempatar: jogar dados' : 'Jogar dados para a ordem'}</button>
+      )}
+      <p className="caption" style={{ marginTop: '0.5rem' }}>{ready ? 'Ordem definida: começa quem tirou mais.' : 'Dois dados de seis lados. Quem tirar mais começa; empates jogam de novo.'}</p>
+    </section>
+  )
+}
+
 export function LobbyScreen() {
   const app = useStore()
   const s = app.state!
@@ -422,11 +471,13 @@ export function LobbyScreen() {
         ))}
       </div>
       <div className="caption" style={{ marginTop: '0.5rem' }}>{s.config.moneyOnly ? 'Apenas transações financeiras' : board.name}</div>
+      {s.config.orderByDice && !s.config.sandbox && <OrderDice />}
     </>
   )
   const actions = me?.isBanker ? (
     <>
-      <button className="btn-primary" disabled={s.players.length < 2} onClick={() => app.dispatch({ t: 'start' })}>Começar partida</button>
+      <button className="btn-primary" disabled={s.players.length < 2 || (!!s.config.orderByDice && !s.config.sandbox && !orderReady(s))} onClick={() => app.dispatch({ t: 'start' })}>Começar partida</button>
+      {s.config.orderByDice && !s.config.sandbox && s.players.length > 1 && !orderReady(s) && <p className={'caption' + (desk ? '' : ' center')} style={{ marginTop: '0.5rem' }}>Todos precisam jogar os dados antes de começar.</p>}
       <div style={{ marginTop: '0.875rem', display: 'flex', justifyContent: desk ? 'flex-start' : 'center', gap: '2rem', fontSize: '0.8125rem' }}>
         {!desk && <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'cards' }) }}>Gravar cartões</a>}
         <a href="#" onClick={(e) => { e.preventDefault(); app.go({ name: 'configure' }) }}>Regras</a>

@@ -26,6 +26,8 @@ export const IBell = mk(['M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8', 'M10 20a2 
 export const ICheck = mk(['M5 12.5l4.5 4.5L19 7.5'])
 export const IDoc = mk(['M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5'])
 export const IQr = mk(['M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2'])
+export const INfc = mk(['M3 7h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM6 11h3M17.5 4.5a6 6 0 0 1 0 5M20.5 3a9 9 0 0 1 0 8'])
+export const IList = mk(['M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01'])
 /** Tela de TV, para o modo telão. */
 export const ITv = mk(['M3 5h18v12H3zM8 21h8M12 17v4'])
 export const IDice = mk(['M4 4h16v16H4z', 'M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01'])

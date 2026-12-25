@@ -239,7 +239,7 @@ function AddItem({ s, ownerId, offer, who, onChange, onDone }: { s: GameState; o
         </button>
       )}
       <div style={{ marginTop: '0.625rem', display: 'flex', gap: '0.5rem', alignItems: 'flex-end' }}>
-        <div style={{ flex: 1 }}><MoneyInput label={`Dinheiro · ${who} ${money(owner.balance)}`} value={cash} onChange={(v) => setCash(Math.min(v, owner.balance))} /></div>
+        <div style={{ flex: 1 }}><MoneyInput label={`Dinheiro · ${who} ${money(owner.balance)}`} value={cash} onChange={(v) => setCash(Math.min(v, owner.balance))} onEnter={() => { onChange({ ...offer, cash }); onDone() }} /></div>
         <button className="btn-gold sm" style={{ height: '3rem' }} onClick={() => { onChange({ ...offer, cash }); onDone() }}>OK</button>
       </div>
       <button className="link" style={{ marginTop: '0.5rem' }} onClick={onDone}>Fechar</button>

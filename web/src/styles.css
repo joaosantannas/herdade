@@ -599,3 +599,24 @@ select.mini-input { font: inherit; font-size: 0.875rem; }
 /* Barras de rolagem escondidas em todo o app; a rolagem continua (roda do mouse, teclado, toque e arrastar no trackpad). */
 html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
 html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+/* Leilão em vez */
+.auction-high { margin-top: 1.25rem; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.auction-turn { margin-top: 1rem; padding: 0.75rem 1rem; border-radius: var(--radius-md, 6px); border: 1px solid var(--line); color: var(--ink-muted); font-weight: 600; }
+.auction-turn.mine { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
+.auction-controls { margin-top: 1rem; }
+.auction-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.auction-steps .btn-secondary { height: auto; padding: 0.625rem 0.25rem; display: flex; flex-direction: column; gap: 2px; }
+.auction-steps small { font-size: 0.75rem; color: var(--ink-muted); font-weight: 400; }
+.auction-screen .row.on { background: var(--gold-soft); }
+.auction-alert { position: fixed; left: 50%; transform: translateX(-50%); top: calc(0.75rem + env(safe-area-inset-top)); z-index: 60; width: min(34rem, calc(100% - 1.5rem)); display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; border-radius: var(--radius-md, 6px); background: var(--surface-raised); border: 1px solid var(--gold); color: var(--ink); text-align: left; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.auction-alert.mine { background: var(--gold); color: var(--on-gold); }
+.auction-alert.mine .caption { color: var(--on-gold); }
+/* Cobrar: os três jeitos lado a lado */
+.method-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
+.method-seg button { display: flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 2.75rem; padding: 0.5rem 0.25rem; background: none; border: 0; border-left: 1px solid var(--line); color: var(--ink-muted); font: inherit; font-size: 0.875rem; font-weight: 500; }
+.method-seg button:first-child { border-left: 0; }
+.method-seg button.on { background: var(--gold-soft); color: var(--gold); box-shadow: inset 0 -2px 0 var(--gold); }
+.method-seg button:disabled { opacity: 0.4; }
+.luck-approval { margin: 0.25rem 0 0; font-weight: 500; }
+.luck-approval.pending { color: var(--gold); }
+.luck-approval.rejected { color: var(--neg, #C97064); }

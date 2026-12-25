@@ -1,8 +1,9 @@
 import { HowToScreen } from './screens/HowTo'
+import { AuctionAlert, AuctionScreen } from './screens/Auction'
 import { TvJoinScreen, TvScreen, isTv } from './screens/Tv'
 import { BoardEditorScreen } from './screens/BoardEditor'
 import { useEffect, useRef } from 'react'
-import { playApproved } from './app/sound'
+import { playApproved, playNotice } from './app/sound'
 import { useDesk, useWide } from './app/media'
 import { store, useStore } from './app/store'
 import { parseLink } from './device/qr'
@@ -16,7 +17,7 @@ import { BoardScreen, PanelScreen, SettingsScreen, PerksScreen } from './screens
 import { CardsScreen, ConfigureScreen, ConnectingScreen, HomeScreen, JoinScreen, LobbyScreen, StartScreen } from './screens/Setup'
 
 let booted = false
-const inGame = new Set(['panel', 'charge', 'pay', 'scan', 'receipt', 'bank', 'approvals', 'build', 'deals', 'newDeal', 'statement', 'estate', 'settings', 'board', 'buyConfirm', 'bankruptcy', 'realty'])
+const inGame = new Set(['panel', 'charge', 'pay', 'scan', 'receipt', 'bank', 'approvals', 'auction', 'build', 'deals', 'newDeal', 'statement', 'estate', 'settings', 'board', 'buyConfirm', 'bankruptcy', 'realty'])
 
 /** Lê ?mesa= e ?cobranca= do endereço (QR da mesa ou de cobrança lido pela câmera do celular). */
 function readLink() {
@@ -88,6 +89,15 @@ export function App() {
     }
   }, [s?.version])
 
+  // Proposta de negócio nova para mim: aviso sonoro (só as que chegam depois de abrir o app).
+  const seenDeals = useRef<Set<string> | null>(null)
+  useEffect(() => {
+    if (!s) return
+    const open = s.proposals.filter((p) => p.status === 'OPEN' && p.toId === app.myId).map((p) => p.id)
+    if (seenDeals.current && open.some((id) => !seenDeals.current!.has(id))) { playNotice('proposal'); try { navigator.vibrate?.(60) } catch { /* nada */ } }
+    seenDeals.current = new Set([...(seenDeals.current ?? []), ...open])
+  }, [s?.version])
+
   let view: JSX.Element
   if (screen.name === 'tv') return <TvScreen />
   if (screen.name === 'tvJoin') return <TvJoinScreen />
@@ -109,6 +119,7 @@ export function App() {
     case 'receipt': view = <ReceiptScreen txnId={screen.txnId} />; break
     case 'bank': view = <BankScreen />; break
     case 'approvals': view = <ApprovalsScreen />; break
+    case 'auction': view = <AuctionScreen />; break
     case 'build': view = <BuildScreen deedId={screen.deedId} />; break
     case 'deals': view = <DealsScreen />; break
     case 'newDeal': view = <NewDealScreen toId={screen.toId} counterOf={screen.counterOf} />; break
@@ -129,6 +140,7 @@ export function App() {
       {desk && s?.phase === 'PLAYING' && inGame.has(screen.name)
         ? <DeskShell wide={wide}><main key={screen.name + app.stack.length}>{view}</main></DeskShell>
         : <main key={screen.name + app.stack.length}>{view}</main>}
+      <AuctionAlert />
       {app.toast && <div className="toast" role="status" aria-live="polite">{app.toast}</div>}
     </>
   )

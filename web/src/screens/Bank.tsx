@@ -1,3 +1,4 @@
+import { playConfirm } from '../app/sound'
 import { useState } from 'react'
 import { useStore } from '../app/store'
 import { type BankOp, type Deed, type GameState, type Ownership, activePlayers, nameOf, ownership, ownedBy } from '../game/model'
@@ -69,7 +70,7 @@ export function BankScreen() {
     <div className="screen">
       <TopBar title="Banco" right={me.isBanker ? <span className="seal">Você é o banqueiro</span> : undefined} />
       <h1 className="heading" style={{ marginTop: '1.25rem' }}>Operações com o banco</h1>
-      <p className="caption">{s.config.sandbox ? 'Mesa de teste: você mesmo aprova seus pedidos.' : me.isBanker ? 'Seus pedidos são aprovados por outro jogador.' : 'Cada pedido vai para o banqueiro aprovar.'}</p>
+      <p className="caption">{s.config.sandbox ? 'Mesa de teste: você mesmo aprova seus pedidos.' : s.config.approvals === 'anyone' ? 'Cada pedido vai para a mesa: qualquer outro jogador aprova.' : me.isBanker ? 'Seus pedidos são aprovados por outro jogador.' : 'Cada pedido vai para o banqueiro aprovar.'}</p>
 
       {pendingForMe.length > 0 && (
         <button className="alert" style={{ marginTop: '1rem' }} onClick={() => app.go({ name: 'approvals' })}>
@@ -80,7 +81,14 @@ export function BankScreen() {
         </button>
       )}
 
-      {s.auction && <AuctionBox />}
+      {s.auction && (
+        <button className="alert gold-alert" style={{ marginTop: '1rem' }} onClick={() => app.go({ name: 'auction' })}>
+          <IGavel color="var(--gold)" />
+          <span className="fill" style={{ flex: 1, textAlign: 'left' }}><span className="body" style={{ display: 'block', fontWeight: 500 }}>Leilão aberto · {R.auctionName(s, s.auction)}</span>
+            <span className="caption">{s.auction.turn === app.myId ? 'Sua vez de dar lance' : s.auction.turn ? `Vez de ${nameOf(s, s.auction.turn)}` : 'Fechando'}</span></span>
+          <IChevron />
+        </button>
+      )}
 
       {me.bankrupt ? <p className="caption" style={{ marginTop: '1rem' }}>Depois da falência você não faz mais operações próprias, só cuida dos pedidos e leilões da mesa.</p> : <>
       <div className="panel" style={{ marginTop: '1rem' }}>
@@ -110,8 +118,8 @@ export function BankScreen() {
         <OpRow icon={<IStatement color="var(--gold)" />} title="Pagar ou receber outro valor" sub="Impostos, taxas e cartas sem cadastro" expanded={open === 'other'} onClick={() => toggle('other')} />
         {open === 'other' && <OtherValue onSend={(pay, amount, reason) => request(pay ? { t: 'payBank', amount, reason } : { t: 'receiveFromBank', amount, reason })} />}
         {me.isBanker && s.config.auctionEnabled && !s.auction && <OpRow icon={<IGavel color="var(--gold)" />} title={s.config.moneyOnly ? 'Abrir leilão' : 'Leiloar propriedade'} sub={s.config.moneyOnly ? 'Diga o que vai a leilão e o lance mínimo' : 'Para propriedade recusada na compra'} expanded={open === 'auction'} onClick={() => toggle('auction')} />}
-        {open === 'auction' && s.config.moneyOnly && <FreeAuction onStart={(label, minBid) => { app.dispatch({ t: 'startAuction', label, minBid }); setOpen(null) }} />}
-        {open === 'auction' && !s.config.moneyOnly && <BuyPicker auction onPick={(id) => { app.dispatch({ t: 'startAuction', deedId: id }); setOpen(null) }} />}
+        {open === 'auction' && s.config.moneyOnly && <FreeAuction onStart={(label, minBid) => { app.dispatch({ t: 'startAuction', label, minBid }); setOpen(null); app.go({ name: 'auction' }) }} />}
+        {open === 'auction' && !s.config.moneyOnly && <BuyPicker auction onPick={(id) => { app.dispatch({ t: 'startAuction', deedId: id }); setOpen(null); app.go({ name: 'auction' }) }} />}
       </div>
       </>}
 
@@ -271,27 +279,6 @@ function FreeAuction({ onStart }: { onStart: (label: string, minBid: number) => 
   )
 }
 
-function AuctionBox() {
-  const app = useStore()
-  const s = app.state!
-  const a = s.auction!
-  const me = s.players.find((p) => p.id === app.myId)!
-  const d = a.deedId ? R.deed(s, a.deedId) : null
-  const [bid, setBid] = useState(Math.max(a.highestBid + 10_000, a.minBid ?? 0))
-  return (
-    <div className="panel gold" style={{ marginTop: '1rem', padding: '1rem' }}>
-      <div className="overline" style={{ color: 'var(--gold)' }}>Leilão aberto</div>
-      <div className="title" style={{ marginTop: '0.25rem' }}>{R.auctionName(s, a)}</div>
-      <div className="caption">{d ? `Preço de tabela ${money(d.price)}` : a.minBid ? `Lance mínimo ${money(a.minBid)}` : 'Sem lance mínimo'} · lance atual {money(a.highestBid)}{a.highestBidderId ? ` de ${nameOf(s, a.highestBidderId)}` : ''}</div>
-      <div style={{ marginTop: '0.625rem', display: 'flex', gap: '0.5rem', alignItems: 'flex-end' }}>
-        <div style={{ flex: 1 }}><MoneyInput label="Seu lance" value={bid} onChange={setBid} /></div>
-        <button className="btn-gold sm" style={{ height: '3rem' }} onClick={() => app.dispatch({ t: 'bid', amount: bid })}>Dar lance</button>
-      </div>
-      {me.isBanker && <button className="link" style={{ marginTop: '0.625rem' }} onClick={() => app.dispatch({ t: 'closeAuction' })}>Encerrar leilão</button>}
-    </div>
-  )
-}
-
 /** 6 · Aprovação do banqueiro */
 export function ApprovalsScreen() {
   const app = useStore()
@@ -300,8 +287,8 @@ export function ApprovalsScreen() {
   const pending = pendingApprovalsFor(s, app.myId)
   return (
     <div className="screen">
-      <TopBar title="Aprovação do banqueiro" right={<span className="seal">Banco</span>} />
-      <div className="overline" style={{ marginTop: '1.5rem' }}>{me.isBanker ? 'Você é o banqueiro' : 'Pedidos do banqueiro'}</div>
+      <TopBar title={s.config.approvals === 'anyone' ? 'Aprovação da mesa' : 'Aprovação do banqueiro'} right={<span className="seal">Banco</span>} />
+      <div className="overline" style={{ marginTop: '1.5rem' }}>{s.config.approvals === 'anyone' ? 'Pedidos dos outros jogadores' : me.isBanker ? 'Você é o banqueiro' : 'Pedidos do banqueiro'}</div>
       <h1 className="h1" style={{ marginTop: '0.25rem' }}>Pedidos aguardando</h1>
       <p className="lead">Confira na mesa antes de aprovar. Cada pedido aprovado aparece no feed de todos.</p>
       {pending.length === 0 && <p className="caption" style={{ marginTop: '1.5rem' }}>Nenhum pedido agora.</p>}
@@ -498,7 +485,7 @@ export function BuyConfirmScreen({ deedId, free }: { deedId: string; free: boole
       <div className="grow" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', minHeight: '10rem', paddingTop: '2rem' }}>
         {after >= 0 && !taken ? (
           <>
-            <HoldButton label={`Segure para confirmar a compra de ${d.name} por ${money(d.price)}`} onConfirm={confirm} />
+            <HoldButton label={`Segure para confirmar a compra de ${d.name} por ${money(d.price)}`} onConfirm={() => { playConfirm(); confirm() }} />
             <div className="body" style={{ fontWeight: 500 }}>Segure para confirmar</div>
             <div className="caption">{s.config.sandbox ? 'Na mesa de teste, você mesmo aprova' : me.isBanker ? 'Outro jogador aprova' : 'O banqueiro aprova'} antes de a compra valer.</div>
           </>

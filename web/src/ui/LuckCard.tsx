@@ -29,7 +29,7 @@ export function cardEffect(c: LuckCard, dice?: number[], target?: string): { tex
     case 'payEach': return { text: '− ' + money(e.amount) + ' para cada jogador', tone: 'neg' }
     case 'move': return { text: (e.steps > 0 ? 'Avance ' : 'Volte ') + Math.abs(e.steps) + ' casas no tabuleiro' }
     case 'skipTurn': return { text: 'Fique uma rodada sem jogar', tone: 'neg' }
-    case 'chooseReceive': return target ? { text: target + ' pagou + ' + money(e.amount), tone: 'pos' } : { text: 'Escolha quem paga ' + money(e.amount) }
+    case 'chooseReceive': return target ? { text: target + ' paga + ' + money(e.amount), tone: 'pos' } : { text: 'Escolha quem paga ' + money(e.amount) }
     case 'choosePay': return target ? { text: '− ' + money(e.amount) + ' para ' + target, tone: 'neg' } : { text: 'Escolha quem recebe ' + money(e.amount) }
   }
 }
@@ -57,6 +57,7 @@ export function LuckCardView({ s, draw, style }: { s: GameState; draw: CardDraw;
         <p className="caption">{faces.rolling ? 'Rolando…' : mine ? 'Jogue os dados: se der par, você recebe; se der ímpar, paga.' : `Esperando ${nameOf(s, draw.playerId)} jogar os dados.`}</p>
         {mine && draw.pending && <button data-sound="off" className="btn-primary" disabled={faces.rolling} onClick={() => { faces.start(); playDice(); app.dispatch({ t: 'rollCardDice' }) }}>Jogar dados da carta</button>}
       </> : <p className={'luck-fx num ' + (fx.tone ?? '')}>{fx.text}</p>}
+      {(() => { const st = cardApproval(s, draw); return st && <p className={'caption luck-approval ' + st.toLowerCase()} role="status">{APPROVAL[st]}</p> })()}
       {draw.reshuffled && <p className="caption">Todas as cartas já tinham saído: o baralho foi embaralhado de novo.</p>}
     </section>
   )
@@ -90,11 +91,19 @@ export function CardStrip({ s }: { s: GameState }) {
   return (
     <div className="dice-strip luck-strip" aria-live="polite">
       <span className="caption" style={{ color: 'var(--ink)' }}>
-        <span className={c.kind === 'REVES' ? 'neg' : 'pos'} style={{ fontWeight: 600 }}>{KIND[c.kind]}</span> · {nameOf(s, d.playerId)} tirou: {c.text} <span className={'num ' + (fx.tone ?? '')} style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{fx.text}</span>
+        <span className={c.kind === 'REVES' ? 'neg' : 'pos'} style={{ fontWeight: 600 }}>{KIND[c.kind]}</span> · {nameOf(s, d.playerId)} tirou: {c.text} <span className={'num ' + (fx.tone ?? '')} style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{fx.text}</span>{(() => { const st = cardApproval(s, d); return st && st !== 'APPROVED' ? <span className="caption"> · {APPROVAL[st].toLowerCase()}</span> : null })()}
       </span>
     </div>
   )
 }
+
+/** Situação do pedido que a carta gerou: o efeito só vale depois de aprovado. */
+export function cardApproval(s: GameState, d: CardDraw): 'PENDING' | 'APPROVED' | 'REJECTED' | null {
+  if (d.pending) return null
+  const r = [...s.requests].reverse().find((x) => x.playerId === d.playerId && x.op.t === 'card' && x.op.number === d.number && x.createdAt >= d.at)
+  return r ? (r.status as 'PENDING' | 'APPROVED' | 'REJECTED') : null
+}
+const APPROVAL = { PENDING: 'Aguardando aprovação', APPROVED: 'Aprovada', REJECTED: 'Recusada' } as const
 
 /** Quantas cartas ainda podem sair antes de embaralhar. */
 export function deckLeft(s: GameState) {

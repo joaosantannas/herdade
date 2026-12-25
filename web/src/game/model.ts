@@ -105,6 +105,10 @@ export interface GameConfig {
   dice?: DiceConfig
   /** Baralho de Sorte ou Revés no app: sorteia sem repetir até acabar. Ausente = desligado (escolhe a carta física). */
   cardDeck?: boolean
+  /** Quem aprova pedidos: só o banqueiro (os do banqueiro, outro jogador) ou qualquer jogador menos quem pediu. Ausente = banqueiro. */
+  approvals?: 'banker' | 'anyone'
+  /** Antes de começar, cada um joga os dados; o maior começa e a ordem segue do maior para o menor. */
+  orderByDice?: boolean
 }
 
 export const defaultConfig = (): GameConfig => ({
@@ -126,6 +130,8 @@ export const defaultConfig = (): GameConfig => ({
   maxPlayers: 6,
   dice: defaultDice(),
   cardDeck: true,
+  approvals: 'anyone',
+  orderByDice: false,
 })
 
 export function withStock(c: GameConfig, preset: StockPreset): GameConfig {
@@ -232,7 +238,10 @@ export interface Proposal {
 export type PromissoryStatus = 'PROPOSED' | 'ACTIVE' | 'PAID' | 'REJECTED'
 export interface Promissory { id: string; debtorId: string; creditorId: string; amount: Money; dueRound: number; status: PromissoryStatus }
 
-export interface Auction { deedId?: string; /** Modo só transações: o que o banqueiro está leiloando. */ label?: string; minBid?: Money; highestBid: Money; highestBidderId: string | null }
+export interface AuctionBid { playerId: string; amount: Money; at: number }
+/** Leilão em vez: cada participante, na ordem, dá um lance maior ou desiste; termina quando sobra um. */
+export interface Auction { deedId?: string; /** Modo só transações: o que o banqueiro está leiloando. */ label?: string; minBid?: Money; highestBid: Money; highestBidderId: string | null
+  order?: string[]; passed?: string[]; turn?: string | null; bids?: AuctionBid[]; seq?: number }
 /** Hipoteca pelo valor digitado (modo só transações). */
 export interface FreeMortgage { id: string; playerId: string; label: string; value: Money; received: Money; payoff: Money; open: boolean }
 
@@ -265,6 +274,8 @@ export interface GameState {
   /** Baralho do app: cartas já tiradas e cartas guardadas por jogadores (Habeas Corpus, Compra livre). */
   deck?: { drawn: number[]; held: number[] } | null
   lastCard?: CardDraw | null
+  /** Ordem pelos dados, no saguão: as somas de cada jogador (mais de uma em caso de empate). */
+  orderRolls?: Record<string, number[]>
   /** Controle da vez atual: quantas duplas seguidas e se ainda pode jogar. */
   turnDice?: { playerId: string; doublesInRow: number; canRoll: boolean } | null
   winnerId: string | null

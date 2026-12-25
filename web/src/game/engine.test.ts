@@ -5,10 +5,11 @@ import * as R from './rules'
 import { blankSpec, decodeSpec, encodeSpec, refresh, templates, toPreset } from './custom'
 
 let t = 0
-const act = (s: GameState, who: string, a: Action) => reduce(s, who, a, ++t)
+/** Pedidos de iniciativa própria só valem na vez; nos testes antigos, a vez passa para quem pede. */
+const act = (s: GameState, who: string, a: Action) => reduce(a.t === 'requestBank' && s.phase === 'PLAYING' && s.turnPlayerId !== who && !(s as { strictTurn?: boolean }).strictTurn ? { ...s, turnPlayerId: who } : s, who, a, ++t)
 
 /** Marlon (banqueiro), Ana e Bruno, partida começada. */
-function started(config: GameConfig = defaultConfig()): GameState {
+function started(config: GameConfig = { ...defaultConfig(), approvals: 'banker' }): GameState {
   let s = newGame('g', '482719', config)
   s = act(s, 'm', { t: 'join', name: 'Marlon' })
   s = act(s, 'a', { t: 'join', name: 'Ana' })
@@ -211,7 +212,7 @@ describe('declarar falência', () => {
     s = reduce(s, 'a', { t: 'join', name: 'Ana' }, 1)
     s = reduce(s, 'c', { t: 'join', name: 'Caio' }, 1)
     s = reduce(s, 'bk', { t: 'start' }, 2)
-    s = reduce(s, 'a', { t: 'requestBank', op: { t: 'buy', deedId: R.board(s).deeds[0].id } }, 3)
+    s = reduce({ ...s, turnPlayerId: 'a' }, 'a', { t: 'requestBank', op: { t: 'buy', deedId: R.board(s).deeds[0].id } }, 3)
     s = reduce(s, 'bk', { t: 'decideRequest', requestId: s.requests[0].id, approve: true }, 4)
     return s
   }
@@ -256,7 +257,7 @@ describe('depois da falência', () => {
   })
   it('o banqueiro falido ainda aprova pedidos, mas não faz operações próprias', () => {
     let s = reduce(setup(), 'bk', { t: 'declareBankruptcy' }, 3)
-    s = reduce(s, 'a', { t: 'requestBank', op: { t: 'salary' } }, 4)
+    s = reduce({ ...s, turnPlayerId: 'a' }, 'a', { t: 'requestBank', op: { t: 'salary' } }, 4)
     s = reduce(s, 'bk', { t: 'decideRequest', requestId: s.requests[s.requests.length - 1].id, approve: true }, 5)
     expect(s.requests[s.requests.length - 1].status).toBe('APPROVED')
     expect(() => reduce(s, 'bk', { t: 'requestBank', op: { t: 'salary' } }, 6)).toThrow(GameError)
@@ -287,7 +288,7 @@ describe('depois da falência', () => {
     expect(player(s, 'a').balance).toBe(2_558_000 - 40_000)
     expect(last(s.freeMortgages!).open).toBe(false)
 
-    s = act(s, 'm', { t: 'startAuction', label: 'Lote da praia', minBid: 100_000 })
+    s = act({ ...s, turnPlayerId: 'b' }, 'm', { t: 'startAuction', label: 'Lote da praia', minBid: 100_000 })
     expect(() => act(s, 'b', { t: 'bid', amount: 50_000 })).toThrow(GameError)
     s = act(s, 'b', { t: 'bid', amount: 120_000 })
     s = act(s, 'm', { t: 'closeAuction' })
@@ -391,7 +392,7 @@ describe('baralho de Sorte ou Revés', () => {
     const total = R.board(s).cards.length
     const who = s.turnPlayerId!
     const seen = new Set<number>()
-    for (let i = 0; i < total; i++) { s = draw(s, who, .37); if (s.lastCard!.pending) { expect(() => draw(s, who)).toThrow('Jogue os dados'); const ef = R.card(s, s.lastCard!.number)!.effect.t; if (ef === 'evenOdd') { s = act(s, who, { t: 'rollCardDice', rand: [.1, .5] }); expect(s.lastCard!.dice).toEqual([1, 4]) } else s = act(s, who, { t: 'chooseCardPlayer', targetId: s.players.find((p) => p.id !== who)!.id }) } const n = s.lastCard!.number; expect(seen.has(n)).toBe(false); seen.add(n); expect(s.lastCard!.reshuffled).toBe(false) }
+    for (let i = 0; i < total; i++) { s = draw(s, who, .37); if (s.lastCard!.pending) { expect(() => draw(s, who)).toThrow('Jogue os dados'); const ef = R.card(s, s.lastCard!.number)!.effect.t; if (ef === 'evenOdd') { s = act(s, who, { t: 'rollCardDice', rand: [.1, .5] }); expect(s.lastCard!.dice).toEqual([1, 4]) } else s = act(s, who, { t: 'chooseCardPlayer', targetId: s.players.find((p) => p.id !== who)!.id }) } s = approveLast(s, s.players.find((p) => p.id !== who)!.id); const n = s.lastCard!.number; expect(seen.has(n)).toBe(false); seen.add(n); expect(s.lastCard!.reshuffled).toBe(false) }
     expect(seen.size).toBe(total)
     const kept = (s.deck!.held).length
     expect(kept).toBeGreaterThan(0)
@@ -427,5 +428,41 @@ describe('cartas novas', () => {
     s = act(s, 'm', { t: 'endTurn' })
     expect(s.turnPlayerId).not.toBe('a')
     expect(player(s, 'a').skipTurns).toBe(0)
+  })
+})
+
+describe('leilão em vez', () => {
+  it('lances em ordem, desistências e fecha quando sobra um', () => {
+    let s = started({ ...defaultConfig(), auctionEnabled: true })
+    const deed = R.board(s).deeds[0].id
+    s = act({ ...s, turnPlayerId: 'a' }, 'm', { t: 'startAuction', deedId: deed })
+    expect(s.auction!.turn).toBe('a')
+    expect(() => act(s, 'b', { t: 'bid', amount: 10_000 })).toThrow('vez de Ana')
+    s = act(s, 'a', { t: 'bid', amount: 10_000 })
+    expect(s.auction!.turn).toBe('b')
+    s = act(s, 'b', { t: 'bid', amount: 20_000 })
+    s = act(s, 'm', { t: 'passAuction' })
+    expect(s.auction!.turn).toBe('a')
+    s = act(s, 'a', { t: 'passAuction' })
+    expect(s.auction).toBeNull()
+    expect(s.ownerships.find((o) => o.deedId === deed)!.ownerId).toBe('b')
+    expect(player(s, 'b').balance).toBe(2_558_000 - 20_000)
+  })
+})
+
+describe('ordem pelos dados', () => {
+  it('ordena do maior para o menor e pede desempate', () => {
+    let s = newGame('g', '1', { ...defaultConfig(), orderByDice: true })
+    s = act(s, 'm', { t: 'join', name: 'Marlon' }); s = act(s, 'a', { t: 'join', name: 'Ana' }); s = act(s, 'b', { t: 'join', name: 'Bruno' })
+    s = act(s, 'm', { t: 'rollOrder', rand: [.1, .1] })   // 2
+    s = act(s, 'a', { t: 'rollOrder', rand: [.9, .9] })   // 12
+    s = act(s, 'b', { t: 'rollOrder', rand: [.1, .1] })   // 2, empate com Marlon
+    expect(() => act(s, 'm', { t: 'start' })).toThrow('desempatar')
+    expect(() => act(s, 'a', { t: 'rollOrder', rand: [.5, .5] })).toThrow('já jogou')
+    s = act(s, 'b', { t: 'rollOrder', rand: [.5, .5] })   // 8
+    s = act(s, 'm', { t: 'rollOrder', rand: [.2, .2] })   // 4
+    s = act(s, 'm', { t: 'start' })
+    expect(s.players.map((p) => p.id)).toEqual(['a', 'b', 'm'])
+    expect(s.turnPlayerId).toBe('a')
   })
 })

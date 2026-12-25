@@ -22,6 +22,7 @@ export type Screen =
   | { name: 'receipt'; txnId: string }
   | { name: 'bank' }
   | { name: 'approvals' }
+  | { name: 'auction' }
   | { name: 'build'; deedId?: string }
   | { name: 'deals' }
   | { name: 'newDeal'; toId?: string; counterOf?: string }

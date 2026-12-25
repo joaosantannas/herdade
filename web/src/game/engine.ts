@@ -46,6 +46,8 @@ export type Action =
   | { t: 'drawCard'; rand?: number[] }
   | { t: 'rollCardDice'; rand?: number[] }
   | { t: 'chooseCardPlayer'; targetId: string }
+  | { t: 'passAuction' }
+  | { t: 'rollOrder'; rand?: number[] }
 
 export class GameError extends Error {}
 const fail = (msg: string): never => { throw new GameError(msg) }
@@ -62,7 +64,7 @@ export function reduce(state: GameState, actorId: string, a: Action, now: number
   let s: GameState
   if (a.t === 'join') s = join(state, actorId, a.name)
   else {
-    const lobbyOk = a.t === 'updateConfig' || a.t === 'start' || a.t === 'registerCard'
+    const lobbyOk = a.t === 'updateConfig' || a.t === 'start' || a.t === 'registerCard' || a.t === 'rollOrder'
     if (!lobbyOk && state.phase !== 'PLAYING') fail('A partida não está em andamento')
     const actor = playerOrNull(state, actorId) ?? fail('Jogador fora da mesa')
     // Depois da falência ninguém age mais. Só o banqueiro segue cuidando do banco (aprovar pedidos,
@@ -144,6 +146,8 @@ class Ctx {
       case 'drawCard': this.drawCard(a.rand); break
       case 'rollCardDice': this.rollCardDice(a.rand); break
       case 'chooseCardPlayer': this.chooseCardPlayer(a.targetId); break
+      case 'passAuction': this.passAuction(); break
+      case 'rollOrder': this.rollOrder(a.rand); break
     }
     return this.s
   }
@@ -220,6 +224,10 @@ class Ctx {
     if (this.s.phase !== 'LOBBY') fail('A partida já começou')
     if (this.s.players.length < (this.s.config.sandbox ? 1 : 2)) fail('São precisos pelo menos 2 jogadores')
     const money = this.s.config.startMoney
+    if (this.s.config.orderByDice && !this.s.config.sandbox) {
+      if (!orderReady(this.s)) fail('Todos precisam jogar os dados para a ordem (e desempatar)')
+      this.s = { ...this.s, players: orderByRolls(this.s) }
+    }
     this.s = { ...this.s, phase: 'PLAYING', players: this.s.players.map((p) => ({ ...p, balance: money })), turnPlayerId: this.s.players[0].id }
     this.s.players.forEach((p) => this.log(BANK_ID, p.id, money, 'OTHER', 'Saldo inicial'))
   }
@@ -227,6 +235,9 @@ class Ctx {
   endTurn() {
     const current = this.s.turnPlayerId
     if (current !== this.actorId && !this.actor.isBanker) fail('Não é a sua vez')
+    const td = this.s.turnDice
+    if (current === this.actorId && this.s.config.dice?.enabled && td?.playerId === this.actorId && td.canRoll && td.doublesInRow > 0 && !this.actor.jail) fail('Você tirou dupla: jogue os dados de novo')
+    if (this.s.lastCard?.pending && this.s.lastCard.playerId === current) fail('Resolva a carta de Sorte ou Revés antes')
     const who = current ?? this.actorId
     const order = this.s.players
     const idx = order.findIndex((p) => p.id === who)
@@ -324,7 +335,7 @@ class Ctx {
   }
   nextAuction() {
     const [next, ...rest] = this.s.auctionQueue ?? []
-    this.s = { ...this.s, auctionQueue: rest, auction: next ? { deedId: next, highestBid: 0, highestBidderId: null } : null }
+    this.s = { ...this.s, auctionQueue: rest, auction: next ? this.turnAuction({ deedId: next, highestBid: 0, highestBidderId: null }) : null }
   }
 
 
@@ -374,6 +385,8 @@ class Ctx {
   // ---------- banco ----------
 
   requestBank(op: BankOp) {
+    const own = op.t === 'buy' || op.t === 'build' || op.t === 'mortgage' || op.t === 'unmortgage' || op.t === 'salary' || op.t === 'mortgageValue' || op.t === 'unmortgageValue'
+    if (own && this.s.turnPlayerId && this.s.turnPlayerId !== this.actorId && !this.s.config.sandbox) fail('Só na sua vez')
     this.validateOp(this.actorId, op)
     const r: BankRequest = { id: this.newId('r'), playerId: this.actorId, op, createdAt: this.now, status: 'PENDING' }
     this.s = { ...this.s, requests: [...this.s.requests, r].slice(-200) }
@@ -384,8 +397,10 @@ class Ctx {
     if (r.status !== 'PENDING') fail('Este pedido já foi decidido')
     const requester = player(this.s, r.playerId)
     // Pedidos do banqueiro são aprovados por outro jogador; os demais, pelo banqueiro.
-    const can = requester.isBanker ? this.actorId !== requester.id || !!this.s.config.sandbox : this.actor.isBanker
-    if (!can) fail(requester.isBanker ? 'Outro jogador precisa aprovar' : 'Só o banqueiro aprova pedidos')
+    const anyone = this.s.config.approvals === 'anyone'
+    const can = anyone || requester.isBanker ? this.actorId !== requester.id || !!this.s.config.sandbox : this.actor.isBanker
+    if (!can) fail(anyone || requester.isBanker ? 'Outro jogador precisa aprovar' : 'Só o banqueiro aprova pedidos')
+    if (!approve && r.op.t === 'card') { const e = R.card(this.s, r.op.number)?.effect.t; if (e === 'habeasCorpus' || e === 'compraLivre') this.returnHeld(e) }
     if (approve) {
       if (requester.bankrupt) fail('Jogador fora da partida')
       this.validateOp(r.playerId, r.op)
@@ -657,6 +672,7 @@ class Ctx {
     if (!this.s.config.cardDeck || this.s.config.moneyOnly || cards.length === 0) fail('O baralho de Sorte ou Revés está desligado nesta mesa')
     if (this.actor.bankrupt) fail('Depois da falência você não tira mais cartas')
     if (this.s.turnPlayerId && this.s.turnPlayerId !== this.actorId) fail('Não é a sua vez')
+    if (!this.s.config.sandbox && this.s.requests.some((r) => r.status === 'PENDING' && r.playerId === this.actorId && r.op.t === 'card')) fail('Espere a aprovação da carta anterior')
     if (!rand || rand.length < 3) fail('Sorteio inválido')
     if (this.s.lastCard?.pending) fail('Jogue os dados da carta antes de tirar outra')
     const deck = this.s.deck ?? { drawn: [], held: [] }
@@ -675,7 +691,7 @@ class Ctx {
       deck: { drawn: keep ? drawn : [...drawn, c.number], held: keep ? [...deck.held, c.number] : deck.held },
       lastCard: { seq: (this.s.lastCard?.seq ?? 0) + 1, playerId: this.actorId, number: c.number, reshuffled, at: this.now, pending } }
     if (choose && alone) this.log(null, this.actorId, 0, 'CARD', `${c.kind === 'REVES' ? 'Revés' : 'Sorte'} nº ${c.number} · não há outro jogador para escolher`)
-    else if (!pending) this.applyCard(this.actorId, c)
+    else if (!pending) this.requestBank({ t: 'card', number: c.number })
   }
   /** Carta de par ou ímpar: quem tirou joga os dois dados na própria carta; o sorteio é do banqueiro. */
   rollCardDice(rand?: number[]) {
@@ -685,7 +701,7 @@ class Ctx {
     if (!rand || rand.length < 2) fail('Jogada inválida')
     const dice = [1 + Math.floor(rand![0] * 6), 1 + Math.floor(rand![1] * 6)]
     this.s = { ...this.s, lastCard: { ...d, dice, pending: false } }
-    this.applyCard(this.actorId, R.card(this.s, d.number)!, (dice[0] + dice[1]) % 2 === 0)
+    this.requestBank({ t: 'card', number: d.number, evenDice: (dice[0] + dice[1]) % 2 === 0 })
   }
   /** Carta de escolher jogador: quem tirou escolhe quem paga ou recebe. */
   chooseCardPlayer(targetId: string) {
@@ -694,7 +710,7 @@ class Ctx {
     if (!d.pending || !c || (c.effect.t !== 'chooseReceive' && c.effect.t !== 'choosePay')) fail('Nenhuma carta esperando uma escolha')
     if (d.playerId !== this.actorId) fail('Só quem tirou a carta escolhe')
     this.s = { ...this.s, lastCard: { ...d, pending: false, targetId } }
-    this.applyCard(this.actorId, c!, undefined, targetId)
+    this.requestBank({ t: 'card', number: c!.number, targetId })
   }
   /** Uma carta guardada (Habeas Corpus, Compra livre) foi usada ou perdida: volta ao baralho. */
   returnHeld(kind: 'habeasCorpus' | 'compraLivre', n = 1) {
@@ -835,19 +851,60 @@ class Ctx {
       if (ownership(this.s, id)) fail('Esta propriedade já tem dono')
       a = { deedId: id, highestBid: 0, highestBidderId: null }
     }
-    this.s = { ...this.s, auction: a }
+    this.s = { ...this.s, auction: this.turnAuction(a) }
+  }
+  /** Participam todos os jogadores ativos, começando por quem está na vez. */
+  private turnAuction(a: Auction): Auction {
+    const act = activePlayers(this.s).map((p) => p.id)
+    const k = Math.max(0, act.indexOf(this.s.turnPlayerId ?? ''))
+    const order = [...act.slice(k), ...act.slice(0, k)]
+    return { ...a, order, passed: [], turn: order[0] ?? null, bids: [], seq: (this.s.auction?.seq ?? 0) + 1 }
+  }
+  /** Próximo da ordem que ainda não desistiu e não tem o maior lance. */
+  private nextBidder(a: Auction, after: string): string | null {
+    const order = a.order ?? []
+    const live = order.filter((id) => !(a.passed ?? []).includes(id))
+    if (live.length === 0) return null
+    const i = order.indexOf(after)
+    for (let k = 1; k <= order.length; k++) {
+      const id = order[(i + k) % order.length]
+      if (live.includes(id) && id !== a.highestBidderId) return id
+    }
+    return null
+  }
+  /** Fecha se sobrou só quem tem o maior lance (ou ninguém). */
+  private settleAuction(a: Auction) {
+    const live = (a.order ?? []).filter((id) => !(a.passed ?? []).includes(id))
+    const next = this.nextBidder(a, a.turn ?? '')
+    if (live.length === 0 || (a.highestBidderId && next === null)) { this.s = { ...this.s, auction: a }; this.finishAuction(); return }
+    this.s = { ...this.s, auction: { ...a, turn: next } }
   }
   bid(amount: number) {
     const a = this.s.auction ?? fail('Não há leilão aberto')
+    if (a.order && a.turn !== this.actorId) fail(a.turn ? `Agora é a vez de ${player(this.s, a.turn).name} dar lance` : 'O leilão está fechando')
+    amount = Math.floor(amount)
     if (amount <= a.highestBid) fail(`O lance precisa superar ${a.highestBid}`)
     if (a.minBid && amount < a.minBid) fail(`O lance mínimo é ${a.minBid}`)
     if (this.actor.bankrupt) fail('Quem declarou falência não dá lance')
     if (amount > this.actor.balance) fail('Saldo insuficiente')
-    this.s = { ...this.s, auction: { ...a, highestBid: amount, highestBidderId: this.actorId } }
+    const next: Auction = { ...a, highestBid: amount, highestBidderId: this.actorId, bids: [...(a.bids ?? []), { playerId: this.actorId, amount, at: this.now }] }
+    if (!a.order) { this.s = { ...this.s, auction: next }; return }
+    this.settleAuction({ ...next, turn: this.actorId })
   }
+  passAuction() {
+    const a = this.s.auction ?? fail('Não há leilão aberto')
+    if (!a.order) fail('Este leilão não é em vez')
+    if (a.turn !== this.actorId) fail('Espere a sua vez no leilão')
+    this.settleAuction({ ...a, passed: [...(a.passed ?? []), this.actorId], turn: this.actorId })
+  }
+  /** O banqueiro encerra na hora: vende ao maior lance, se houver. Útil se alguém sumiu. */
   closeAuction() {
     this.requireBanker()
-    const a = this.s.auction ?? fail('Não há leilão aberto')
+    this.s.auction ?? fail('Não há leilão aberto')
+    this.finishAuction()
+  }
+  private finishAuction() {
+    const a = this.s.auction!
     this.s = { ...this.s, auction: null }
     if (a.highestBidderId && !a.deedId) {
       this.payNow(a.highestBidderId, BANK_ID, a.highestBid, 'OTHER', `Arrematou ${a.label} em leilão`)
@@ -855,9 +912,40 @@ class Ctx {
       const d = R.deed(this.s, a.deedId)
       this.payNow(a.highestBidderId, BANK_ID, a.highestBid, 'BUY', `Arrematou ${d.name} em leilão`)
       this.setOwnership({ deedId: d.id, ownerId: a.highestBidderId, level: 0, mortgaged: false }, d.id)
-    }
+    } else this.log(null, null, 0, 'OTHER', `Leilão sem lances: ${a.deedId ? R.deed(this.s, a.deedId).name : a.label}`)
     this.nextAuction()
   }
+
+  // ---------- ordem pelos dados ----------
+
+  rollOrder(rand?: number[]) {
+    if (this.s.phase !== 'LOBBY') fail('A partida já começou')
+    if (!this.s.config.orderByDice) fail('A ordem pelos dados está desligada')
+    if (!canRollOrder(this.s, this.actorId)) fail('Você já jogou: espere os outros')
+    if (!rand || rand.length < 2) fail('Jogada inválida')
+    const sum = 2 + Math.floor(rand![0] * 6) + Math.floor(rand![1] * 6)
+    const rolls = this.s.orderRolls ?? {}
+    this.s = { ...this.s, orderRolls: { ...rolls, [this.actorId]: [...(rolls[this.actorId] ?? []), sum] } }
+  }
+
 }
 
 export { recoveryTotal }
+
+/** Pode jogar para a ordem: ainda não jogou, ou empatou com alguém na mesma rodada de desempate. */
+export function canRollOrder(s: GameState, id: string) {
+  const r = s.orderRolls ?? {}
+  const mine = r[id] ?? []
+  if (mine.length === 0) return true
+  return s.players.some((p) => { const q = r[p.id] ?? []; return p.id !== id && q.length >= mine.length && q.slice(0, mine.length).join(',') === mine.join(',') })
+}
+/** Todos jogaram e não há empate: a ordem está pronta. */
+export function orderReady(s: GameState) {
+  return s.players.every((p) => !canRollOrder(s, p.id))
+}
+/** Jogadores do maior para o menor resultado. */
+export function orderByRolls(s: GameState) {
+  const r = s.orderRolls ?? {}
+  const cmp = (a: number[], b: number[]) => { for (let i = 0; i < Math.max(a.length, b.length); i++) { const d = (b[i] ?? 0) - (a[i] ?? 0); if (d) return d } return 0 }
+  return [...s.players].sort((x, y) => cmp(r[x.id] ?? [], r[y.id] ?? []))
+}

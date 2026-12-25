@@ -82,6 +82,7 @@ export function Tabs({ current }: { current: TabId }) {
 
 export function pendingApprovalsFor(s: GameState, me: string) {
   const amBanker = s.players.find((p) => p.id === me)?.isBanker
+  if (s.config.approvals === 'anyone') return s.requests.filter((r) => r.status === 'PENDING' && (r.playerId !== me || !!s.config.sandbox))
   return s.requests.filter((r) => r.status === 'PENDING' && (s.players.find((p) => p.id === r.playerId)?.isBanker ? r.playerId !== me || !!s.config.sandbox : amBanker))
 }
 
@@ -154,10 +155,10 @@ export function PanelScreen() {
           </div>
         )}
         {s.auction && !me.bankrupt && (
-          <button className="alert" style={{ marginBottom: '0.75rem' }} onClick={() => app.go({ name: 'bank' })}>
+          <button className="alert" style={{ marginBottom: '0.75rem' }} onClick={() => app.go({ name: 'auction' })}>
             <div style={{ flex: 1, textAlign: 'left' }}>
               <div className="body" style={{ fontWeight: 600 }}>Leilão aberto · {R.auctionName(s, s.auction)}</div>
-              <div className="caption">{s.auction.highestBidderId ? `Lance atual ${money(s.auction.highestBid)} de ${nameOf(s, s.auction.highestBidderId)}` : 'Ainda sem lances'}{(s.auctionQueue?.length ?? 0) > 0 ? ` · mais ${s.auctionQueue!.length} na fila` : ''}</div>
+              <div className="caption">{s.auction.highestBidderId ? `Lance atual ${money(s.auction.highestBid)} de ${nameOf(s, s.auction.highestBidderId)}` : 'Ainda sem lances'}{s.auction.turn ? (s.auction.turn === app.myId ? ' · sua vez' : ` · vez de ${nameOf(s, s.auction.turn)}`) : ''}{(s.auctionQueue?.length ?? 0) > 0 ? ` · mais ${s.auctionQueue!.length} na fila` : ''}</div>
             </div>
             <Chevron />
           </button>
@@ -185,6 +186,13 @@ export function PanelScreen() {
         {!s.config.moneyOnly && <button onClick={() => app.go({ name: 'realty' })}><IRealty size={22} color="var(--gold)" />Imobiliária</button>}
         {!s.config.moneyOnly && <button onClick={() => app.go({ name: 'build' })}><IBuild size={22} color="var(--gold)" />Construtora</button>}
       </nav>}
+      <div className="end-turn" style={{ padding: '0.75rem 1.5rem 0' }}>
+        {s.turnPlayerId === app.myId && !me.bankrupt ? (
+          <button className={desk ? 'btn-primary' : 'btn-gold'} onClick={() => app.dispatch({ t: 'endTurn' })}>Encerrar minha vez</button>
+        ) : me.isBanker && s.turnPlayerId ? (
+          <button className="link" onClick={() => app.dispatch({ t: 'endTurn' })}>Encerrar a vez de {nameOf(s, s.turnPlayerId)}</button>
+        ) : null}
+      </div>
       {!me.bankrupt && !me.jail && !s.config.moneyOnly && <JailHold />}
       {!me.bankrupt && !s.config.sandbox && !s.config.moneyOnly && (
         <div className="jail-row" style={{ padding: '0.5rem 1.5rem 0' }}>
@@ -225,13 +233,6 @@ export function PanelScreen() {
         {myTxns.length === 0 ? <p className="caption">Nenhuma operação ainda.</p> : myTxns.map((t) => <TxnLine key={t.id} s={s} t={t} me={app.myId} />)}
       </section>
 
-      <div className="end-turn" style={{ padding: '1.25rem 1.5rem 0' }}>
-        {s.turnPlayerId === app.myId && !me.bankrupt ? (
-          <button className={desk ? 'btn-primary' : 'btn-gold'} onClick={() => app.dispatch({ t: 'endTurn' })}>Encerrar minha vez</button>
-        ) : me.isBanker && s.turnPlayerId ? (
-          <button className="link" onClick={() => app.dispatch({ t: 'endTurn' })}>Encerrar a vez de {nameOf(s, s.turnPlayerId)}</button>
-        ) : null}
-      </div>
       <Discover />
       <Tabs current="panel" />
     </div>
