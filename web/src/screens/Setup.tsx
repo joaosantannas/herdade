@@ -42,7 +42,7 @@ export function HomeScreen() {
       {!desk && !isTv() ? <div className="home-photo" role="img" aria-label="Homem sorrindo sentado numa poltrona, olhando o celular" style={{ ['--photo-dark' as string]: `url(${import.meta.env.BASE_URL}home-celular.webp)`, ['--photo-light' as string]: `url(${import.meta.env.BASE_URL}home-celular-claro.webp)` }} /> : <div className="grow" />}
       <button className="btn-primary" style={{ marginTop: '1.5rem' }} onClick={() => app.go({ name: 'start' })}>Começar a jogar</button>
       <button className="btn-quiet" onClick={() => app.go({ name: 'howto' })}>Como funciona?</button>
-      <p className="caption center version">Versão {__APP_VERSION__} · © 2026 João Santanna · <a href="https://www.instagram.com/jogueherdade/" target="_blank" rel="noopener noreferrer" className="ig-link">@jogueherdade</a></p>
+      <p className="caption center version">Versão {__APP_VERSION__} · <a href={`${import.meta.env.BASE_URL}funcionalidades/`} className="ig-link">Funcionalidades</a> · © 2026 João Santanna · <a href="https://www.instagram.com/jogueherdade/" target="_blank" rel="noopener noreferrer" className="ig-link">@jogueherdade</a></p>
       {menu && (
         <Sheet onClose={() => setMenu(false)}>
           <div className="title">Configurações</div>

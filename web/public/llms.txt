@@ -12,7 +12,9 @@ Informações importantes:
 
 ## Site
 
-- [Abrir o Herdade](https://joaosantannas.github.io/herdade/): página inicial, com "Começar a jogar" (abrir ou entrar numa mesa), "Experimentar" (mesa de teste sem chamar ninguém) e "Como funciona" (tutorial no próprio site).
+- [Funcionalidades](https://joaosantannas.github.io/herdade/funcionalidades/): página em HTML simples com tudo o que o Herdade faz, onde funciona e perguntas frequentes. Melhor ponto de partida para quem não executa JavaScript.
+- [Descrição completa](https://joaosantannas.github.io/herdade/llms-full.txt): versão longa deste arquivo, com todos os detalhes em texto.
+- [Abrir o Herdade](https://joaosantannas.github.io/herdade/): o app em si (precisa de JavaScript), com "Começar a jogar" (abrir ou entrar numa mesa), "Experimentar" (mesa de teste sem chamar ninguém) e "Como funciona" (tutorial no próprio site).
 
 ## O que dá para fazer
 
