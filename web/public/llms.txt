@@ -1,0 +1,39 @@
+# Herdade
+
+> Herdade é um banco digital gratuito para jogos de tabuleiro presenciais. O tabuleiro, os dados e as cartas continuam na mesa; o Herdade cuida do dinheiro. Cada jogador vê o próprio saldo no celular e cobra, paga, negocia e constrói sem notas de papel. Funciona no navegador, sem cadastro e sem instalar nada, e também pode ser instalado como app (PWA).
+
+Informações importantes:
+
+- O site é em português do Brasil e não cobra nada. Não há contas, login nem anúncios.
+- Um jogador abre a mesa e vira o banqueiro: o navegador dele guarda a partida e aplica as regras. Os outros entram pelo QR code ou por um número de 6 dígitos.
+- Os aparelhos se conectam direto entre si (WebRTC). Todos precisam de internet, mas não precisam estar na mesma rede Wi-Fi.
+- Os cartões por aproximação (NFC) só funcionam no Chrome do Android. No iPhone, no iPad e no computador, os pagamentos são por QR code ou por uma lista de jogadores.
+- O Herdade não é afiliado a nenhum fabricante de jogos de tabuleiro. Ele serve para qualquer jogo de compra e venda de imóveis com dinheiro de papel.
+
+## Site
+
+- [Abrir o Herdade](https://joaosantannas.github.io/herdade/): página inicial, com "Começar a jogar" (abrir ou entrar numa mesa), "Experimentar" (mesa de teste sem chamar ninguém) e "Como funciona" (tutorial no próprio site).
+
+## O que dá para fazer
+
+- Cobrar e pagar entre jogadores por cartão NFC, QR code ou lista; quem paga sempre confirma no próprio aparelho.
+- Banco: pró-labore, hipotecas, cartas de sorte e outros valores, com aprovação pela mesa (qualquer outro jogador, ou só o banqueiro, conforme a regra escolhida).
+- Imobiliária e construtora: compra de títulos, casas, hotéis e shoppings, com estoque ilimitado, igual ao da caixa ou personalizado.
+- Negociação entre jogadores com dinheiro e títulos, com contraproposta.
+- Leilão em vez: cada jogador, na ordem da mesa, cobre o lance ou desiste; vence quem sobrar.
+- Dados digitais configuráveis (1 a 4 dados, 4 a 20 faces) e, como opção, ordem dos jogadores pelos dados.
+- Baralho digital com 118 cartas de sorte, sem repetir carta até o baralho acabar.
+- Detenção, recuperação judicial, falência, extrato com desfazer e patrimônio de cada jogador.
+- Telão para computador ou smart TV, com placar e gráfico da partida.
+- Tabuleiros prontos, tabuleiro personalizado compartilhável por código e modo só com o dinheiro.
+- Tema claro e escuro, tamanho do texto ajustável e respeito às preferências de acessibilidade do aparelho.
+
+## Projeto
+
+- [Código-fonte no GitHub](https://github.com/joaosantannas/herdade): README com instruções completas de uso e de desenvolvimento (Vite, React, TypeScript).
+- [Histórico de versões](https://github.com/joaosantannas/herdade/blob/main/CHANGELOG.md): o que mudou em cada versão.
+
+## Optional
+
+- [Instagram @jogueherdade](https://www.instagram.com/jogueherdade/): novidades e vídeos de uso.
+- Contato: joaosantanna.particular@gmail.com
