@@ -197,7 +197,6 @@ export function PanelScreen() {
           <button className="link" onClick={() => app.dispatch({ t: 'endTurn' })}>Encerrar a vez de {nameOf(s, s.turnPlayerId)}</button>
         ) : null}
       </div>
-      {!me.bankrupt && !me.jail && !s.config.moneyOnly && <JailHold />}
       {!me.bankrupt && !s.config.sandbox && !s.config.moneyOnly && (
         <div className="jail-row" style={{ padding: '0.5rem 1.5rem 0' }}>
           <button className="btn-bankrupt" onClick={() => app.go({ name: 'bankruptcy' })}>Declarar falência</button>
@@ -236,6 +235,8 @@ export function PanelScreen() {
         </div>
         {myTxns.length === 0 ? <p className="caption">Nenhuma operação ainda.</p> : myTxns.map((t) => <TxnLine key={t.id} s={s} t={t} me={app.myId} />)}
       </section>
+
+      {!me.bankrupt && !me.jail && !s.config.moneyOnly && <JailHold />}
 
       <Discover />
       <Tabs current="panel" />
