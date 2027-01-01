@@ -80,6 +80,9 @@ a:hover { color: var(--gold-hover); }
 input { font: inherit; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 html { -webkit-tap-highlight-color: transparent; }
+/* Algarismos de largura fixa em todo o app: saldos, valores, rodadas, contagens e códigos não tremem nem desalinham quando mudam. */
+html { font-variant-numeric: tabular-nums; }
+select, textarea { font-variant-numeric: inherit; }
 button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
 
 /* Coluna do app: largura de celular, centralizada no computador. */
@@ -351,7 +354,7 @@ body:has(.desk-shell.has-aside) .toast { left: calc(15.5rem + (100% - 38rem) / 2
 .version { margin-top: 0.75rem; color: var(--ink-muted); opacity: .7; font-size: 0.8125rem; letter-spacing: .04em; }
 
 /* Editor de tabuleiro personalizado */
-.field textarea { padding: 0.75rem 0.875rem; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface-raised); color: var(--ink); font: 0.8125rem/1.4 var(--sans); resize: vertical; word-break: break-all; }
+.field textarea { padding: 0.75rem 0.875rem; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface-raised); color: var(--ink); font: 0.8125rem/1.4 var(--sans); font-variant-numeric: tabular-nums; resize: vertical; word-break: break-all; }
 .field textarea:focus { outline: none; border-color: var(--gold); }
 .screen.editor.wide { max-width: 47.5rem; }
 .ed-group { border-left: 4px solid var(--line); overflow: hidden; }
@@ -584,7 +587,7 @@ select.mini-input { font: inherit; font-size: 0.875rem; }
 .connecting-ring { width: 3.5rem; height: 3.5rem; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--gold); animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .connecting-ring { animation: none; border-color: var(--gold); } }
-.connecting-code { font-family: var(--display); font-variant-numeric: lining-nums; font-size: 2.75rem; letter-spacing: 0.12em; color: var(--gold); margin-top: 0.25rem; }
+.connecting-code { font-family: var(--display); font-variant-numeric: lining-nums tabular-nums; font-size: 2.75rem; letter-spacing: 0.12em; color: var(--gold); margin-top: 0.25rem; }
 .connecting-tips { margin-top: 1.5rem; padding: 1rem 1.125rem; align-self: stretch; }
 .connecting-tips ul { margin: 0.5rem 0 0; padding-left: 1.1rem; }
 .connecting-tips li { margin-top: 0.25rem; }
