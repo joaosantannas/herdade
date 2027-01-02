@@ -4,6 +4,7 @@ Numeração: o primeiro número muda em reformulações completas (a 2 começou 
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| 2.45.3 | 02/01/2027 | Barra inferior um quarto mais baixa (56 px) |
 | 2.45.2 | 02/01/2027 | Cada tela abre no topo (antes herdava a rolagem da anterior) e, ao voltar, a tela de trás volta para onde estava; o botão de voltar do app também faz a animação de minimizar |
 | 2.45.1 | 02/01/2027 | Barra inferior um terço mais baixa; sem a faixa cinza acima das folhas; ao minimizar uma folha, a tela de trás aparece enquanto ela desce; o botão físico de voltar faz a mesma animação |
 | 2.45.0 | 02/01/2027 | Patrimônio em cartas empilhadas com cinco modos (pilha, carteira, leque 3D, espalhadas e lista), troca animada e carta que abre o detalhe; voltar do celular não fecha mais o app; folhas fecham ao arrastar a alça para baixo e as alças sem função saíram; barra inferior com o dobro da altura; bloco dos dados alinhado ao Patrimônio total; cartas ao lado do saldo só com propriedades |
