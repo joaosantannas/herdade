@@ -2,7 +2,7 @@ import { HowToScreen } from './screens/HowTo'
 import { AuctionAlert, AuctionScreen } from './screens/Auction'
 import { TvJoinScreen, TvScreen, isTv } from './screens/Tv'
 import { BoardEditorScreen } from './screens/BoardEditor'
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { AskSheet } from './ui/visual'
 import { dragHandlers, slideOut } from './ui/drag'
 import { playApproved, playNotice } from './app/sound'
@@ -111,6 +111,22 @@ export function App() {
     seenDeals.current = new Set([...(seenDeals.current ?? []), ...open])
   }, [s?.version])
 
+  // Cada tela nova abre no topo; ao voltar, a tela de trás volta para onde estava rolada.
+  const lastY = useRef(0)
+  const scrolls = useRef<number[]>([])
+  const prevLen = useRef(app.stack.length)
+  useEffect(() => { const on = () => { lastY.current = scrollY }; addEventListener('scroll', on, { passive: true }); return () => removeEventListener('scroll', on) }, [])
+  useLayoutEffect(() => {
+    const len = app.stack.length, was = prevLen.current
+    let y = 0
+    if (len > was) scrolls.current[was - 1] = lastY.current
+    else if (len < was) y = scrolls.current[len - 1] ?? 0
+    scrolls.current.length = Math.min(scrolls.current.length, len)
+    prevLen.current = len
+    window.scrollTo({ top: y, left: 0, behavior: 'instant' as ScrollBehavior })
+    lastY.current = y
+  }, [app.stack])
+
   let view: JSX.Element
   if (screen.name === 'tv') return <TvScreen />
   if (screen.name === 'tvJoin') return <TvJoinScreen />
@@ -126,7 +142,7 @@ export function App() {
       {desk && s?.phase === 'PLAYING' && inGame.has(screen.name)
         ? <DeskShell wide={wide}><main key={screen.name + app.stack.length}>{view}</main></DeskShell>
         : <>
-          {sheet && app.peek && app.stack.length > 1 && <div className="behind" aria-hidden="true" {...{ inert: '' }}>{behindView(app.stack[app.stack.length - 2])}</div>}
+          {sheet && app.peek && app.stack.length > 1 && <div className="behind" aria-hidden="true" {...{ inert: '' }}><div style={{ transform: `translateY(${-(scrolls.current[app.stack.length - 2] ?? 0)}px)` }}>{behindView(app.stack[app.stack.length - 2])}</div></div>}
           <main key={screen.name + app.stack.length} className={sheet ? 'as-sheet' : undefined}>{sheet && <SheetGrab />}{view}</main>
         </>}
       <AuctionAlert />

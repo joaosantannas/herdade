@@ -19,7 +19,7 @@ export function TopBar({ title, back = true, onBack, right }: { title: string; b
   return (
     <header className="topbar">
       {back && (
-        <button className="iconbtn" aria-label="Voltar" onClick={onBack ?? (() => store.back())}>
+        <button className="iconbtn" aria-label="Voltar" onClick={onBack ?? (() => store.animatedBack())}>
           <IBack />
         </button>
       )}

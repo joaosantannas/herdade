@@ -115,6 +115,8 @@ class AppStore {
   private backLayers: (() => void)[] = []
   pushBackLayer(close: () => void) { this.backLayers.push(close); return () => { this.backLayers = this.backLayers.filter((f) => f !== close) } }
   closeTopLayer() { const f = this.backLayers[this.backLayers.length - 1]; if (!f) return false; f(); return true }
+  /** Voltar pelo botão do app: se a tela é uma folha, ela desce com a mesma animação do gesto. */
+  animatedBack() { if (!this.closeTopLayer()) this.back() }
   back() { if (this.stack.length > 1) { this.stack = this.stack.slice(0, -1); this.emit() } }
 
   /** Pergunta aberta na tela (sair da mesa, apagar dados…). */

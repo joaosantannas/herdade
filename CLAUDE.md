@@ -68,7 +68,7 @@ Desde a 2.44.0 o app usa um visual novo, definido em `web/src/visual.css` (carre
 - Cobrar mostra Cartão, QR code e Lista lado a lado.
 - Barra inferior com botões de 65 px de altura (o dobro do original menos um terço). O Encerrar minha vez continua preso no alto dela.
 - Voltar do celular nunca fecha o app sem querer: fecha a folha ou a carta aberta, volta uma tela, volta ao painel a partir das outras abas e, no painel ou na tela inicial, pede um segundo gesto em até 2 s (`onPop` em `App.tsx`, `pushBackLayer` no store).
-- Alças cinzas só onde fecham algo: folhas (`Sheet`) e telas de tarefa (`.as-sheet`) fecham ao arrastar a alça para baixo (`ui/drag.ts`), mostrando a tela de trás enquanto descem; o botão físico de voltar faz a mesma animação. As áreas brancas das abas (`.paper`) não têm alça.
+- Alças cinzas só onde fecham algo: folhas (`Sheet`) e telas de tarefa (`.as-sheet`) fecham ao arrastar a alça para baixo (`ui/drag.ts`), mostrando a tela de trás enquanto descem; o botão físico de voltar e o botão de voltar do app fazem a mesma animação (`store.animatedBack`). Cada tela nova abre no topo e, ao voltar, a anterior recupera a rolagem. As áreas brancas das abas (`.paper`) não têm alça.
 - Patrimônio mostra as propriedades como cartas empilhadas (`ui/DeckView.tsx`) com cinco modos: Pilha, Carteira (padrão), Leque 3D, Espalhadas e Lista; a escolha fica salva no aparelho; tocar numa carta abre o detalhe.
 - As cartas ao lado do saldo no painel só aparecem com propriedades, uma por cor de grupo (até 3).
 - A tela inicial é a porta de entrada do app; não criar uma página de apresentação antes dela nem mudar o endereço `/herdade/`.
