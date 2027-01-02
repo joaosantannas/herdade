@@ -16,7 +16,7 @@ export function slideOut(el: HTMLElement | null, done: () => void, backdrop?: HT
 }
 
 /** Liga os eventos de arrastar numa alça. `target` é a folha que se move junto com o dedo. */
-export function dragHandlers(target: RefObject<HTMLElement | null>, onDismiss: () => void, backdrop?: RefObject<HTMLElement | null>) {
+export function dragHandlers(target: RefObject<HTMLElement | null>, onDismiss: () => void, backdrop?: RefObject<HTMLElement | null>, hooks?: { onStart?: () => void; onCancel?: () => void }) {
   let y0 = 0, t0 = 0, dy = 0, last = 0, lastT = 0, id = -1
   const el = () => target.current
   return {
@@ -26,6 +26,7 @@ export function dragHandlers(target: RefObject<HTMLElement | null>, onDismiss: (
       ;(e.currentTarget as HTMLElement).setPointerCapture(id)
       el()!.style.transition = 'none'
       el()!.style.animation = 'none'
+      hooks?.onStart?.()
     },
     onPointerMove(e: RPointerEvent) {
       if (e.pointerId !== id || !el()) return
@@ -45,6 +46,7 @@ export function dragHandlers(target: RefObject<HTMLElement | null>, onDismiss: (
       el()!.style.transition = 'transform .32s cubic-bezier(.3, 1.4, .5, 1)'
       el()!.style.transform = ''
       if (backdrop?.current) { backdrop.current.style.transition = 'opacity .2s'; backdrop.current.style.opacity = '' }
+      hooks?.onCancel?.()
     },
     onPointerCancel(e: RPointerEvent) { this.onPointerUp(e) },
   }

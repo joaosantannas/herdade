@@ -108,6 +108,9 @@ class AppStore {
   // ---------- navegação ----------
   go(s: Screen) { this.stack = [...this.stack, s]; this.emit() }
   replace(s: Screen) { this.stack = [s]; this.emit() }
+  /** Mostra a tela de trás enquanto uma folha de tarefa é minimizada. */
+  peek = false
+  setPeek(v: boolean) { if (this.peek !== v) { this.peek = v; this.emit() } }
   /** Camadas abertas por cima da tela (folhas, carta aberta): o voltar do celular fecha a de cima primeiro. */
   private backLayers: (() => void)[] = []
   pushBackLayer(close: () => void) { this.backLayers.push(close); return () => { this.backLayers = this.backLayers.filter((f) => f !== close) } }

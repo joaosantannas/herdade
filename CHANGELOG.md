@@ -4,6 +4,7 @@ Numeração: o primeiro número muda em reformulações completas (a 2 começou 
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| 2.45.1 | 02/01/2027 | Barra inferior um terço mais baixa; sem a faixa cinza acima das folhas; ao minimizar uma folha, a tela de trás aparece enquanto ela desce; o botão físico de voltar faz a mesma animação |
 | 2.45.0 | 02/01/2027 | Patrimônio em cartas empilhadas com cinco modos (pilha, carteira, leque 3D, espalhadas e lista), troca animada e carta que abre o detalhe; voltar do celular não fecha mais o app; folhas fecham ao arrastar a alça para baixo e as alças sem função saíram; barra inferior com o dobro da altura; bloco dos dados alinhado ao Patrimônio total; cartas ao lado do saldo só com propriedades |
 | 2.44.0 | 01/01/2027 | Visual novo: fundo grafite, telas de tarefa em folha branca, cartões de cores vivas, botões em pílula e só Inter; deslize para confirmar em comprar, cobrar e pagar; teclado numérico em Cobrar; perguntas em folha própria; tema escuro como padrão; versão de demonstração com jogadores simulados |
 | 2.43.2 | 01/01/2027 | Ir para a Detenção fica abaixo de Últimas operações no painel |

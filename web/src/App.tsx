@@ -4,10 +4,10 @@ import { TvJoinScreen, TvScreen, isTv } from './screens/Tv'
 import { BoardEditorScreen } from './screens/BoardEditor'
 import { useEffect, useMemo, useRef } from 'react'
 import { AskSheet } from './ui/visual'
-import { dragHandlers } from './ui/drag'
+import { dragHandlers, slideOut } from './ui/drag'
 import { playApproved, playNotice } from './app/sound'
 import { useDesk, useWide } from './app/media'
-import { store, useStore } from './app/store'
+import { type Screen, store, useStore } from './app/store'
 import { parseLink } from './device/qr'
 import { ApprovalsScreen, BankScreen, BuildScreen, BuyConfirmScreen, RealtyScreen } from './screens/Bank'
 import { DealsScreen, NewDealScreen } from './screens/Deals'
@@ -116,36 +116,7 @@ export function App() {
   if (screen.name === 'tvJoin') return <TvJoinScreen />
   if (s?.phase === 'ENDED') view = <EndScreen />
   else if (!s && (inGame.has(screen.name) || screen.name === 'lobby' || screen.name === 'cards')) view = app.session && !app.session.isHost ? <ConnectingScreen /> : <HomeScreen />
-  else switch (screen.name) {
-    case 'home': view = <HomeScreen />; break
-    case 'start': view = <StartScreen />; break
-    case 'howto': view = <HowToScreen />; break
-    case 'perks': view = <PerksScreen />; break
-    case 'configure': view = <ConfigureScreen />; break
-    case 'join': view = <JoinScreen code={screen.code} />; break
-    case 'lobby': view = <LobbyScreen />; break
-    case 'cards': view = <CardsScreen />; break
-    case 'panel': view = <PanelScreen />; break
-    case 'charge': view = <ChargeScreen deedId={screen.deedId} payerId={screen.payerId} />; break
-    case 'pay': view = <PayScreen key={screen.chargeId} chargeId={screen.chargeId} />; break
-    case 'scan': view = <ScanScreen />; break
-    case 'receipt': view = <ReceiptScreen key={screen.txnId} txnId={screen.txnId} fresh={screen.fresh} />; break
-    case 'bank': view = <BankScreen />; break
-    case 'approvals': view = <ApprovalsScreen />; break
-    case 'auction': view = <AuctionScreen />; break
-    case 'build': view = <BuildScreen deedId={screen.deedId} />; break
-    case 'deals': view = <DealsScreen />; break
-    case 'newDeal': view = <NewDealScreen toId={screen.toId} counterOf={screen.counterOf} />; break
-    case 'statement': view = <StatementScreen />; break
-    case 'estate': view = <EstateScreen />; break
-    case 'settings': view = <SettingsScreen />; break
-    case 'board': view = <BoardScreen />; break
-    case 'realty': view = <RealtyScreen />; break
-    case 'privacy': view = <PrivacyScreen />; break
-    case 'boardEditor': view = <BoardEditorScreen />; break
-    case 'bankruptcy': view = <BankruptcyScreen />; break
-    case 'buyConfirm': view = <BuyConfirmScreen deedId={screen.deedId} free={screen.free} />; break
-  }
+  else view = viewFor(screen)
   if (s && s.phase === 'LOBBY' && inGame.has(screen.name)) view = <LobbyScreen />
 
   // Telas de tarefa sobem como folha branca sobre o fundo escuro; as abas ficam no fundo escuro.
@@ -154,7 +125,10 @@ export function App() {
     <>
       {desk && s?.phase === 'PLAYING' && inGame.has(screen.name)
         ? <DeskShell wide={wide}><main key={screen.name + app.stack.length}>{view}</main></DeskShell>
-        : <main key={screen.name + app.stack.length} className={sheet ? 'as-sheet' : undefined}>{sheet && <SheetGrab />}{view}</main>}
+        : <>
+          {sheet && app.peek && app.stack.length > 1 && <div className="behind" aria-hidden="true" {...{ inert: '' }}>{behindView(app.stack[app.stack.length - 2])}</div>}
+          <main key={screen.name + app.stack.length} className={sheet ? 'as-sheet' : undefined}>{sheet && <SheetGrab />}{view}</main>
+        </>}
       <AuctionAlert />
       <AskSheet />
       {app.toast && <div className="toast" role="status" aria-live="polite">{app.toast}</div>}
@@ -166,7 +140,59 @@ export function App() {
 function SheetGrab() {
   const target = useRef<HTMLElement | null>(null)
   const grab = useRef<HTMLDivElement>(null)
+  const closing = useRef(false)
   useEffect(() => { target.current = grab.current?.parentElement?.querySelector(':scope > .screen') ?? null }, [])
-  const drag = useMemo(() => dragHandlers(target, () => store.back()), [])
+  const leave = () => { if (closing.current) return; closing.current = true; store.back(); store.setPeek(false) }
+  // Botão físico de voltar: a folha desce (mostrando a tela de trás) antes de voltar.
+  useEffect(() => store.pushBackLayer(() => {
+    if (closing.current) return
+    store.setPeek(true)
+    requestAnimationFrame(() => requestAnimationFrame(() => slideOut(target.current, leave)))
+  }), [])
+  const drag = useMemo(() => dragHandlers(target, leave, undefined, {
+    onStart: () => store.setPeek(true),
+    onCancel: () => setTimeout(() => { if (!closing.current) store.setPeek(false) }, 340),
+  }), [])
   return <div className="grab sheet-grab" ref={grab} aria-hidden="true" {...drag} />
+}
+
+/** A tela de cada entrada da pilha (também usada para mostrar a tela de trás ao minimizar uma folha). */
+function viewFor(screen: Screen): JSX.Element {
+  switch (screen.name) {
+    case 'home': return <HomeScreen />
+    case 'start': return <StartScreen />
+    case 'howto': return <HowToScreen />
+    case 'perks': return <PerksScreen />
+    case 'configure': return <ConfigureScreen />
+    case 'join': return <JoinScreen code={screen.code} />
+    case 'lobby': return <LobbyScreen />
+    case 'cards': return <CardsScreen />
+    case 'panel': return <PanelScreen />
+    case 'charge': return <ChargeScreen deedId={screen.deedId} payerId={screen.payerId} />
+    case 'pay': return <PayScreen key={screen.chargeId} chargeId={screen.chargeId} />
+    case 'scan': return <ScanScreen />
+    case 'receipt': return <ReceiptScreen key={screen.txnId} txnId={screen.txnId} fresh={screen.fresh} />
+    case 'bank': return <BankScreen />
+    case 'approvals': return <ApprovalsScreen />
+    case 'auction': return <AuctionScreen />
+    case 'build': return <BuildScreen deedId={screen.deedId} />
+    case 'deals': return <DealsScreen />
+    case 'newDeal': return <NewDealScreen toId={screen.toId} counterOf={screen.counterOf} />
+    case 'statement': return <StatementScreen />
+    case 'estate': return <EstateScreen />
+    case 'settings': return <SettingsScreen />
+    case 'board': return <BoardScreen />
+    case 'realty': return <RealtyScreen />
+    case 'privacy': return <PrivacyScreen />
+    case 'boardEditor': return <BoardEditorScreen />
+    case 'bankruptcy': return <BankruptcyScreen />
+    case 'buyConfirm': return <BuyConfirmScreen deedId={screen.deedId} free={screen.free} />
+  }
+  return <HomeScreen />
+}
+
+/** Tela de trás, só para ver durante o minimizar: folha de tarefa aparece como folha; aba, como aba. */
+function behindView(screen: Screen) {
+  const tab = ['panel', 'statement', 'estate', 'settings'].includes(screen.name)
+  return tab ? viewFor(screen) : <div className="as-sheet">{viewFor(screen)}</div>
 }

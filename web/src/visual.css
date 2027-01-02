@@ -115,8 +115,8 @@ body { letter-spacing: -0.005em; }
 
 /* Barra de abas */
 .tabs nav { background: #17181A; border: 0; gap: 2px; padding: 5px; }
-.tabs button { width: 64px; height: 102px; color: #A3A6AE; } .tabs nav button svg { width: 28px; height: 28px; } .tabs button.on { color: #17181A; }
-.tab-pill { left: 5px; top: 5px; width: 64px; height: 102px; background: #fff; }
+.tabs button { width: 64px; height: 65px; color: #A3A6AE; } .tabs nav button svg { width: 28px; height: 28px; } .tabs button.on { color: #17181A; }
+.tab-pill { left: 5px; top: 5px; width: 64px; height: 65px; background: #fff; }
 .tabs button.tabs-end { background: var(--yellow); color: #17181A; border-radius: 20px 20px 0 0; }
 
 /* Painel */
@@ -137,7 +137,7 @@ body { letter-spacing: -0.005em; }
 .quick button, .desk-shell .quick button { flex-direction: column; height: auto; gap: 0.5rem; padding: 0.25rem 0; border: 0; background: none; font-size: 0.8125rem; }
 .quick button > span { width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--surface-raised); display: grid; place-items: center; }
 .quick .badge-dot { top: 0.25rem; right: calc(50% - 1.625rem); width: 0.75rem; height: 0.75rem; }
-.paper { margin-top: 1.5rem; padding: 1.75rem 1.25rem calc(11.5rem + env(safe-area-inset-bottom)); border-radius: 2.25rem 2.25rem 0 0; position: relative; flex: 1; }
+.paper { margin-top: 1.5rem; padding: 1.75rem 1.25rem calc(9.25rem + env(safe-area-inset-bottom)); border-radius: 2.25rem 2.25rem 0 0; position: relative; flex: 1; }
 .grab { user-select: none; -webkit-user-select: none; position: absolute; top: 0; left: 50%; width: 9rem; height: 1.75rem; margin-left: -4.5rem; z-index: 3; cursor: grab; touch-action: none; }
 .grab::after { content: ''; position: absolute; top: 0.625rem; left: 50%; width: 2.5rem; height: 0.25rem; margin-left: -1.25rem; border-radius: 2px; background: var(--line-strong); transition: width .2s, background .2s; }
 .grab:active { cursor: grabbing; } .grab:active::after { width: 3rem; background: var(--ink-muted); }
@@ -145,9 +145,9 @@ body { letter-spacing: -0.005em; }
 .sheet-grab::after { display: none; }
 .as-sheet > .screen::before { content: ''; position: absolute; top: 0.625rem; left: 50%; width: 2.5rem; height: 0.25rem; margin-left: -1.25rem; border-radius: 2px; background: #B4B7BF; }
 .screen.with-tabs, .screen.with-tabs:has(.tabs.has-end) { padding-bottom: 0; }
-.screen.with-tabs:has(.tabs.has-end) .paper { padding-bottom: calc(14rem + env(safe-area-inset-bottom)); }
+.screen.with-tabs:has(.tabs.has-end) .paper { padding-bottom: calc(11.75rem + env(safe-area-inset-bottom)); }
 .screen.with-tabs:not(.home) > .paper { margin-left: -1.25rem; margin-right: -1.25rem; }
-.screen.with-tabs:not(:has(.paper)) { padding-bottom: calc(14rem + env(safe-area-inset-bottom)); }
+.screen.with-tabs:not(:has(.paper)) { padding-bottom: calc(11.75rem + env(safe-area-inset-bottom)); }
 .op-line { border-bottom: 0; padding: 0.5rem 0; } .op-line .body { font-weight: 500; }
 .paper .jail-row { padding: 1.25rem 0 0 !important; }
 .discover-row { margin: 0 -1.25rem; padding: 0.75rem 1.25rem 0; } .discover-card { scroll-margin-left: 1.25rem; } .discover-card img { border: 0; }
@@ -167,7 +167,6 @@ body { letter-spacing: -0.005em; }
 
 /* Telas de tarefa: folha branca que sobe */
 .as-sheet { min-height: 100dvh; padding-top: calc(1.375rem + env(safe-area-inset-top)); position: relative; max-width: 27.5rem; margin: 0 auto; }
-.as-sheet::before { content: ''; position: absolute; top: calc(0.625rem + env(safe-area-inset-top)); left: 1.25rem; right: 1.25rem; height: 4rem; border-radius: 2rem 2rem 0 0; background: var(--line-strong); opacity: .6; }
 .as-sheet > .screen { position: relative; border-radius: 2.25rem 2.25rem 0 0; padding-top: 1.75rem; min-height: calc(100dvh - 1.375rem - env(safe-area-inset-top)); animation: sheet-up .38s cubic-bezier(.2, .9, .3, 1); }
 @keyframes sheet-up { from { transform: translateY(40%); } }
 .as-sheet .topbar { position: relative; min-height: 2.75rem; } .as-sheet .topbar > .overline { color: var(--ink); font-weight: 600; font-size: 1rem; text-align: center; }
@@ -267,3 +266,10 @@ body { letter-spacing: -0.005em; }
 .deck-info { margin-top: 0.75rem; padding: 0.875rem 1.125rem; border-radius: 1.25rem; background: var(--surface-raised); display: grid; gap: 0.625rem; }
 .deck-info > div { font-size: 0.875rem !important; }
 @media (prefers-reduced-motion: reduce) { .deck-card, .deck-box, .deck-face { transition: none !important; } .deck-detail { animation: none; } }
+
+/* Tela de trás, visível enquanto a folha de tarefa desce */
+.behind { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; animation: behind-in .3s ease-out both; }
+.behind > .screen, .behind > .as-sheet { transform-origin: 50% 0; }
+@keyframes behind-in { from { opacity: 0; transform: scale(.96); } }
+.behind + main.as-sheet { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .behind { animation: none; } }
