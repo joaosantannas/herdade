@@ -227,5 +227,5 @@ function CompactTitle() {
     return () => { io.disconnect(); h.classList.remove('shrunk') }
   }, [])
   if (!title) return null
-  return <div className={'nav-compact' + (on ? ' on' : '')} aria-hidden={!on}>{title}</div>
+  return <div className={'nav-compact' + (on ? ' on' : '')} aria-hidden={!on}><span>{title}</span></div>
 }

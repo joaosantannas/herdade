@@ -48,10 +48,11 @@ Desde a 2.46.0 o app segue as Human Interface Guidelines da Apple, a pedido do J
 
 - **Cores do sistema iOS.** Escuro (padrão): fundo `#000000`, superfície `#1C1C1E`, elevada `#2C2C2E`, tinta branca, tinta suave `rgba(235,235,245,.6)`, separador `rgba(84,84,88,.65)`. Claro: fundo `#F2F2F7`, superfície `#FFFFFF`, tinta preta, tinta suave `rgba(60,60,67,.6)`.
 - **Cor de destaque (tint):** azul do sistema `#0A84FF` no escuro e `#007AFF` no claro (variáveis `--tint` e `--gold`). Verde `#30D158`/`#34C759`, vermelho `#FF453A`/`#FF3B30`, amarelo `#FFD60A`/`#FFCC00` (Encerrar minha vez). As cartas de propriedade continuam nas cores vivas dos grupos.
-- **Folhas** seguem o tema: escuras (`#1C1C1E`) no escuro e cinza-claro agrupado no claro, com alça de 36 × 5 e cantos de 12 a 14 px.
+- **Folhas** seguem o tema: escuras (`#1C1C1E`) no escuro e cinza-claro agrupado no claro, com alça de 36 × 5. As folhas de menu e pergunta flutuam com margem, em vidro, cantos de 36 px.
 - **Tipografia:** fonte do sistema (`-apple-system`, SF Pro no iPhone e no Mac; Roboto no Android; Inter como reserva). Título grande 34 px em negrito, título 22, corpo 17, subtítulo 15, nota 13; cabeçalhos de seção em caixa alta, 13 px, cinza. Algarismos de largura fixa.
-- **Barra de abas** de lado a lado, translúcida (desfoque), com ícone e nome; a aba ativa fica azul. **Títulos grandes que encolhem:** ao rolar Extrato, Patrimônio e Ajustes, o título passa para uma barra translúcida no topo (`CompactTitle` em `App.tsx`).
-- **Botões:** preenchido azul (50 px, cantos 12), cinza com texto azul, cápsulas pequenas; ao tocar, ficam mais claros (sem encolher). **Voltar** das folhas: seta e texto "Voltar" em azul, título centrado.
+- **Liquid Glass (2.46.1, `web/src/liquid.css`, carregado depois de `apple.css`):** vidro só na camada de navegação que flutua sobre o conteúdo (barra de abas, botões redondos da barra de cima, selos, folhas, avisos e o título que encolhe). Desfoque forte com cor saturada, borda fina clara e brilho na borda de cima; a aba escolhida fica numa gota mais clara; ao tocar, o vidro cresce um pouco. Sem vidro sobre vidro; conteúdo com cores sólidas; menos transparência e mais contraste do aparelho viram superfícies sólidas.
+- **Barra de abas:** cápsula de vidro flutuante, com ícone e nome; a aba ativa fica azul. **Títulos grandes que encolhem:** ao rolar Extrato, Patrimônio e Ajustes, o título passa para uma barra translúcida no topo (`CompactTitle` em `App.tsx`).
+- **Botões:** preenchido azul (50 px, cantos 12), cinza com texto azul, cápsulas pequenas; ao tocar, ficam mais claros (sem encolher). **Voltar** das folhas: botão redondo de vidro só com a seta, título centrado.
 - **Listas agrupadas** com linhas de 44 px e separadores finos recuados; controles segmentados e interruptores (51 × 31, verde) do iOS.
 - **Confirmações:** "deslize para confirmar" (SwipeConfirm) em comprar, cobrar e pagar; Detenção e falência continuam com "segure para confirmar".
 - **Voz:** formal e calma, frases curtas, sem pontos de exclamação.
@@ -62,13 +63,13 @@ Desde a 2.46.0 o app segue as Human Interface Guidelines da Apple, a pedido do J
 ## Decisões já tomadas (não reverter sem pedido)
 
 - Sons: sino **B3** quando a compra é aprovada e ao confirmar compra e pagamento; **P1 (Mensagem)** quando chega proposta. Avisos de leilão têm som próprio. Todos respeitam a opção de som desligado.
-- "Encerrar minha vez" é uma aba amarela presa no alto da barra inferior (celular) e só aparece na sua vez.
+- "Encerrar minha vez" só aparece na sua vez: cápsula de vidro tingida de amarelo logo acima da barra de abas (desde o Liquid Glass; antes era uma aba presa no alto da barra).
 - "Ir para a Detenção" fica abaixo de "Últimas operações" no painel.
 - Aprovação de pedidos: por padrão qualquer jogador aprova, menos quem pediu (opção para só o banqueiro). Cartas de sorte também passam por aprovação.
 - Operações próprias (comprar, construir, hipotecar, pró-labore, tirar carta) só na sua vez; pagar cobranças, aceitar propostas e dar lances valem a qualquer hora.
 - Leilão em vez, com tela própria: cada um, na ordem, cobre o lance ou desiste; vence quem sobrar.
 - Cobrar mostra Cartão, QR code e Lista lado a lado.
-- Barra inferior com botões de 46 px de altura (56 px com a borda). O Encerrar minha vez continua preso no alto dela.
+- Barra inferior com cerca de 62 px de altura (cápsula de vidro).
 - Voltar do celular nunca fecha o app sem querer: fecha a folha ou a carta aberta, volta uma tela, volta ao painel a partir das outras abas e, no painel ou na tela inicial, pede um segundo gesto em até 2 s (`onPop` em `App.tsx`, `pushBackLayer` no store).
 - Alças cinzas só onde fecham algo: folhas (`Sheet`) e telas de tarefa (`.as-sheet`) fecham ao arrastar a alça para baixo (`ui/drag.ts`), mostrando a tela de trás enquanto descem; o botão físico de voltar e o botão de voltar do app fazem a mesma animação (`store.animatedBack`). Cada tela nova abre no topo e, ao voltar, a anterior recupera a rolagem. As áreas brancas das abas (`.paper`) não têm alça.
 - Patrimônio mostra as propriedades como cartas empilhadas (`ui/DeckView.tsx`) com cinco modos: Pilha, Carteira (padrão), Leque 3D, Espalhadas e Lista; a escolha fica salva no aparelho; tocar numa carta abre o detalhe.

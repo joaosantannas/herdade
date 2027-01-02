@@ -4,6 +4,7 @@ Numeração: o primeiro número muda em reformulações completas (a 2 começou 
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| 2.46.1 | 02/01/2027 | Liquid Glass: barra de abas em cápsula de vidro flutuante, botões redondos de vidro na barra de cima, folhas de menu flutuantes em vidro, Encerrar minha vez em cápsula de vidro amarela, título que encolhe sobre desfoque; superfícies sólidas para quem pede menos transparência |
 | 2.46.0 | 02/01/2027 | Visual iOS completo, seguindo as Human Interface Guidelines da Apple: fonte do sistema, cores do sistema com azul como destaque, barra de abas translúcida com nomes, títulos grandes que encolhem ao rolar, listas agrupadas, folhas, controles segmentados e interruptores do iOS |
 | 2.45.3 | 02/01/2027 | Barra inferior um quarto mais baixa (56 px) |
 | 2.45.2 | 02/01/2027 | Cada tela abre no topo (antes herdava a rolagem da anterior) e, ao voltar, a tela de trás volta para onde estava; o botão de voltar do app também faz a animação de minimizar |

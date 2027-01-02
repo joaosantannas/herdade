@@ -8,6 +8,7 @@ import { App } from './App'
 import './styles.css'
 import './visual.css'
 import './apple.css'
+import './liquid.css'
 
 applyTheme()
 applyTextScale()
