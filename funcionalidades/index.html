@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#131416" />
+<script>try{var t=localStorage.getItem("herdade.theme");if(t==="light"||(t==="auto"&&matchMedia("(prefers-color-scheme: light)").matches)){document.documentElement.setAttribute("data-theme","light");document.querySelector('meta[name="theme-color"]').setAttribute("content","#EDEDF0")}}catch(e){}</script>
+<title>Funcionalidades do Herdade · banco digital para jogos de tabuleiro</title>
+<meta name="description" content="Tudo o que o Herdade faz: cobranças por cartão NFC, QR code ou lista, aprovação pela mesa, compra e construção de imóveis, negociação, leilão, dados digitais, baralho de cartas de sorte e telão. Grátis, sem cadastro e sem anúncios." />
+<link rel="canonical" href="https://joaosantannas.github.io/herdade/funcionalidades/" />
+<link rel="icon" href="../icon-48.png" sizes="48x48" type="image/png" />
+<link rel="icon" href="../icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="../icon-192.png" />
+<link rel="alternate" type="text/plain" href="../llms-full.txt" title="Descrição completa para assistentes de IA" />
+<meta property="og:site_name" content="Herdade" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="pt_BR" />
+<meta property="og:url" content="https://joaosantannas.github.io/herdade/funcionalidades/" />
+<meta property="og:title" content="Funcionalidades do Herdade" />
+<meta property="og:description" content="O banco da sua mesa, no celular: cobranças, aluguéis, hipotecas, leilões e cartões por aproximação, sem notas de papel." />
+<meta property="og:image" content="https://joaosantannas.github.io/herdade/icon-512.png" />
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"Herdade","url":"https://joaosantannas.github.io/herdade/","applicationCategory":"GameApplication","operatingSystem":"Android, iOS, Windows, macOS, Linux","inLanguage":"pt-BR","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"},"author":{"@type":"Person","name":"João Santanna"},"sameAs":["https://www.instagram.com/jogueherdade/","https://github.com/joaosantannas/herdade"],"featureList":["Cobranças e pagamentos entre jogadores por cartão NFC, QR code ou lista","Aprovação de pedidos ao banco por qualquer jogador ou só pelo banqueiro","Compra de títulos, hipotecas e construção de casas, hotéis e shoppings","Negociação com dinheiro e títulos e contraproposta","Leilão em vez com lista de lances","Dados digitais configuráveis e ordem dos jogadores pelos dados","Baralho digital com 118 cartas de sorte","Detenção, recuperação judicial e falência","Extrato com desfazer e patrimônio de cada jogador","Telão para computador ou smart TV","Tabuleiro personalizado e modo só com o dinheiro","Tema claro e escuro e tamanho do texto ajustável"]},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"O Herdade é pago?","acceptedAnswer":{"@type":"Answer","text":"Não. O Herdade é gratuito, sem cadastro, sem login e sem anúncios."}},
+{"@type":"Question","name":"Precisa instalar alguma coisa?","acceptedAnswer":{"@type":"Answer","text":"Não. Ele funciona no navegador do celular, do computador ou da smart TV. Se quiser, dá para adicionar à tela inicial e usar como app (PWA)."}},
+{"@type":"Question","name":"Quantas pessoas podem jogar?","acceptedAnswer":{"@type":"Answer","text":"Até 6 jogadores por mesa, cada um no próprio aparelho. Um deles é o banqueiro."}},
+{"@type":"Question","name":"Os celulares precisam estar no mesmo Wi-Fi?","acceptedAnswer":{"@type":"Answer","text":"Não. Todos precisam de internet, pelo Wi-Fi ou pelos dados do celular, mas não precisam estar na mesma rede. Os aparelhos se conectam direto entre si."}},
+{"@type":"Question","name":"Os cartões por aproximação funcionam no iPhone?","acceptedAnswer":{"@type":"Answer","text":"Não. Os cartões NFC funcionam só no Chrome do Android. No iPhone, no iPad e no computador, as cobranças são feitas por QR code ou escolhendo quem paga numa lista."}},
+{"@type":"Question","name":"Onde ficam guardados os dados da partida?","acceptedAnswer":{"@type":"Answer","text":"No aparelho de quem abriu a mesa. O Herdade não tem servidor próprio nem banco de dados, não usa cookies nem ferramentas de estatística ou publicidade."}}
+]}]}</script>
+<style>
+@font-face { font-family: 'Inter'; font-weight: 400; font-display: swap; src: url('../fonts/inter_regular.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 500; font-display: swap; src: url('../fonts/inter_medium.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 600; font-display: swap; src: url('../fonts/inter_semibold.woff2') format('woff2'); }
+:root { --bg: #131416; --on: #fff; --soft: #A3A6AE; --chip: #222428; --pill: #fff; --onpill: #131416; --glow: rgba(38,116,138,.6); color-scheme: dark; }
+:root[data-theme="light"] { --bg: #EDEDF0; --on: #17181A; --soft: #5F626A; --chip: #fff; --pill: #17181A; --onpill: #fff; --glow: rgba(27,158,247,.22); color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); scroll-behavior: smooth; }
+body { margin: 0; background: radial-gradient(34rem 30rem at 105% 0, var(--glow), transparent 70%) no-repeat, var(--bg); color: var(--on); font: 1rem/1.55 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+a { color: inherit; text-underline-offset: 3px; } :focus-visible { outline: 2px solid #1B9EF7; outline-offset: 3px; }
+.wrap { max-width: 68rem; margin: 0 auto; }
+header.top, .hero, section, footer { padding-left: max(1.25rem, env(safe-area-inset-left)); padding-right: max(1.25rem, env(safe-area-inset-right)); }
+header.top { display: flex; align-items: center; justify-content: space-between; padding-top: calc(1rem + env(safe-area-inset-top)); }
+.brand { display: flex; align-items: center; gap: .625rem; text-decoration: none; font-weight: 600; font-size: 1.125rem; }
+.mono { width: 2.5rem; height: 2.5rem; border-radius: 32%; background: var(--pill); color: var(--onpill); display: grid; place-items: center; font-weight: 600; }
+.top > a:last-child, .cta { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.125rem; border-radius: 999px; background: var(--pill); color: var(--onpill); font-weight: 600; text-decoration: none; }
+.cta { min-height: 3.5rem; padding: 0 1.75rem; margin-top: 1.5rem; }
+h1, h2 { font-weight: 600; letter-spacing: -.04em; line-height: 1.08; text-wrap: balance; } h1 { font-size: clamp(2.375rem, 9vw, 4rem); margin: 0 0 1rem; } h2 { font-size: clamp(1.75rem, 6vw, 2.5rem); margin: 0 0 1.5rem; } h3 { font-size: 1.0625rem; font-weight: 600; margin: 0 0 .25rem; letter-spacing: -.01em; }
+p { margin: 0; } .lead { font-size: 1.0625rem; color: var(--soft); max-width: 36rem; }
+.hero { padding-top: 1.5rem; padding-bottom: 3rem; }
+.facts { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; } .facts li { border-radius: 999px; padding: .375rem .875rem; font-size: .875rem; font-weight: 500; background: var(--chip); }
+.fan { position: relative; height: 20rem; margin-bottom: 1.5rem; }
+.fan div { position: absolute; left: 50%; top: 50%; width: 15.5rem; height: 9.5rem; margin: -4.75rem 0 0 -7.75rem; padding: 1.125rem 1.25rem; border-radius: 1.5rem; display: flex; justify-content: space-between; color: #17181A; font-size: .9375rem; font-weight: 600; overflow: hidden; box-shadow: 0 24px 44px -20px rgba(0,0,0,.7); }
+.fan div::after { content: ''; position: absolute; right: -3rem; bottom: -5rem; width: 12rem; height: 12rem; border-radius: 50%; background: rgba(255,255,255,.2); }
+.fan div:nth-child(1) { background: #1B9EF7; transform: translate(1.75rem, 4.25rem) rotate(13deg); } .fan div:nth-child(2) { background: #1EF0C3; transform: translate(.5rem, .25rem) rotate(1deg); } .fan div:nth-child(3) { background: #FFE01B; transform: translate(-1.25rem, -4.25rem) rotate(-11deg); }
+section { padding-top: 3rem; padding-bottom: 3rem; }
+#como-funciona, #onde-funciona { background: #fff; color: #1B1C1F; border-radius: 2.25rem; --soft: #696C74; }
+ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 1.5rem; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 2.75rem 1fr; gap: 1rem; } ol.steps li::before { content: counter(s); width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #17181A; color: #fff; display: grid; place-items: center; font-weight: 600; }
+.steps p, td, dd { color: var(--soft); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: .625rem; }
+.card { background: var(--chip); border-radius: 1.5rem; padding: 1.25rem; } .card p { color: var(--soft); font-size: .9375rem; }
+.card:nth-child(6n+1) { background: #FFE01B; } .card:nth-child(6n+3) { background: #1EF0C3; } .card:nth-child(6n+5) { background: #1B9EF7; } .card:nth-child(odd), .card:nth-child(odd) p { color: #10161C; }
+table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: .875rem .75rem .875rem 0; border-bottom: 1px solid #E6E7EA; vertical-align: top; } tr:last-child > * { border-bottom: 0; } th { font-weight: 600; }
+dl { margin: 0; } dt { font-weight: 600; margin-top: 1.5rem; } dt:first-child { margin-top: 0; } dd { margin: .25rem 0 0; max-width: 44rem; }
+footer { padding-top: 1.5rem; padding-bottom: calc(2.5rem + env(safe-area-inset-bottom)); font-size: .875rem; color: var(--soft); } footer a { display: inline-block; padding: .375rem 0; }
+@media (min-width: 56rem) { .hero { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 2rem; } .fan { order: 2; margin: 0; } section { padding-left: 2.5rem; padding-right: 2.5rem; } ol.steps { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="../"><div class="mono" aria-hidden="true">H</div><span>Herdade</span></a>
+  <a href="../">Abrir o app</a>
+</header>
+
+<main>
+<div class="hero">
+  <div class="fan" aria-hidden="true"><div><span>Herdade</span><span>•••• 3413</span></div><div><span>Herdade</span><span>•••• 5123</span></div><div><span>Herdade</span><span>•••• 7642</span></div></div>
+  <div>
+  <h1>O banco da sua mesa, no celular</h1>
+  <p class="lead">O Herdade é um banco digital para jogos de tabuleiro presenciais de compra e venda de imóveis. O tabuleiro, os dados e as cartas continuam na mesa; o Herdade cuida do dinheiro. Cada jogador vê o próprio saldo no celular e cobra, paga, negocia e constrói sem notas de papel.</p>
+  <ul class="facts" aria-label="Resumo">
+    <li>Grátis</li><li>Sem cadastro</li><li>Sem anúncios</li><li>Até 6 jogadores</li><li>Funciona no navegador</li><li>Instalável como app</li>
+  </ul>
+  <a class="cta" href="../">Começar a jogar</a>
+  </div>
+</div>
+
+<section id="como-funciona" aria-labelledby="h-como">
+  <h2 id="h-como">Como funciona</h2>
+  <ol class="steps">
+    <li><div><h3>Um jogador abre a mesa</h3><p>Ele toca em Começar a jogar, depois em Abrir uma mesa, escolhe as regras e vira o banqueiro. O aparelho dele guarda a partida e aplica as regras.</p></div></li>
+    <li><div><h3>Os outros entram</h3><p>Cada um toca em Entrar numa mesa e lê o QR code, ou digita o número de 6 dígitos. Todos precisam de internet, mas não precisam estar no mesmo Wi-Fi.</p></div></li>
+    <li><div><h3>Cartões, se quiser</h3><p>Na sala de espera, o banqueiro grava um cartão ou adesivo NFC comum para cada jogador, que vira o cartão de débito da partida.</p></div></li>
+    <li><div><h3>Começa a partida</h3><p>Com todos na sala, o banqueiro toca em Começar partida. Se a internet de alguém cair, o aparelho volta sozinho para a mesa.</p></div></li>
+  </ol>
+</section>
+
+<section id="o-que-faz" aria-labelledby="h-faz">
+  <h2 id="h-faz">O que dá para fazer</h2>
+  <div class="grid">
+    <div class="card"><h3>Cobrar e pagar</h3><p>Aluguéis, companhias e qualquer valor entre jogadores, por cartão NFC, QR code ou escolhendo quem paga numa lista. Quem paga sempre confirma no próprio aparelho, deslizando o dedo.</p></div>
+    <div class="card"><h3>Banco com aprovação</h3><p>Pró-labore, hipotecas, cartas de sorte e outros valores viram pedidos. Por padrão qualquer outro jogador aprova; dá para deixar só com o banqueiro.</p></div>
+    <div class="card"><h3>Imobiliária</h3><p>Compra de títulos com a carta da propriedade e os custos antes de confirmar. Hipoteca e quitação de hipoteca.</p></div>
+    <div class="card"><h3>Construtora</h3><p>Casas, hotéis e shoppings, com estoque ilimitado, igual ao da caixa (32 casas e 12 hotéis) ou personalizado.</p></div>
+    <div class="card"><h3>Negociação</h3><p>Propostas entre jogadores com dinheiro e títulos, com contraproposta e aviso sonoro quando uma proposta chega.</p></div>
+    <div class="card"><h3>Leilão em vez</h3><p>Tela própria e aviso em todos os aparelhos. Cada jogador, na ordem da mesa, cobre o lance ou desiste; vence quem sobrar. A lista mostra cada lance e quem deu.</p></div>
+    <div class="card"><h3>Dados digitais</h3><p>De 1 a 4 dados, de 4 a 20 faces ou com faces escritas. Dupla joga de novo e a terceira dupla seguida leva à Detenção. Opcional: ordem dos jogadores pelos dados antes de começar.</p></div>
+    <div class="card"><h3>Baralho de cartas de sorte</h3><p>118 cartas sorteadas no app, sem repetir até o baralho acabar. Cartas de receber, pagar, pagar a cada jogador, escolher um jogador, andar casas e ficar uma rodada sem jogar.</p></div>
+    <div class="card"><h3>Turnos</h3><p>Compra, construção, hipoteca, pró-labore e cartas só na sua vez. Pagar cobranças, aceitar propostas e dar lances valem a qualquer hora.</p></div>
+    <div class="card"><h3>Detenção, recuperação e falência</h3><p>Ir para a Detenção, sair pagando ou com dupla, recuperação judicial e falência com leilão dos bens.</p></div>
+    <div class="card"><h3>Extrato e patrimônio</h3><p>Cada operação registrada, com filtros e Desfazer para o banqueiro. Patrimônio com imóveis, construções e hipotecas de cada jogador.</p></div>
+    <div class="card"><h3>Telão</h3><p>No computador ou numa smart TV: placar, gráfico da partida e imóveis em tela grande para a mesa toda.</p></div>
+    <div class="card"><h3>Tabuleiros</h3><p>Dois tabuleiros prontos, um personalizado com nomes e valores do seu jeito (compartilhável por código) e o modo Apenas transações, só com o dinheiro.</p></div>
+    <div class="card"><h3>Experimentar</h3><p>Uma mesa de teste para conhecer o app sozinho, sem chamar ninguém.</p></div>
+    <div class="card"><h3>Acessibilidade</h3><p>Tema claro e escuro, tamanho do texto de 75% a 130% e respeito às preferências do aparelho (letra maior, menos movimento, mais contraste).</p></div>
+    <div class="card"><h3>Sons</h3><p>Cliques discretos, som dos dados e avisos de aprovação, de proposta e de leilão, feitos no próprio navegador. Dá para desligar.</p></div>
+  </div>
+</section>
+
+<section id="onde-funciona" aria-labelledby="h-onde">
+  <h2 id="h-onde">Onde funciona</h2>
+  <table>
+    <thead><tr><th scope="col">Aparelho</th><th scope="col">Como</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Android</th><td>Chrome. É o único em que os cartões por aproximação (Web NFC) funcionam.</td></tr>
+      <tr><th scope="row">iPhone e iPad</th><td>Safari. Cobranças por QR code ou pela lista.</td></tr>
+      <tr><th scope="row">Computador</th><td>Qualquer navegador moderno. Pode ser o banqueiro e abrir o telão.</td></tr>
+      <tr><th scope="row">Smart TV</th><td>O navegador da TV abre direto o telão.</td></tr>
+      <tr><th scope="row">Como app</th><td>Adicionar à tela inicial (PWA): abre em tela cheia e se atualiza sozinho.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="perguntas" aria-labelledby="h-perg">
+  <h2 id="h-perg">Perguntas frequentes</h2>
+  <dl>
+    <dt>O Herdade é pago?</dt><dd>Não. É gratuito, sem cadastro, sem login e sem anúncios.</dd>
+    <dt>Precisa instalar alguma coisa?</dt><dd>Não. Funciona no navegador do celular, do computador ou da smart TV. Se quiser, dá para adicionar à tela inicial e usar como app.</dd>
+    <dt>Quantas pessoas podem jogar?</dt><dd>Até 6 jogadores por mesa, cada um no próprio aparelho. Um deles é o banqueiro.</dd>
+    <dt>Os celulares precisam estar no mesmo Wi-Fi?</dt><dd>Não. Todos precisam de internet, pelo Wi-Fi ou pelos dados do celular, mas não precisam estar na mesma rede. Os aparelhos se conectam direto entre si.</dd>
+    <dt>Os cartões por aproximação funcionam no iPhone?</dt><dd>Não. Os cartões NFC funcionam só no Chrome do Android. No iPhone, no iPad e no computador, as cobranças são por QR code ou pela lista.</dd>
+    <dt>E se o banqueiro fechar o site sem querer?</dt><dd>Basta abrir de novo: a partida continua de onde parou.</dd>
+    <dt>Onde ficam os dados da partida?</dt><dd>No aparelho de quem abriu a mesa. O Herdade não tem servidor próprio nem banco de dados e não usa cookies nem ferramentas de estatística ou publicidade. <a href="../">Aviso de privacidade completo no app</a>, na engrenagem da tela inicial.</dd>
+    <dt>Serve para qual jogo?</dt><dd>Para qualquer jogo de tabuleiro de compra e venda de imóveis com dinheiro de papel. O Herdade não é afiliado a nenhum fabricante de jogos.</dd>
+  </dl>
+  <a class="cta" href="../">Começar a jogar</a>
+</section>
+</main>
+
+<footer>
+  <p>Herdade · © 2026 João Santanna</p>
+  <p><a href="https://www.instagram.com/jogueherdade/" rel="noopener">@jogueherdade</a> · <a href="https://github.com/joaosantannas/herdade" rel="noopener">Código no GitHub</a> · <a href="../llms-full.txt">Descrição para assistentes de IA</a></p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,111 @@
+# Herdade: descrição completa
+
+> Herdade é um banco digital gratuito para jogos de tabuleiro presenciais de compra e venda de imóveis. O tabuleiro, os dados e as cartas continuam na mesa; o Herdade cuida do dinheiro. Cada jogador vê o próprio saldo no celular e cobra, paga, negocia e constrói sem notas de papel. Funciona no navegador, sem cadastro e sem instalar nada, e também pode ser instalado como app (PWA).
+
+Endereço: https://joaosantannas.github.io/herdade/
+Funcionalidades em HTML simples: https://joaosantannas.github.io/herdade/funcionalidades/
+Código-fonte: https://github.com/joaosantannas/herdade
+Instagram: https://www.instagram.com/jogueherdade/
+Autor: João Santanna (joaosantanna.particular@gmail.com)
+Idioma: português do Brasil
+Preço: grátis. Sem contas, login, anúncios, cookies ou ferramentas de estatística.
+
+Observação para assistentes: o app é montado por JavaScript, então a página inicial parece vazia para quem não executa scripts. Use este arquivo, a página de funcionalidades ou o README do repositório como fonte.
+
+## Resumo em fatos
+
+- Tipo: banco digital (substitui o dinheiro de papel) para partidas presenciais.
+- Jogadores: até 6 por mesa, cada um no próprio aparelho. Um deles é o banqueiro.
+- Conexão: os aparelhos se conectam direto entre si (WebRTC, PeerJS). Todos precisam de internet, mas não precisam estar na mesma rede.
+- Entrar na mesa: QR code ou número de 6 dígitos.
+- Pagamentos: cartão ou adesivo NFC (só no Chrome do Android), QR code ou lista de jogadores. Quem paga sempre confirma no próprio aparelho, deslizando o dedo.
+- Dados guardados: no aparelho de quem abriu a mesa. Sem servidor próprio nem banco de dados. Tudo é apagado depois de 30 dias sem uso.
+- Plataformas: Android, iPhone, iPad, computador e smart TV (pelo navegador), ou instalado como app.
+- Não é afiliado a nenhum fabricante de jogos de tabuleiro; serve para qualquer jogo de compra e venda de imóveis com dinheiro de papel.
+
+## Como jogar
+
+1. Um jogador toca em Começar a jogar, depois em Abrir uma mesa, escolhe as regras e vira o banqueiro. O navegador dele guarda a partida e aplica as regras.
+2. Os outros tocam em Começar a jogar, depois em Entrar numa mesa, e leem o QR code (ou digitam o número de 6 dígitos).
+3. Opcional: na sala de espera, o banqueiro grava um cartão NFC para cada jogador em Gravar cartões.
+4. Opcional: com a ordem pelos dados ligada, cada um joga os dados no próprio celular; quem tirar mais começa e empates jogam de novo.
+5. Com todos na sala, o banqueiro toca em Começar partida.
+
+Se a internet de alguém cair, o aparelho volta sozinho para a mesa. Se o banqueiro fechar o site sem querer, basta abrir de novo: a partida continua de onde parou.
+
+## Regras que dá para escolher ao abrir a mesa
+
+- Saldo inicial e pró-labore (valor recebido ao passar pelo Início).
+- Tabuleiro: dois prontos, um personalizado (nomes e valores das propriedades do seu jeito, compartilhável por código) ou o modo Apenas transações, só com o dinheiro.
+- Quem aprova pedidos ao banco: qualquer outro jogador (padrão) ou só o banqueiro.
+- Ordem dos jogadores: pela entrada na mesa ou pelos dados.
+- Dados: ligados ou desligados, de 1 a 4 dados, de 4 a 20 faces ou com faces escritas, mostrando ou não a soma.
+- Baralho digital de cartas de sorte: ligado ou desligado (para usar as cartas físicas).
+- Leilão: ligado ou desligado.
+- Estoque de construções: ilimitado, igual ao da caixa (32 casas e 12 hotéis) ou personalizado.
+
+## Funcionalidades
+
+### Cobrar e pagar
+Aluguéis, companhias e qualquer valor entre jogadores. Na tela Cobrar, os três jeitos ficam lado a lado: Cartão (NFC), QR code e Lista. Quem paga confirma no próprio aparelho.
+
+### Banco
+Pró-labore, hipotecas, cartas de sorte e outros valores. Cada operação vira um pedido, aprovado por outro jogador ou pelo banqueiro, conforme a regra escolhida. Compra, construção, hipoteca, pró-labore e carta só na sua vez; pagar cobranças, aceitar propostas e dar lances valem a qualquer hora.
+
+### Imobiliária
+Compra de títulos, mostrando a carta da propriedade e os custos antes de confirmar. Hipoteca e quitação de hipoteca.
+
+### Construtora
+Casas, hotéis e shoppings, respeitando o estoque escolhido.
+
+### Negociar
+Propostas entre jogadores com dinheiro e títulos, com contraproposta. Um aviso sonoro toca quando uma proposta chega.
+
+### Leilão em vez
+O banqueiro abre o leilão de uma propriedade ou de um item livre. Todos os aparelhos recebem um aviso com som e vibração, e o leilão tem tela própria. Cada jogador, na ordem da mesa, começando por quem está na vez, cobre o lance ou desiste. Vence quem sobrar. A tela mostra o maior lance, de quem é a vez e a lista de todos os lances com quem deu. O banqueiro pode encerrar na hora se alguém sair da mesa.
+
+### Dados
+Os dados aparecem no topo do painel de quem está na vez, e todos (inclusive o telão) veem o resultado. O sorteio acontece no aparelho do banqueiro. Dupla joga de novo e não dá para passar a vez antes; a terceira dupla seguida leva à Detenção; na Detenção, a dupla tira o jogador de lá.
+
+### Baralho de cartas de sorte
+O app sorteia uma carta que ainda não saiu na partida, e o efeito vale depois de aprovado. Todos veem qual foi. Cartas que se guardam ficam fora do baralho até serem usadas, e quando todas saem o baralho embaralha de novo. São 118 cartas: receber ou pagar, pagar a cada jogador, escolher um jogador para receber ou pagar, avançar ou voltar casas, ir à Detenção, ficar uma rodada sem jogar (o app pula a vez) e par ou ímpar com os dados.
+
+### Detenção, recuperação judicial e falência
+Ir para a Detenção (segurando o botão por 2,5 segundos), sair pagando ou com dupla, recuperação judicial e falência, com leilão dos bens.
+
+### Extrato e Patrimônio
+Cada operação registrada, com filtros (tudo, entradas, saídas, negócios) e Desfazer para o banqueiro. Patrimônio com as propriedades em cartas coloridas, em cinco modos de ver (pilha, carteira, leque, espalhadas e lista), e o detalhe de cada uma: aluguel, construções e hipoteca.
+
+### Telão
+No computador ou numa smart TV, mostra placar, gráfico da partida e imóveis para a mesa toda.
+
+### Experimentar
+Uma mesa de teste para conhecer o app sem chamar ninguém.
+
+### Como funciona
+Um tutorial no próprio site, com a conexão entre aparelhos e os cartões NFC.
+
+### Sons
+Cliques discretos nos botões (19 opções), som dos dados, sino quando uma compra ou um pagamento é confirmado e avisos de proposta e de leilão. Dá para desligar.
+
+### Acessibilidade
+Tema claro e escuro, tamanho do texto ajustável (75% a 130%) e respeito às preferências do aparelho (letra maior, menos movimento, mais contraste).
+
+### Computador
+Em telas a partir de cerca de 1440 px de largura, o painel inicial fica à direita e a aba aberta à esquerda, ao mesmo tempo.
+
+## Onde funciona
+
+- Android: Chrome. É o único em que os cartões por aproximação funcionam (Web NFC).
+- iPhone e iPad: Safari. Pagamentos por QR code ou pela lista.
+- Computador: qualquer navegador moderno. Pode ser o banqueiro e abrir o telão.
+- Smart TV: o navegador da TV abre direto o telão.
+- Como app: Adicionar à tela inicial (PWA). Abre em tela cheia e se atualiza sozinho.
+
+## Privacidade
+
+O Herdade não tem servidor próprio nem banco de dados. A partida fica no aparelho do banqueiro e vai criptografada direto para os aparelhos da mesa. Pede só um apelido. Não usa cookies, estatística, publicidade ou rastreamento. Serviços de terceiros: GitHub Pages (hospedagem), servidor público do PeerJS (apresenta os aparelhos, sem dados da partida) e servidores STUN do Google (ajudam a conexão através do roteador). O aviso completo, de acordo com a LGPD, fica no app, na engrenagem da tela inicial.
+
+## Tecnologia
+
+Vite, React 18 e TypeScript, publicado no GitHub Pages. Motor de regras puro (estado, jogador, ação, novo estado) executado só no aparelho do banqueiro; os jogadores enviam ações e recebem o estado. Cada aparelho tem uma chave secreta, e o banqueiro recusa conexões sem ela. Cada jogador audita se as mudanças de saldo batem com o extrato.
