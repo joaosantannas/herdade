@@ -7,19 +7,22 @@ import { chargeUrl, parseLink, qrSvg, scanQr } from '../device/qr'
 import { type Charge, type Txn, nameOf, ownedBy } from '../game/model'
 import * as R from '../game/rules'
 import { ICheck, IClose, IList, INfc, IQr, NfcCardArt } from '../ui/icons'
-import { Bar, Chevron, Dot, HoldButton, KeyValue, MoneyInput, Monogram, Sheet, TopBar, TxnLine, money, playerColor } from '../ui/kit'
+import { Bar, Chevron, KeyValue, Monogram, Sheet, TopBar, TxnLine, money } from '../ui/kit'
 import { Tabs } from './Panel'
+import { Avatar, GreenDone, MoneyPad, SwipeConfirm } from '../ui/visual'
 
 type Reason = 'rent' | 'company' | 'other'
 
 /** 3 · Cobrar (maquininha) */
-export function ChargeScreen() {
+export function ChargeScreen({ deedId: initialDeed, payerId: presetPayer }: { deedId?: string; payerId?: string }) {
   const app = useStore()
   const desk = useDesk()
   const s = app.state!
   const mine = ownedBy(s, app.myId).map((o) => R.deed(s, o.deedId)).sort((a, b) => a.position - b.position)
-  const [reason, setReason] = useState<Reason>(s.config.moneyOnly ? 'other' : 'rent')
-  const [deedId, setDeedId] = useState<string | null>(null)
+  const [reason, setReason] = useState<Reason>(initialDeed ? (R.deed(s, initialDeed).kind === 'COMPANY' ? 'company' : 'rent') : s.config.moneyOnly || presetPayer || !mine.length ? 'other' : 'rent')
+  /** Digitando o valor no teclado. */
+  const [typing, setTyping] = useState(reason === 'other')
+  const [deedId, setDeedId] = useState<string | null>(initialDeed ?? null)
   const [dice, setDice] = useState(0)
   const [manual, setManual] = useState<number | null>(null)
   const [picking, setPicking] = useState(false)
@@ -63,7 +66,7 @@ export function ChargeScreen() {
     if (charge.status === 'PAID') {
       const t = [...s.txns].reverse().find((x) => x.toId === app.myId && x.fromId === charge.payerId && x.at >= charge.createdAt)
       app.back()
-      if (t) app.go({ name: 'receipt', txnId: t.id })
+      if (t) app.go({ name: 'receipt', txnId: t.id, fresh: true })
     } else if (charge.status === 'REJECTED') {
       app.say(`${nameOf(s, charge.payerId)} recusou a cobrança`); setChargeId(null)
     } else if (charge.status === 'CANCELLED') setChargeId(null)
@@ -71,7 +74,7 @@ export function ChargeScreen() {
 
   // Maquininha: lê o cartão de quem vai pagar.
   useEffect(() => {
-    if (mode !== 'nfc' || charge?.payerId || amount <= 0) return
+    if (mode !== 'nfc' || typing || presetPayer || charge?.payerId || amount <= 0) return
     let stop = () => {}
     stop = scanCards(
       (cardId) => {
@@ -85,7 +88,7 @@ export function ChargeScreen() {
     )
     return () => stop()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, charge?.payerId, amount, nfcTick])
+  }, [mode, typing, charge?.payerId, amount, nfcTick])
 
   const cancelAndBack = () => {
     if (charge?.status === 'OPEN') app.dispatch({ t: 'cancelCharge', chargeId: charge.id })
@@ -96,13 +99,13 @@ export function ChargeScreen() {
 
   return (
     <div className={'screen' + (desk ? ' wide' : '')}>
-      <TopBar title="Cobrar" onBack={cancelAndBack} />
+      <TopBar title={presetPayer ? `Cobrar ${nameOf(s, presetPayer)}` : 'Cobrar'} onBack={cancelAndBack} />
       <div className={desk ? 'charge-desk' : 'contents'}>
       <div className={desk ? '' : 'contents'}>
       {!s.config.moneyOnly && <div role="group" aria-label="Motivo" style={{ marginTop: '1.5rem', display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
         {([['rent', 'Aluguel'], ['company', 'Companhia'], ['other', 'Outro valor']] as const).map(([k, l]) => (
           <button key={k} aria-pressed={reason === k} className={'chip' + (reason === k ? ' sel' : '')} disabled={!!charge?.payerId}
-            onClick={() => { setReason(k); setManual(null); setDeedId(null) }}>{l}</button>
+            onClick={() => { setReason(k); setManual(null); setDeedId(null); setTyping(k === 'other') }}>{l}</button>
         ))}
       </div>}
 
@@ -154,19 +157,24 @@ export function ChargeScreen() {
       )}
 
       <div className={desk ? '' : 'center'} style={{ marginTop: '2rem' }}>
-        {(reason === 'other' || manual != null) && !charge?.payerId ? (
-          <div style={{ textAlign: 'left' }}><MoneyInput label="Valor a receber" value={amount} onChange={setManual} autoFocus selectOnFocus /></div>
+        {typing && !charge?.payerId ? (
+          <MoneyPad label="Valor a receber" value={amount} onChange={setManual} />
         ) : (
           <>
             <div className="overline">Valor a receber</div>
             <div className="display-xl" style={{ marginTop: '0.375rem' }}>{money(amount)}</div>
-            {!charge?.payerId && (selected || reason === 'other') && <button className="link" style={{ marginTop: '0.375rem' }} onClick={() => setManual(suggested)}>Editar valor</button>}
+            {!charge?.payerId && (selected || reason === 'other') && <button className="link" style={{ marginTop: '0.375rem' }} onClick={() => { if (reason !== 'other') setManual(amount); setTyping(true) }}>Editar valor</button>}
           </>
         )}
       </div>
 
       </div>
       <div className={desk ? 'charge-pay' : 'contents'}>
+      {presetPayer && !charge?.payerId ? (
+        <div style={{ marginTop: '1.25rem' }}><SwipeConfirm key={String(amount > 0)} disabled={amount <= 0} text="Deslize para cobrar" label={`Cobrar ${money(amount)} de ${nameOf(s, presetPayer)}`} end={<Avatar s={s} id={presetPayer} size={2.25} />} onConfirm={() => open(presetPayer, 'mesa')} /></div>
+      ) : typing && !charge?.payerId ? (
+        <button className="btn-primary" style={{ marginTop: '1.25rem' }} disabled={amount <= 0} onClick={() => setTyping(false)}>Continuar</button>
+      ) : <>
       {!charge?.payerId && (
         <div className="method-seg" role="tablist" aria-label="Como cobrar" style={{ marginTop: '2rem' }}>
           {([['nfc', 'Cartão'], ['qr', 'QR code'], ['list', 'Lista']] as const).map(([k, l]) => {
@@ -200,6 +208,7 @@ export function ChargeScreen() {
           </button>
         )}
       </div>
+      </>}
 
       </div>
       </div>
@@ -239,7 +248,7 @@ function ChargeQr({ charge, onOpen, amount }: { charge: Charge | null; onOpen: (
   useEffect(() => { if (charge) qrSvg(chargeUrl(app.state!.tableCode, charge.id)).then(setSvg) }, [charge?.id])
   return (
     <>
-      <div style={{ width: '10.5rem', height: '10.5rem', background: '#F2EDE3', borderRadius: 6, padding: '0.875rem' }} role="img" aria-label="QR code da cobrança"
+      <div style={{ width: '10.5rem', height: '10.5rem', background: '#FFFFFF', borderRadius: 20, padding: '0.875rem' }} role="img" aria-label="QR code da cobrança"
         dangerouslySetInnerHTML={{ __html: svg.replace('<svg', '<svg width="140" height="140"') }} />
       <div className="center">
         <div className="title">Mostre este código a quem vai pagar</div>
@@ -259,7 +268,7 @@ function PayerList({ onPick, title = 'Quem vai pagar?' }: { onPick: (id: string)
       <div className="panel">
         {others.map((p) => (
           <button key={p.id} className="row" onClick={() => onPick(p.id)}>
-            <Dot color={playerColor(p.colorIndex)} /><span className="fill body">{p.name}</span><Chevron />
+            <Avatar s={s} id={p.id} /><span className="fill body">{p.name}</span><Chevron />
           </button>
         ))}
       </div>
@@ -280,7 +289,7 @@ export function PayScreen({ chargeId }: { chargeId: string }) {
     if (c.status === 'PAID' && c.payerId === app.myId) {
       const t = [...s.txns].reverse().find((x) => x.fromId === app.myId && x.toId === c.receiverId && x.at >= c.createdAt)
       app.back()
-      if (t) app.go({ name: 'receipt', txnId: t.id })
+      if (t) app.go({ name: 'receipt', txnId: t.id, fresh: true })
     } else if (c.status !== 'OPEN') { app.say('Cobrança encerrada'); app.back() }
   }, [c?.status])
   if (!c) return null
@@ -294,39 +303,22 @@ export function PayScreen({ chargeId }: { chargeId: string }) {
         <button className="iconbtn" aria-label="Fechar" onClick={() => app.back()}><IClose size={18} /></button>
       </header>
 
-      <div style={{ marginTop: '1.5rem', height: '13.25rem', background: 'var(--emerald)', borderRadius: 14, border: '1px solid var(--hairline-gold)', padding: '1.375rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', right: -40, top: -40, width: '11.25rem', height: '11.25rem', border: '1px solid var(--hairline-gold)', borderRadius: '50%' }} />
-        <div style={{ position: 'absolute', right: 0, top: 0, width: '6.25rem', height: '6.25rem', border: '1px solid var(--hairline-gold)', borderRadius: '50%' }} />
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
-          <div className="monogram" style={{ width: '2.125rem', height: '2.125rem', borderColor: 'var(--gold)' }}>H</div>
-          <span style={{ fontFamily: 'var(--display)', fontSize: '1.5rem', color: 'var(--gold)' }}>Herdade</span>
-        </div>
-        <div>
-          <div className="overline" style={{ color: 'var(--on-emerald)', opacity: 0.85 }}>Titular</div>
-          <div style={{ marginTop: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-            <span style={{ fontSize: '1.0625rem', fontWeight: 600, letterSpacing: '0.04em' }}>{me.name.toUpperCase()}</span>
-            <span style={{ fontSize: '0.8125rem', letterSpacing: '0.12em' }}>•••• {s.tableCode.slice(-4)}</span>
-          </div>
-        </div>
-      </div>
-
-      <div className="panel" style={{ marginTop: '1.75rem', padding: '1.125rem 1rem' }}>
+      <div className="pay-top">
+        <Avatar s={s} id={c.receiverId} size={4.5} />
         <div className="caption">Cobrança de <span style={{ color: 'var(--ink)', fontWeight: 600 }}>{nameOf(s, c.receiverId)}</span></div>
-        <div className="balance-md" style={{ marginTop: '0.25rem' }}>{money(c.amount)}</div>
-        <div style={{ marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid var(--line)', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-          <KeyValue k="Motivo" v={motive} />
-          <KeyValue k="Saldo atual" v={money(me.balance)} />
-          <KeyValue k="Saldo após pagar" v={after >= 0 ? money(after) : 'insuficiente'} strong />
-        </div>
+        <div className="display-xl num">{money(c.amount)}</div>
+        <div className="caption">Disponível <b className="num">{money(me.balance)}</b></div>
+      </div>
+      <div className="panel" style={{ marginTop: '1.75rem', padding: '1.125rem 1.25rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+        <KeyValue k="Motivo" v={motive} />
+        <KeyValue k="Saldo após pagar" v={after >= 0 ? money(after) : 'insuficiente'} strong />
       </div>
       {after < 0 && <p className="caption neg" style={{ marginTop: '0.75rem' }}>Seu saldo não cobre este valor. {s.config.moneyOnly ? (s.config.mortgageEnabled ? 'Hipoteque para levantar' : 'Faltam') : 'Hipoteque ou negocie para levantar'} {money(-after)}{s.config.moneyOnly && !s.config.mortgageEnabled ? '.' : ' e volte para pagar.'} A cobrança fica esperando no seu painel.</p>}
 
-      <div className="grow" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', minHeight: '10rem', paddingTop: '2rem' }}>
+      <div className="grow" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', padding: '2rem 0 1rem' }}>
         {after >= 0 ? (
-          <>
-            <HoldButton label={`Segure para confirmar o pagamento de ${money(c.amount)}`} onConfirm={() => { playConfirm(); if (!sent.current) { sent.current = true; setTimeout(() => { sent.current = false }, 2500); app.dispatch({ t: 'payCharge', chargeId: c.id }) } }} />
-            <div className="body" style={{ fontWeight: 500 }}>Segure para confirmar</div>
-          </>
+          <SwipeConfirm label={`Confirmar o pagamento de ${money(c.amount)} para ${nameOf(s, c.receiverId)}`} text="Deslize para pagar" end={<Avatar s={s} id={c.receiverId} size={2.25} />}
+            onConfirm={() => { playConfirm(); if (!sent.current) { sent.current = true; setTimeout(() => { sent.current = false }, 2500); app.dispatch({ t: 'payCharge', chargeId: c.id }) } }} />
         ) : (
           s.config.moneyOnly ? (
             s.config.mortgageEnabled ? <button className="btn-gold" onClick={() => app.go({ name: 'bank' })}>Hipotecar</button> : null
@@ -365,15 +357,16 @@ export function ScanScreen() {
       <p className="lead">Aponte a câmera para o QR code na tela de quem está cobrando. {nfcSupported() ? 'Quem cobra também pode encostar o seu cartão no celular dele.' : 'Se este aparelho não tiver câmera, peça para quem cobra escolher você na lista.'}</p>
       <div className="sunken-box" style={{ marginTop: '1.5rem', aspectRatio: '1 / 1', overflow: 'hidden', position: 'relative' }}>
         <video ref={video} muted playsInline style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-        <div aria-hidden="true" style={{ position: 'absolute', inset: '15%', border: '1px solid var(--hairline-gold)', borderRadius: 6 }} />
+        <div aria-hidden="true" style={{ position: 'absolute', inset: '15%', border: '1px solid var(--hairline-gold)', borderRadius: 24 }} />
       </div>
     </div>
   )
 }
 
 /** 5 · Recibo */
-export function ReceiptScreen({ txnId }: { txnId: string }) {
+export function ReceiptScreen({ txnId, fresh }: { txnId: string; fresh?: boolean }) {
   const app = useStore()
+  const [green, setGreen] = useState(!!fresh)
   const s = app.state!
   const t = s.txns.find((x) => x.id === txnId)
   if (!t) return <div className="screen"><TopBar title="Recibo" /><p className="caption">Operação não encontrada.</p></div>
@@ -386,16 +379,18 @@ export function ReceiptScreen({ txnId }: { txnId: string }) {
     </div>
   )
   return (
-    <div className="screen" style={{ paddingTop: 'calc(3.5rem + env(safe-area-inset-top))' }}>
+    <div className="screen receipt">
+      {green && <GreenDone amount={money(t.amount)} sub={iPaid ? `Enviado para ${nameOf(s, t.toId)}` : `Recebido de ${nameOf(s, t.fromId)}`} onClose={() => app.replace({ name: 'panel' })} onDetails={() => setGreen(false)} />}
+      <TopBar title="Recibo" />
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
-        <div style={{ width: '4.5rem', height: '4.5rem', borderRadius: '50%', border: '1px solid var(--gold)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <ICheck size={32} color="var(--gold)" />
+        <div style={{ width: '4.5rem', height: '4.5rem', borderRadius: '50%', marginTop: '2rem', background: '#14A51E', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <ICheck size={34} color="#fff" strokeWidth={2.2} />
         </div>
         <div className="overline" style={{ marginTop: '1.25rem' }}>{iPaid ? 'Pagamento concluído' : t.toId === app.myId ? 'Valor recebido' : 'Operação registrada'}</div>
         <h1 className="display-xl" style={{ margin: '0.5rem 0 0' }}>{money(t.amount)}</h1>
         <div className="body muted" style={{ marginTop: '0.25rem' }}>{iPaid ? `para ${nameOf(s, t.toId)}` : `de ${nameOf(s, t.fromId)}`}</div>
       </div>
-      <div style={{ marginTop: '2.25rem', background: 'var(--surface-raised)', borderTop: '1px solid var(--hairline-gold)', borderBottom: '1px solid var(--hairline-gold)', padding: '0.5rem 1rem' }}>
+      <div style={{ marginTop: '2.25rem', background: 'var(--surface-raised)', borderRadius: 24, padding: '0.5rem 1.25rem' }}>
         {line('De', nameOf(s, t.fromId))}
         {line('Para', nameOf(s, t.toId))}
         {line('Motivo', t.description)}
@@ -403,7 +398,7 @@ export function ReceiptScreen({ txnId }: { txnId: string }) {
         {line('Quando', `Rodada ${t.round} · ${when}`)}
         {line('Novo saldo', money(me.balance), true)}
       </div>
-      <div className="center" style={{ marginTop: '1rem', fontSize: '0.8125rem', lineHeight: '16px', letterSpacing: '0.12em', color: 'var(--ink-muted)' }}>AUTENTICAÇÃO {auth(s.id, t)}</div>
+      <div className="center" style={{ marginTop: '1rem', fontSize: '0.8125rem', lineHeight: '16px', color: 'var(--ink-muted)' }}>Autenticação {auth(s.id, t)}</div>
       <div className="grow" style={{ minHeight: '1.5rem' }} />
       <button className="btn-primary" onClick={() => app.replace({ name: 'panel' })}>Voltar ao painel</button>
       {app.session?.isHost && (
@@ -433,12 +428,13 @@ export function StatementScreen() {
   const groups = shown.reduce<Record<number, Txn[]>>((acc, t) => { (acc[t.round] ??= []).push(t); return acc }, {})
   return (
     <div className="screen with-tabs">
-      <TopBar title="Extrato" back={false} />
-      <div style={{ marginTop: '1.25rem', display: 'grid', gridTemplateColumns: '1fr', gap: '0.5rem' }}>
-        <div className="panel" style={{ padding: '0.75rem 1rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}><div className="overline">Entradas</div><div className="pos num" style={{ fontSize: '1.0625rem', fontWeight: 600 }}>↓ {money(inSum)}</div></div>
-        <div className="panel" style={{ padding: '0.75rem 1rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}><div className="overline">Saídas</div><div className="neg num" style={{ fontSize: '1.0625rem', fontWeight: 600 }}>↑ {money(outSum)}</div></div>
+      <h1 className="h1 tab-title">Extrato</h1>
+      <div className="flow">
+        <div className="in"><span>Entradas</span><b className="num">{money(inSum)}</b></div>
+        <div className="out"><span>Saídas</span><b className="num">{money(outSum)}</b></div>
       </div>
-      <div role="group" aria-label="Filtro" style={{ marginTop: '1rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+      <div className="paper">
+      <div role="group" aria-label="Filtro" className="seg">
         {['Tudo', 'Entradas', 'Saídas', 'Negócios'].map((l, i) => (
           <button key={l} aria-pressed={filter === i} className={'chip' + (filter === i ? ' sel' : '')} onClick={() => setFilter(i)}>{l}</button>
         ))}
@@ -450,6 +446,7 @@ export function StatementScreen() {
           {groups[round].map((t) => <TxnLine key={t.id} s={s} t={t} me={app.myId} />)}
         </section>
       ))}
+      </div>
       <Tabs current="statement" />
     </div>
   )

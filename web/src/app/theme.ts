@@ -11,17 +11,17 @@ const KEY = 'herdade.theme'
 const listeners = new Set<() => void>()
 const media = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: light)') : null
 let pref: ThemePref = (() => {
-  try { const v = localStorage.getItem(KEY); return v === 'light' || v === 'dark' ? v : 'auto' } catch { return 'auto' }
+  try { const v = localStorage.getItem(KEY); return v === 'light' || v === 'auto' ? v : 'dark' } catch { return 'dark' }
 })()
 
 export function applyTheme() {
   const light = pref === 'light' || (pref === 'auto' && !!media?.matches)
   document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark')
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#F6F2E9' : '#000000')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#EDEDF0' : '#131416')
 }
 export function setTheme(v: ThemePref) {
   pref = v
-  try { if (v === 'auto') localStorage.removeItem(KEY); else localStorage.setItem(KEY, v) } catch { /* nada */ }
+  try { if (v === 'dark') localStorage.removeItem(KEY); else localStorage.setItem(KEY, v) } catch { /* nada */ }
   applyTheme()
   listeners.forEach((l) => l())
 }

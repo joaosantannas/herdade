@@ -92,7 +92,7 @@ export function AuctionScreen() {
           ))}
         </div>
       )}
-      {me.isBanker && <button className="link" style={{ marginTop: '1.25rem' }} onClick={() => { if (confirm(a.highestBidderId ? `Encerrar agora e vender para ${nameOf(s, a.highestBidderId)} por ${money(a.highestBid)}?` : 'Encerrar o leilão sem venda?')) app.dispatch({ t: 'closeAuction' }) }}>Encerrar agora (se alguém saiu da mesa)</button>}
+      {me.isBanker && <button className="link" style={{ marginTop: '1.25rem' }} onClick={async () => { if (await app.ask(a.highestBidderId ? `Encerrar agora e vender para ${nameOf(s, a.highestBidderId)} por ${money(a.highestBid)}?` : 'Encerrar o leilão sem venda?')) app.dispatch({ t: 'closeAuction' }) }}>Encerrar agora (se alguém saiu da mesa)</button>}
     </div>
   )
 }

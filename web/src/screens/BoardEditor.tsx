@@ -86,7 +86,7 @@ export function BoardEditorScreen() {
             <button className="swatch" style={{ background: g.color }} aria-label={`Cor do grupo ${g.name}`} onClick={() => setPalette(palette === g.id ? null : g.id)} />
             <input className="mini-input" value={g.name} maxLength={24} aria-label="Nome do grupo" onChange={(e) => setGroup(gi, { ...g, name: e.target.value })} />
             <Stepper label="propriedades" value={g.props.length} min={1} max={6} onChange={(n) => setGroup(gi, { ...g, props: n > g.props.length ? [...g.props, { name: '', price: 0, rents: [], buildCost: 0, auto: true }] : g.props.slice(0, n) }, true)} />
-            <button className="iconbtn sm" aria-label={`Apagar grupo ${g.name}`} disabled={spec.groups.length <= 1} onClick={() => { if (confirm(`Apagar o grupo ${g.name}?`)) set({ ...spec, groups: spec.groups.filter((_, i) => i !== gi) }, true) }}><IClose size={16} /></button>
+            <button className="iconbtn sm" aria-label={`Apagar grupo ${g.name}`} disabled={spec.groups.length <= 1} onClick={async () => { if (await app.ask(`Apagar o grupo ${g.name}?`)) set({ ...spec, groups: spec.groups.filter((_, i) => i !== gi) }, true) }}><IClose size={16} /></button>
           </div>
           {palette === g.id && (
             <div className="palette">

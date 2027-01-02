@@ -18,6 +18,7 @@ import { playDice } from '../app/sound'
 import { deleteBoard, loadBoards, saveBoard } from '../app/boards'
 import { applySpec } from './BoardEditor'
 import { IChevron, IGear, IQr, ITv, NfcCardArt } from '../ui/icons'
+import { Avatar, CardFan } from '../ui/visual'
 import { Dot, MoneyInput, Monogram, Sheet, Switch, TextInput, TopBar, money, playerColor } from '../ui/kit'
 
 /** Abertura: nome e escolha entre abrir ou entrar numa mesa. (Tela nova, não existe no design.) */
@@ -28,21 +29,21 @@ export function HomeScreen() {
   return (
     <div className="home-hero">
     <div className="screen home-panel">
-      <div style={{ height: '2.25rem' }} />
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <Monogram size={48} />
         <div style={{ display: 'flex', gap: '0.25rem', alignItems: 'center' }}>
           {(desk || isTv()) && <button className="iconbtn tv-icon" title="Abrir telão" aria-label="Abrir telão" onClick={() => app.go({ name: 'tvJoin' })}><ITv size={18} /></button>}
           <button className="iconbtn" title="Configurações" aria-label="Configurações" aria-haspopup="dialog" onClick={() => setMenu(true)}><IGear size={20} /></button>
         </div>
       </div>
-      <div className="display-xl" style={{ marginTop: '1.25rem' }}>Herdade</div>
-      <div className="caption">Private banking para quem joga grande.</div>
+      <CardFan />
+      <div className="grow" />
+      <h1 className="display-xl" style={{ margin: 0 }}>Herdade</h1>
+      <div className="body" style={{ marginTop: '0.25rem' }}>Private banking para quem joga grande.</div>
       <p className="body home-desc">Controle o dinheiro da partida pelo celular: cobranças, aluguéis, hipotecas, leilões e cartões por aproximação, sem notas de papel.</p>
-      {!desk && !isTv() ? <div className="home-photo" role="img" aria-label="Homem sorrindo sentado numa poltrona, olhando o celular" style={{ ['--photo-dark' as string]: `url(${import.meta.env.BASE_URL}home-celular.webp)`, ['--photo-light' as string]: `url(${import.meta.env.BASE_URL}home-celular-claro.webp)` }} /> : <div className="grow" />}
       <button className="btn-primary" style={{ marginTop: '1.5rem' }} onClick={() => app.go({ name: 'start' })}>Começar a jogar</button>
-      <button className="btn-quiet" onClick={() => app.go({ name: 'howto' })}>Como funciona?</button>
-      <p className="caption center version">Versão {__APP_VERSION__} · <a href={`${import.meta.env.BASE_URL}funcionalidades/`} className="ig-link">Funcionalidades</a> · © 2026 João Santanna · <a href="https://www.instagram.com/jogueherdade/" target="_blank" rel="noopener noreferrer" className="ig-link">@jogueherdade</a></p>
+      <button className="btn-secondary" style={{ marginTop: '0.625rem' }} onClick={() => app.go({ name: 'howto' })}>Como funciona?</button>
+      <p className="caption center version">Versão {__APP_VERSION__} · <a href={`${import.meta.env.BASE_URL}funcionalidades/index.html`} className="ig-link">Funcionalidades</a> · © 2026 João Santanna · <a href="https://www.instagram.com/jogueherdade/" target="_blank" rel="noopener noreferrer" className="ig-link">@jogueherdade</a></p>
       {menu && (
         <Sheet onClose={() => setMenu(false)}>
           <div className="title">Configurações</div>
@@ -53,7 +54,7 @@ export function HomeScreen() {
             <div className="row"><SoundPicker /></div>
             <a className="row" href="https://www.instagram.com/jogueherdade/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', color: 'inherit' }}><span className="fill body">Siga no Instagram</span><span className="caption" style={{ marginRight: '0.375rem' }}>@jogueherdade</span><IChevron size={18} /></a>
             <button className="row" onClick={() => { setMenu(false); app.go({ name: 'privacy' }) }}><span className="fill body">Privacidade</span><IChevron size={18} /></button>
-            <button className="row" onClick={() => { if (confirm('Apagar tudo o que o Herdade guardou neste aparelho? Seu apelido e as partidas salvas serão apagados.')) app.wipe() }}><span className="fill body neg">Apagar meus dados deste aparelho</span><IChevron size={18} /></button>
+            <button className="row" onClick={async () => { if (await app.ask('Apagar tudo o que o Herdade guardou neste aparelho? Seu apelido e as partidas salvas serão apagados.')) app.wipe() }}><span className="fill body neg">Apagar meus dados deste aparelho</span><IChevron size={18} /></button>
           </div>
           <p className="caption center version">Herdade · versão {__APP_VERSION__} · © 2026 João Santanna</p>
         </Sheet>
@@ -299,7 +300,7 @@ function CustomPicker({ cfg, onClose, onPick }: { cfg: GameConfig; onClose: () =
                 <span className="caption">{b.groups.reduce((a, g) => a + g.props.length, 0)} propriedades · {b.mode === 'BI' ? 'Casa, Hotel, Shopping' : '4 casas e Hotel'}</span>
               </button>
               <button className="link" onClick={() => edit(b)}>Editar</button>
-              <button className="link" style={{ color: 'var(--ink-muted)' }} onClick={() => { if (confirm(`Apagar “${b.name}” deste aparelho?`)) { deleteBoard(b.id); setList(loadBoards()) } }}>Apagar</button>
+              <button className="link" style={{ color: 'var(--ink-muted)' }} onClick={async () => { if (await app.ask(`Apagar “${b.name}” deste aparelho?`)) { deleteBoard(b.id); setList(loadBoards()) } }}>Apagar</button>
             </div>
           ))}
         </div>
@@ -375,7 +376,7 @@ export function JoinScreen({ code: initial }: { code?: string }) {
         <div style={{ marginTop: '1rem' }}>
           <div className="sunken-box" style={{ aspectRatio: '1 / 1', overflow: 'hidden', position: 'relative' }}>
             <video ref={video} muted playsInline style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-            <div aria-hidden="true" style={{ position: 'absolute', inset: '15%', border: '1px solid var(--hairline-gold)', borderRadius: 6 }} />
+            <div aria-hidden="true" style={{ position: 'absolute', inset: '15%', border: '1px solid var(--hairline-gold)', borderRadius: 24 }} />
           </div>
           <button className="link" style={{ marginTop: '0.625rem' }} onClick={() => setScanning(false)}>Cancelar leitura</button>
         </div>
@@ -438,10 +439,10 @@ export function LobbyScreen() {
   const me = s.players.find((p) => p.id === app.myId)
   const desk = useDesk()
 
-  const leave = () => { if (confirm(isHost ? 'Fechar a mesa? Os jogadores serão desconectados.' : 'Sair da mesa?')) app.leave() }
+  const leave = async () => { if (await app.ask(isHost ? 'Fechar a mesa? Os jogadores serão desconectados.' : 'Sair da mesa?')) app.leave() }
   const qrCard = (big: boolean) => (
     <div className="panel gold" style={{ marginTop: big ? 0 : 24, borderRadius: 'var(--radius-lg)', padding: big ? 32 : 24, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: big ? 20 : 16 }}>
-      <div style={{ width: big ? 236 : 168, height: big ? 236 : 168, background: '#F2EDE3', borderRadius: 6, padding: '0.875rem' }} role="img" aria-label="QR code da mesa"
+      <div style={{ width: big ? 236 : 168, height: big ? 236 : 168, background: '#FFFFFF', borderRadius: 20, padding: '0.875rem' }} role="img" aria-label="QR code da mesa"
         dangerouslySetInnerHTML={{ __html: svg.replace('<svg', big ? '<svg width="208" height="208"' : '<svg width="140" height="140"') }} />
       <div className="center">
         <div className="overline">Número da mesa</div>
@@ -459,14 +460,12 @@ export function LobbyScreen() {
         <div className="overline">À mesa · {s.players.length} de {s.config.maxPlayers}</div>
         <div className="caption">Saldo inicial {money(s.config.startMoney)}</div>
       </div>
-      <div className="panel" style={{ marginTop: '0.5rem' }}>
+      <div className="people">
         {s.players.map((p) => (
-          <div className="row" key={p.id}>
-            <Dot color={playerColor(p.colorIndex)} />
-            <span className="fill body">{p.name}{p.id === app.myId ? ' (você)' : ''}</span>
-            {p.isBanker ? <span className="seal">Banqueiro</span>
-              : p.connected ? <span className="caption pos">✓ {p.name.endsWith('a') ? 'conectada' : 'conectado'}</span>
-              : <span className="caption">desconectado</span>}
+          <div key={p.id} className="person">
+            <Avatar s={s} id={p.id} size={4} />
+            <b>{p.name}{p.id === app.myId ? ' (você)' : ''}</b>
+            <small className={p.connected && !p.isBanker ? 'pos' : ''}>{p.isBanker ? 'Banqueiro' : p.connected ? 'Na mesa' : 'Desconectado'}</small>
           </div>
         ))}
       </div>

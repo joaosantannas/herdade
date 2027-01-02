@@ -8,7 +8,7 @@ export const chargeUrl = (code: string, chargeId: string) => `${appUrl()}?mesa=$
 
 /** SVG do QR em verde-noite sobre marfim, como no design. */
 export async function qrSvg(text: string): Promise<string> {
-  return QRCode.toString(text, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#0E1512', light: '#F2EDE3' } })
+  return QRCode.toString(text, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#111214', light: '#FFFFFF' } })
 }
 
 export function parseLink(text: string): { mesa?: string; cobranca?: string } {

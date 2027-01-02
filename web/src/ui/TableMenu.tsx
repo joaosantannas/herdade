@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useStore } from '../app/store'
 import { Monogram, Sheet } from './kit'
+import { Avatar } from './visual'
 
 /** O monograma do Herdade dentro da partida: tocar abre a opção de sair (ou fechar) a mesa. */
 export function TableMenuLogo({ size }: { size?: number }) {
@@ -11,13 +12,13 @@ export function TableMenuLogo({ size }: { size?: number }) {
   const isHost = !!app.session?.isHost
   const test = !!s.config.sandbox
   const code = s.tableCode.slice(0, 3) + ' ' + s.tableCode.slice(3)
-  const leave = () => {
-    if (isHost && !test && !confirm('Fechar a mesa para todos? Os jogadores serão desconectados e a partida termina.')) return
+  const leave = async () => {
+    if (isHost && !test && !await app.ask('Fechar a mesa para todos? Os jogadores serão desconectados e a partida termina.')) return
     setOpen(false); app.leave()
   }
   return (
     <>
-      <button className="logo-btn" aria-label="Menu da mesa" onClick={() => setOpen(true)}><Monogram size={size} /></button>
+      <button className="logo-btn" aria-label="Menu da mesa" onClick={() => setOpen(true)}><Avatar s={s} id={app.myId} size={2.75} /></button>
       {open && (
         <Sheet onClose={() => setOpen(false)}>
           <div className="title">{test ? 'Mesa de teste' : `Mesa ${code}`}</div>

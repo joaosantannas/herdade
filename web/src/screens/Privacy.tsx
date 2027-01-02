@@ -18,7 +18,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 /** Aviso de privacidade (LGPD). */
 export function PrivacyScreen() {
   const app = useStore()
-  const wipe = () => { if (confirm('Apagar tudo o que o Herdade guardou neste aparelho? Seu apelido e as partidas salvas serão apagados e você sairá da mesa.')) app.wipe() }
+  const wipe = async () => { if (await app.ask('Apagar tudo o que o Herdade guardou neste aparelho? Seu apelido e as partidas salvas serão apagados e você sairá da mesa.')) app.wipe() }
   return (
     <div className="home-hero side-hero">
       <div className="screen home-panel config-panel privacy-panel">

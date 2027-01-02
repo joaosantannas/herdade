@@ -42,23 +42,25 @@ Dono do projeto: João Pedro Santanna de Souza (GitHub `joaosantannas`, Instagra
 - Commits curtos em português, começando pela versão: `2.43.2: Detenção abaixo das últimas operações`.
 - O `apk.yml` só roda para mudanças fora de `web/`.
 
-## Identidade visual (Design System "Herdade")
+## Identidade visual (visual novo, 2.44.0)
 
-Referência completa no artifact Design System: https://claude.ai/artifact/P32Qpaz7nAXV9VurDRcsWk (telas de referência: https://claude.ai/artifact/7EFxAVKcdD15Jb4c772Nzn). Os valores em uso estão no topo de `web/src/styles.css`.
+Desde a 2.44.0 o app usa um visual novo, definido em `web/src/visual.css` (carregado depois de `styles.css`, que guarda a base e o visual antigo "Noite"). Componentes novos em `web/src/ui/visual.tsx` (AskSheet, SwipeConfirm…). O Design System antigo fica como histórico: https://claude.ai/artifact/P32Qpaz7nAXV9VurDRcsWk
 
-- **Tema Noite (escuro, padrão):** fundo `#000000`, superfície `#17211D`, tinta `#F2EDE3`, tinta suave `#B6BBB1`, linha `#26322D`, ouro `#CDAE68`, esmeralda `#24594A`, positivo `#7CC7A0`, negativo `#E8958A`.
-- **Tema claro:** fundo `#F6F2E9`, superfície `#FFFDF8`, tinta `#1A231F`, ouro `#8C6B2A`, esmeralda `#24594A`.
-- **Tipografia:** Cormorant Garamond (títulos, saldos, números grandes) e Inter (texto e interface), servidas de `web/public/fonts`. Algarismos de largura fixa (`tabular-nums`) em todo o app.
-- **Princípios:** linhas finas (hairlines) em vez de sombras; um fio dourado marca momentos de cerimônia (saldo, confirmação); cantos de 2, 6 e 14 px; botão principal dourado; esmeralda para ações de jogo como Detenção.
+- **Escuro (padrão):** fundo grafite `#131416`, superfície `#222428`, tinta `#FFFFFF`, tinta suave `#A3A6AE`, brilho azul-petróleo no canto. **Claro:** fundo `#EDEDF0`, superfície `#FFFFFF`, tinta `#17181A`. O tema padrão é o escuro (o automático é opção).
+- **Cores de destaque:** amarelo `#FFE01B`, menta `#1EF0C3`, azul `#1B9EF7`; positivo `#3DDC73`, negativo `#FF8276`.
+- **Folhas brancas:** telas de tarefa (cobrar, pagar, banco, leilão…) sobem como folha branca sobre o fundo escuro (`.as-sheet`); painel, extrato, patrimônio e ajustes ficam no fundo escuro.
+- **Tipografia:** só Inter (títulos em peso 600, espaçamento negativo), algarismos de largura fixa (`tabular-nums`).
+- **Forma:** botões em pílula, cantos de 12, 20 e 32 px, botão principal branco no escuro e grafite no claro, cartões de cores vivas.
+- **Confirmações:** "deslize para confirmar" (SwipeConfirm) em comprar, cobrar e pagar; Detenção e falência continuam com "segure para confirmar".
 - **Voz:** formal e calma, frases curtas, sem pontos de exclamação.
-- **Confirmações importantes** usam "segure para confirmar" (compra, pagamento, Detenção 2,5 s).
-- **Acessibilidade:** respeitar o tamanho de letra do aparelho (opção de 75% a 130%), reduzir movimento, mais contraste e alvos de toque grandes.
+- **Acessibilidade:** respeitar o tamanho de letra do aparelho (75% a 130%), reduzir movimento, mais contraste e alvos de toque grandes.
 - **Computador:** a partir de ~1440 px de largura, o painel fica à direita e a aba aberta à esquerda.
+- **Demonstração:** `VITE_DEMO=1 npm run build` gera uma versão com três jogadores simulados na mesa de teste (`src/app/demo.ts`); não entra no site normal. `SITE_BASE` muda o endereço base do build.
 
 ## Decisões já tomadas (não reverter sem pedido)
 
-- Sons: sino **B3** quando a compra é aprovada e ao terminar de segurar para confirmar compra e pagamento; **P1 (Mensagem)** quando chega proposta. Avisos de leilão têm som próprio. Todos respeitam a opção de som desligado.
-- "Encerrar minha vez" é uma aba dourada presa no alto da barra inferior (celular) e só aparece na sua vez.
+- Sons: sino **B3** quando a compra é aprovada e ao confirmar compra e pagamento; **P1 (Mensagem)** quando chega proposta. Avisos de leilão têm som próprio. Todos respeitam a opção de som desligado.
+- "Encerrar minha vez" é uma aba amarela presa no alto da barra inferior (celular) e só aparece na sua vez.
 - "Ir para a Detenção" fica abaixo de "Últimas operações" no painel.
 - Aprovação de pedidos: por padrão qualquer jogador aprova, menos quem pediu (opção para só o banqueiro). Cartas de sorte também passam por aprovação.
 - Operações próprias (comprar, construir, hipotecar, pró-labore, tirar carta) só na sua vez; pagar cobranças, aceitar propostas e dar lances valem a qualquer hora.

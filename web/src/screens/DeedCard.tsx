@@ -4,6 +4,7 @@ import * as R from '../game/rules'
 import { IClose } from '../ui/icons'
 import { KeyValue, Sheet, money } from '../ui/kit'
 import { inkOn } from './Bank'
+import { vivid } from '../ui/visual'
 
 /** Carta de propriedade: todas as informações do imóvel, como no título do jogo. */
 export function DeedCard({ deedId, onClose }: { deedId: string; onClose: () => void }) {
@@ -11,7 +12,8 @@ export function DeedCard({ deedId, onClose }: { deedId: string; onClose: () => v
   const s = app.state!
   const d = R.deed(s, deedId)
   const g = R.group(s, d.groupId)
-  const ink = inkOn(g.color)
+  const tone = vivid(g.color)
+  const ink = inkOn(tone)
   const o = ownership(s, deedId)
   const inGroup = R.deedsInGroup(s, g.id)
   const ownerCount = o ? inGroup.filter((x) => ownership(s, x.id)?.ownerId === o.ownerId).length : 0
@@ -28,11 +30,10 @@ export function DeedCard({ deedId, onClose }: { deedId: string; onClose: () => v
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '0.5rem' }}>
         <button className="iconbtn" aria-label="Fechar" onClick={onClose}><IClose size={18} /></button>
       </div>
-      <div style={{ background: g.color, color: ink, borderRadius: 14, border: '1px solid var(--hairline-gold)', overflow: 'hidden' }}>
-        <div style={{ height: '0.5rem', background: 'var(--gold)' }} />
+      <div style={{ background: tone, color: ink, borderRadius: 28, overflow: 'hidden' }}>
         <div style={{ padding: '0.875rem 1.25rem 1.125rem', textAlign: 'center' }}>
           <div className="overline" style={{ color: ink }}>{d.kind === 'COMPANY' ? 'Companhia' : 'Título de propriedade'}</div>
-          <div style={{ marginTop: '0.375rem', fontFamily: 'var(--display)', fontSize: '1.875rem', lineHeight: '34px' }}>{d.name}</div>
+          <div style={{ marginTop: '0.375rem', fontFamily: 'var(--display)', fontSize: '1.625rem', fontWeight: 600, letterSpacing: '-0.03em', lineHeight: '2rem' }}>{d.name}</div>
           <div style={{ marginTop: '0.25rem', fontSize: '0.8125rem', fontWeight: 500 }}>{d.kind === 'COMPANY' ? `${inGroup.length} companhias no tabuleiro` : `Grupo ${g.name.toLowerCase()} · ${inGroup.length} propriedades`}</div>
         </div>
       </div>

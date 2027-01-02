@@ -4,6 +4,7 @@ Numeração: o primeiro número muda em reformulações completas (a 2 começou 
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| 2.44.0 | 01/01/2027 | Visual novo: fundo grafite, telas de tarefa em folha branca, cartões de cores vivas, botões em pílula e só Inter; deslize para confirmar em comprar, cobrar e pagar; teclado numérico em Cobrar; perguntas em folha própria; tema escuro como padrão; versão de demonstração com jogadores simulados |
 | 2.43.2 | 01/01/2027 | Ir para a Detenção fica abaixo de Últimas operações no painel |
 | 2.43.1 | 01/01/2027 | Algarismos de largura fixa (tabular-nums) em todo o app e na página Funcionalidades: saldos, valores, rodadas, contagens, códigos e campos de valor |
 | 2.43.0 | 30/12/2026 | Página Funcionalidades em HTML simples (lida por buscadores e assistentes de IA sem JavaScript), com link no rodapé da tela inicial; llms-full.txt com a descrição completa; sitemap e llms.txt apontando para elas |

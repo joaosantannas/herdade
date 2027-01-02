@@ -1,9 +1,9 @@
 /* Herdade — design system, tema Noite. Valores copiados das telas aprovadas. */
-@font-face { font-family: 'Cormorant Garamond'; font-weight: 500; font-display: swap; src: url('/herdade/fonts/cormorant_garamond_medium.woff2') format('woff2'); }
-@font-face { font-family: 'Cormorant Garamond'; font-weight: 600; font-display: swap; src: url('/herdade/fonts/cormorant_garamond_semibold.woff2') format('woff2'); }
-@font-face { font-family: 'Inter'; font-weight: 400; font-display: swap; src: url('/herdade/fonts/inter_regular.woff2') format('woff2'); }
-@font-face { font-family: 'Inter'; font-weight: 500; font-display: swap; src: url('/herdade/fonts/inter_medium.woff2') format('woff2'); }
-@font-face { font-family: 'Inter'; font-weight: 600; font-display: swap; src: url('/herdade/fonts/inter_semibold.woff2') format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 500; font-display: swap; src: url('/fonts/cormorant_garamond_medium.woff2') format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 600; font-display: swap; src: url('/fonts/cormorant_garamond_semibold.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 400; font-display: swap; src: url('/fonts/inter_regular.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 500; font-display: swap; src: url('/fonts/inter_medium.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 600; font-display: swap; src: url('/fonts/inter_semibold.woff2') format('woff2'); }
 
 :root {
   --surface: #000000;
@@ -34,7 +34,7 @@
   --gold-press: #3A3320;
   --jail-ink: #7FC4AE;
   --tabs-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
-  --hero-photo: url('/herdade/home-noite.webp');
+  --hero-photo: url('/home-noite.webp');
   --hero-0: #000; --hero-30: rgba(0,0,0,0.94); --hero-52: rgba(0,0,0,0.6); --hero-75: rgba(0,0,0,0.2); --hero-100: rgba(0,0,0,0.1);
 }
 
@@ -63,7 +63,7 @@
   --gold-press: #E6D5A8;
   --jail-ink: #24594A;
   --tabs-shadow: 0 10px 30px rgba(60, 48, 20, 0.18), 0 2px 6px rgba(60, 48, 20, 0.12);
-  --hero-photo: url('/herdade/home-dia.webp');
+  --hero-photo: url('/home-dia.webp');
   --hero-0: #F6F2E9; --hero-30: rgba(246,242,233,0.95); --hero-52: rgba(246,242,233,0.6); --hero-75: rgba(246,242,233,0.15); --hero-100: rgba(246,242,233,0);
 }
 @media (prefers-contrast: more) {

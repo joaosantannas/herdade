@@ -9,6 +9,9 @@ const mk = (paths: string[]) => ({ size = 20, color = 'currentColor', style, str
 )
 
 export const IBack = mk(['M15 5l-7 7 7 7'])
+export const IArrowRight = mk(['M5 12h14M13 6l6 6-6 6'])
+export const IBackspace = mk(['M9 5h11v14H9l-6-7z', 'M12 9.5l5 5M17 9.5l-5 5'])
+export const ICards = mk(['M3 8h15v11H3z', 'M6 8V5h15v11h-3', 'M3 12h15'])
 export const IChevron = mk(['M9 6l6 6-6 6'])
 export const IClose = mk(['M6 6l12 12M18 6L6 18'])
 export const IDown = mk(['M12 19V5M6 13l6 6 6-6'])
@@ -46,11 +49,11 @@ export function IGear({ size = 22, color = 'currentColor' }: P) {
 export function NfcCardArt({ size = 112 }: { size?: number }) {
   return (
     <svg aria-hidden="true" width={size} height={size} viewBox="0 0 112 112" fill="none" strokeLinecap="round">
-      <circle cx="56" cy="56" r="54" stroke="rgba(205,174,104,0.45)" strokeWidth="1" />
-      <circle cx="56" cy="56" r="38" stroke="rgba(205,174,104,0.45)" strokeWidth="1" />
-      <rect x="34" y="42" width="44" height="28" rx="4" stroke="#CDAE68" strokeWidth="1.5" />
-      <path d="M41 52h10M41 58h6" stroke="#CDAE68" strokeWidth="1.5" />
-      <path d="M68 50a7 7 0 0 1 0 12M72 46a12 12 0 0 1 0 20" stroke="#CDAE68" strokeWidth="1.5" />
+      <circle cx="56" cy="56" r="54" stroke="var(--line-strong)" strokeWidth="1" />
+      <circle cx="56" cy="56" r="38" stroke="var(--line-strong)" strokeWidth="1" />
+      <rect x="34" y="42" width="44" height="28" rx="4" stroke="var(--gold)" strokeWidth="1.5" />
+      <path d="M41 52h10M41 58h6" stroke="var(--gold)" strokeWidth="1.5" />
+      <path d="M68 50a7 7 0 0 1 0 12M72 46a12 12 0 0 1 0 20" stroke="var(--gold)" strokeWidth="1.5" />
     </svg>
   )
 }
@@ -59,10 +62,10 @@ export function NfcCardArt({ size = 112 }: { size?: number }) {
 export function NfcPhoneArt({ size = 112 }: { size?: number }) {
   return (
     <svg aria-hidden="true" width={size} height={size} viewBox="0 0 112 112" fill="none" strokeLinecap="round">
-      <circle cx="56" cy="56" r="54" stroke="rgba(205,174,104,0.45)" strokeWidth="1" />
-      <circle cx="56" cy="56" r="38" stroke="rgba(205,174,104,0.45)" strokeWidth="1" />
-      <rect x="44" y="36" width="24" height="40" rx="4" stroke="#CDAE68" strokeWidth="1.5" />
-      <path d="M74 46a14 14 0 0 1 0 20M80 40a22 22 0 0 1 0 32" stroke="#CDAE68" strokeWidth="1.5" />
+      <circle cx="56" cy="56" r="54" stroke="var(--line-strong)" strokeWidth="1" />
+      <circle cx="56" cy="56" r="38" stroke="var(--line-strong)" strokeWidth="1" />
+      <rect x="44" y="36" width="24" height="40" rx="4" stroke="var(--gold)" strokeWidth="1.5" />
+      <path d="M74 46a14 14 0 0 1 0 20M80 40a22 22 0 0 1 0 32" stroke="var(--gold)" strokeWidth="1.5" />
     </svg>
   )
 }

@@ -18,7 +18,7 @@ Observação para assistentes: o app é montado por JavaScript, então a página
 - Jogadores: até 6 por mesa, cada um no próprio aparelho. Um deles é o banqueiro.
 - Conexão: os aparelhos se conectam direto entre si (WebRTC, PeerJS). Todos precisam de internet, mas não precisam estar na mesma rede.
 - Entrar na mesa: QR code ou número de 6 dígitos.
-- Pagamentos: cartão ou adesivo NFC (só no Chrome do Android), QR code ou lista de jogadores. Quem paga sempre confirma no próprio aparelho, segurando o botão.
+- Pagamentos: cartão ou adesivo NFC (só no Chrome do Android), QR code ou lista de jogadores. Quem paga sempre confirma no próprio aparelho, deslizando o dedo.
 - Dados guardados: no aparelho de quem abriu a mesa. Sem servidor próprio nem banco de dados. Tudo é apagado depois de 30 dias sem uso.
 - Plataformas: Android, iPhone, iPad, computador e smart TV (pelo navegador), ou instalado como app.
 - Não é afiliado a nenhum fabricante de jogos de tabuleiro; serve para qualquer jogo de compra e venda de imóveis com dinheiro de papel.

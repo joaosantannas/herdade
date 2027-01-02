@@ -8,11 +8,12 @@ import { store, useStore } from '../app/store'
 import { nfcSupported, scanCards } from '../device/nfc'
 import { type GameState, type Proposal, nameOf, ownedBy } from '../game/model'
 import * as R from '../game/rules'
-import { IBank, IBell, IBuild, IDown, IRealty, IEstate, IGear, IHome, ISwap, IStatement, IUp, NfcCardArt } from '../ui/icons'
-import { Chevron, Dot, TopBar, TxnLine, money, playerColor } from '../ui/kit'
+import { IBank, IBell, IBuild, ICards, IRealty, IGear, IHome, ISwap, IStatement, IUp, NfcCardArt } from '../ui/icons'
+import { Chevron, Dot, Sheet, TopBar, TxnLine, money, playerColor } from '../ui/kit'
 import { DiceBox } from '../ui/Dice'
 import { CardStrip } from '../ui/LuckCard'
 import { TableMenuLogo } from '../ui/TableMenu'
+import { Avatar, BigMoney, vivid } from '../ui/visual'
 
 const ALL_TABS = ['panel', 'statement', 'estate', 'settings'] as const
 type TabId = (typeof ALL_TABS)[number]
@@ -64,7 +65,7 @@ export function Tabs({ current }: { current: TabId }) {
 
   const tab = (id: TabId, label: string, Icon: (p: { size?: number }) => JSX.Element) => (
     <button className={current === id ? 'on' : ''} aria-current={current === id ? 'page' : undefined} title={label} onClick={() => app.replace({ name: id })}>
-      <Icon size={28} /><span className="tab-label">{label}</span>
+      <Icon size={24} /><span className="tab-label">{label}</span>
     </button>
   )
   const st = app.state
@@ -74,10 +75,10 @@ export function Tabs({ current }: { current: TabId }) {
     <div className={'tabs' + (myTurn ? ' has-end' : '')} ref={root}>
       {myTurn && <button className="tabs-end" onClick={() => app.dispatch({ t: 'endTurn' })}>Encerrar minha vez</button>}
       <nav aria-label="Navegação principal">
-        <span className="tab-pill" aria-hidden="true" style={{ transform: `translateX(${shown * 72}px)` }} />
+        <span className="tab-pill" aria-hidden="true" style={{ transform: `translateX(${shown * 66}px)` }} />
         {tab('panel', 'Início', IHome)}
         {tab('statement', 'Extrato', IStatement)}
-        {TAB_ORDER.includes('estate') && tab('estate', 'Patrimônio', IEstate)}
+        {TAB_ORDER.includes('estate') && tab('estate', 'Patrimônio', ICards)}
         {tab('settings', 'Ajustes', IGear)}
       </nav>
     </div>
@@ -103,10 +104,14 @@ export function PanelScreen() {
   const notifications = pending.length + incomingDeals.length + toClose.length
   const myTxns = s.txns.filter((t) => (t.fromId === app.myId || t.toId === app.myId) && t.amount > 0).slice(desk ? -5 : -3).reverse()
   const others = s.players.filter((p) => p.id !== app.myId)
+  const [person, setPerson] = useState<string | null>(null)
+  const mineDeeds = ownedBy(s, app.myId)
+  const tones = [...new Set([...mineDeeds.map((o) => vivid(R.group(s, R.deed(s, o.deedId).groupId).color)), '#FFE01B', '#1EF0C3', '#1B9EF7'])].slice(0, 3)
+  const payNow = () => { const c = s.charges.find((x) => x.status === 'OPEN' && x.payerId === app.myId); app.go(c ? { name: 'pay', chargeId: c.id } : { name: 'scan' }) }
   const openForMe = s.charges.filter((c) => c.status === 'OPEN' && c.payerId === app.myId)
 
   return (
-    <div className="screen with-tabs" style={{ paddingLeft: 0, paddingRight: 0 }}>
+    <div className="screen with-tabs home" style={{ paddingLeft: 0, paddingRight: 0 }}>
       <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 1.5rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
           <span className="panel-monogram"><TableMenuLogo /></span>
@@ -121,17 +126,19 @@ export function PanelScreen() {
         </button>
       </header>
 
-      <section style={{ padding: '2rem 1.5rem 1.5rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div className="overline">Saldo disponível</div>
-          {me.jail ? <span className="seal outline-ink">Detido</span> : s.turnPlayerId === app.myId ? <span className="seal seal-11">Sua vez</span> : null}
-        </div>
-        <h1 className="balance" style={{ marginTop: '0.5rem' }}>{money(me.balance)}</h1>
-        {!s.config.moneyOnly && <div className="caption" style={{ marginTop: '0.375rem' }}>
-          Patrimônio total <span style={{ color: 'var(--ink)', fontWeight: 500 }}>{money(R.patrimony(s, app.myId))}</span> · {ownedBy(s, app.myId).length} {ownedBy(s, app.myId).length === 1 ? 'propriedade' : 'propriedades'}
+      <section className="wallet">
+        <div className="overline">Saldo disponível{me.jail ? <span className="seal outline-ink">Detido</span> : s.turnPlayerId === app.myId ? <span className="seal">Sua vez</span> : null}</div>
+        <h1 className="balance num"><BigMoney v={me.balance} /></h1>
+        {!me.bankrupt && <div className="wallet-acts">
+          <button className="pill big" onClick={payNow}><span><IUp size={16} strokeWidth={2.4} /></span>Pagar{openForMe.length > 0 && <i className="badge-dot" />}</button>
+          <button className="pill big dark" onClick={() => app.go({ name: 'charge' })}>Cobrar</button>
         </div>}
-        <div className="hairline-gold" style={{ marginTop: '1.5rem' }} />
+        {!s.config.moneyOnly && <button className="peek" aria-label="Ver meus imóveis" onClick={() => app.replace({ name: 'estate' })}>{tones.map((c, i) => <i key={c} style={{ background: c, left: `${i * 1.05}rem` }} />)}</button>}
       </section>
+      {!s.config.moneyOnly && <button className="worth" onClick={() => app.replace({ name: 'estate' })}>
+        <span><small>Patrimônio total</small><b className="num">{money(R.patrimony(s, app.myId))}</b><small>{mineDeeds.length} {mineDeeds.length === 1 ? 'propriedade' : 'propriedades'}</small></span>
+        <span className="bubbles" aria-hidden="true">{(others.length ? others : [me]).slice(0, 5).map((p, i) => <span key={p.id} className={'b' + i}><Avatar s={s} id={p.id} size={[2.5, 2, 1.75, 1.5, 1.5][i]} /></span>)}</span>
+      </button>}
 
       <div style={{ padding: '0 1.5rem' }}>
         {app.auditAlerts.length > 0 && (
@@ -181,14 +188,10 @@ export function PanelScreen() {
       </div>
 
       {!me.bankrupt && <nav aria-label="Ações" className="quick" style={{ padding: '0 1.5rem' }}>
-        <button onClick={() => app.go({ name: 'charge' })}><IDown size={22} color="var(--gold)" />Cobrar</button>
-        <button onClick={() => (openForMe[0] ? app.go({ name: 'pay', chargeId: openForMe[0].id }) : app.go({ name: 'scan' }))}>
-          <IUp size={22} color="var(--gold)" />Pagar{openForMe.length > 0 && <span className="badge-dot" />}
-        </button>
-        {!s.config.moneyOnly && <button onClick={() => app.go({ name: 'deals' })}><ISwap size={22} color="var(--gold)" />Negociar{incomingDeals.length > 0 && <span className="badge-dot" />}</button>}
-        <button onClick={() => app.go({ name: 'bank' })}><IBank size={22} color="var(--gold)" />Banco{pending.length > 0 && <span className="badge-dot" />}</button>
-        {!s.config.moneyOnly && <button onClick={() => app.go({ name: 'realty' })}><IRealty size={22} color="var(--gold)" />Imobiliária</button>}
-        {!s.config.moneyOnly && <button onClick={() => app.go({ name: 'build' })}><IBuild size={22} color="var(--gold)" />Construtora</button>}
+        {!s.config.moneyOnly && <button onClick={() => app.go({ name: 'deals' })}><span><ISwap size={22} /></span>Negociar{incomingDeals.length > 0 && <span className="badge-dot" />}</button>}
+        <button onClick={() => app.go({ name: 'bank' })}><span><IBank size={22} /></span>Banco{pending.length > 0 && <span className="badge-dot" />}</button>
+        {!s.config.moneyOnly && <button onClick={() => app.go({ name: 'realty' })}><span><IRealty size={22} /></span>Imobiliária</button>}
+        {!s.config.moneyOnly && <button onClick={() => app.go({ name: 'build' })}><span><IBuild size={22} /></span>Construtora</button>}
       </nav>}
       <div className="end-turn" style={{ padding: '0.75rem 1.5rem 0' }}>
         {s.turnPlayerId === app.myId && !me.bankrupt ? (
@@ -209,28 +212,30 @@ export function PanelScreen() {
       )}
 
       {s.players.length > 1 && <section className="panel-mesa" style={{ padding: '1.5rem 1.5rem 0' }}>
-        <div className="overline" style={{ marginBottom: '0.5rem' }}>Mesa</div>
-        <div className="panel">
+        <div className="title">Mesa</div>
+        <div className="people">
           {others.map((p) => (
-            <button key={p.id} className="row" onClick={() => app.go({ name: 'newDeal', toId: p.id })} disabled={p.bankrupt || me.bankrupt || !!s.config.moneyOnly} aria-label={`${p.name}, ${money(p.balance)}${s.config.moneyOnly ? '' : '. Propor negócio'}`}>
-              <Dot color={playerColor(p.colorIndex)} />
-              <span className="fill" style={{ display: 'flex', flexDirection: p.bankrupt ? 'column' : 'row', gap: p.bankrupt ? 2 : 6, alignItems: p.bankrupt ? 'flex-start' : 'center', flexWrap: 'wrap' }}>
-                <span className="body" style={{ color: p.bankrupt ? 'var(--ink-muted)' : undefined }}>
-                  {p.name}
-                  {p.jail && <span className="seal outline" style={{ marginLeft: '0.375rem' }}>Detido</span>}
-                  {!p.connected && <span className="caption" style={{ marginLeft: '0.375rem' }}>offline</span>}
-                </span>
-                {p.bankrupt ? <span className="seal-text-danger">Falência decretada</span> : null}
-              </span>
-              <span className="body num" style={{ fontWeight: 500 }}>{p.bankrupt ? '—' : money(p.balance)}</span>
+            <button key={p.id} className="person" onClick={() => setPerson(p.id)} disabled={p.bankrupt || me.bankrupt} aria-label={`${p.name}, ${p.bankrupt ? 'faliu' : money(p.balance)}. Cobrar ou negociar`}>
+              <Avatar s={s} id={p.id} size={4} />
+              <b>{p.name}</b>
+              <small className="num">{p.bankrupt ? 'Faliu' : money(p.balance)}</small>
+              {(p.jail || !p.connected) && <small>{p.jail ? 'Detido' : 'offline'}</small>}
             </button>
           ))}
         </div>
       </section>}
+      {person && (
+        <Sheet onClose={() => setPerson(null)}>
+          <div className="pay-top"><Avatar s={s} id={person} size={4.5} /><div className="heading">{nameOf(s, person)}</div><div className="caption num">{money(s.players.find((p) => p.id === person)!.balance)}</div></div>
+          <button className="btn-primary" style={{ marginTop: '1.5rem' }} onClick={() => app.go({ name: 'charge', payerId: person })}>Cobrar</button>
+          {!s.config.moneyOnly && <button className="btn-secondary" style={{ marginTop: '0.625rem' }} onClick={() => app.go({ name: 'newDeal', toId: person })}>Propor negócio</button>}
+        </Sheet>
+      )}
 
-      <section style={{ padding: '1.25rem 1.5rem 0' }}>
+      <div className="paper">
+      <section>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '0.5rem' }}>
-          <div className="overline">Últimas operações</div>
+          <div className="title">Últimas operações</div>
           <a href="#" style={{ fontSize: '0.8125rem' }} onClick={(e) => { e.preventDefault(); app.replace({ name: 'statement' }) }}>Ver extrato</a>
         </div>
         {myTxns.length === 0 ? <p className="caption">Nenhuma operação ainda.</p> : myTxns.map((t) => <TxnLine key={t.id} s={s} t={t} me={app.myId} />)}
@@ -239,6 +244,7 @@ export function PanelScreen() {
       {!me.bankrupt && !me.jail && !s.config.moneyOnly && <JailHold />}
 
       <Discover />
+      </div>
       <Tabs current="panel" />
     </div>
   )
@@ -259,7 +265,7 @@ function Discover() {
   }
   return (
     <section className="discover">
-      <div className="overline" style={{ padding: '0 1.5rem' }}>Descubra mais</div>
+      <div className="title">Descubra mais</div>
       <div className="discover-row">
         <article className="discover-card">
           <img src={import.meta.env.BASE_URL + 'indique.webp'} alt="Duas pessoas rindo; uma delas mostra um cartão Herdade" loading="lazy" />
@@ -412,15 +418,15 @@ export function SettingsScreen() {
   const isHost = app.session?.isHost
   return (
     <div className="screen with-tabs">
-      <TopBar title="Ajustes" back={false} />
-      <h1 className="h1" style={{ marginTop: '1.5rem' }}>Mesa {s.tableCode.slice(0, 3)} {s.tableCode.slice(3)}</h1>
-      <p className="lead">{me.name}{me.isBanker ? ' · banqueiro' : ''} · {app.session?.status === 'online' ? 'conectado' : 'reconectando…'}</p>
-      <div className="panel" style={{ marginTop: '1.25rem' }}>
+      <h1 className="h1 tab-title">Ajustes</h1>
+      <p className="lead">Mesa {s.tableCode.slice(0, 3)} {s.tableCode.slice(3)} · {me.name}{me.isBanker ? ' · banqueiro' : ''} · {app.session?.status === 'online' ? 'conectado' : 'reconectando…'}</p>
+      <div className="paper">
+      <div className="panel">
         {!s.config.moneyOnly && <button className="row" onClick={() => app.go({ name: 'board' })}><span className="fill body">Tabuleiro e donos</span><Chevron /></button>}
         {me.isBanker && !desk && <button className="row" onClick={() => app.go({ name: 'cards' })}><span className="fill body">Gravar cartões</span><Chevron /></button>}
         {isHost && <button className="row" onClick={() => app.undo()}><span className="fill body">Desfazer última operação</span><Chevron /></button>}
         {isHost && (
-          <button className="row" onClick={() => { if (confirm('Encerrar a partida? Vence quem tiver o maior patrimônio agora. Não dá para desfazer.')) app.dispatch({ t: 'endGame' }) }}>
+          <button className="row" onClick={async () => { if (await app.ask('Encerrar a partida? Vence quem tiver o maior patrimônio agora. Não dá para desfazer.')) app.dispatch({ t: 'endGame' }) }}>
             <span className="fill body">Encerrar partida</span><Chevron />
           </button>
         )}
@@ -428,16 +434,17 @@ export function SettingsScreen() {
         <div className="row"><TextSizePicker /></div>
         <div className="row"><SoundPicker /></div>
         <button className="row" onClick={() => app.go({ name: 'privacy' })}><span className="fill body">Privacidade</span><Chevron /></button>
-        <button className="row" onClick={() => { if (confirm('Apagar tudo o que o Herdade guardou neste aparelho? Você sairá da mesa' + (isHost ? ' e ela será fechada para todos' : '') + '.')) app.wipe() }}><span className="fill body">Apagar meus dados deste aparelho</span><Chevron /></button>
+        <button className="row" onClick={async () => { if (await app.ask('Apagar tudo o que o Herdade guardou neste aparelho? Você sairá da mesa' + (isHost ? ' e ela será fechada para todos' : '') + '.')) app.wipe() }}><span className="fill body">Apagar meus dados deste aparelho</span><Chevron /></button>
         {s.phase === 'PLAYING' && !me.bankrupt && !s.config.sandbox && !s.config.moneyOnly && (
           <button className="row" onClick={() => app.go({ name: 'bankruptcy' })}><span className="fill body">Declarar falência</span><Chevron /></button>
         )}
-        <button className="row" onClick={() => { if (confirm(isHost ? 'Sair e fechar a mesa para todos?' : 'Sair da mesa?')) app.leave() }}>
+        <button className="row" onClick={async () => { if (await app.ask(isHost ? 'Sair e fechar a mesa para todos?' : 'Sair da mesa?')) app.leave() }}>
           <span className="fill body neg">{isHost ? 'Fechar a mesa' : 'Sair da mesa'}</span>
         </button>
       </div>
       {isHost && <p className="caption" style={{ marginTop: '1rem' }}>Este aparelho é o cofre da mesa: deixe o site aberto durante a partida. Se fechar sem querer, abra de novo que a partida volta.</p>}
       <p className="caption version">Herdade · versão {__APP_VERSION__} · © 2026 João Santanna</p>
+      </div>
       <Tabs current="settings" />
     </div>
   )

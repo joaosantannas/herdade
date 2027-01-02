@@ -3,6 +3,7 @@ import { AuctionAlert, AuctionScreen } from './screens/Auction'
 import { TvJoinScreen, TvScreen, isTv } from './screens/Tv'
 import { BoardEditorScreen } from './screens/BoardEditor'
 import { useEffect, useRef } from 'react'
+import { AskSheet } from './ui/visual'
 import { playApproved, playNotice } from './app/sound'
 import { useDesk, useWide } from './app/media'
 import { store, useStore } from './app/store'
@@ -113,10 +114,10 @@ export function App() {
     case 'lobby': view = <LobbyScreen />; break
     case 'cards': view = <CardsScreen />; break
     case 'panel': view = <PanelScreen />; break
-    case 'charge': view = <ChargeScreen />; break
+    case 'charge': view = <ChargeScreen deedId={screen.deedId} payerId={screen.payerId} />; break
     case 'pay': view = <PayScreen key={screen.chargeId} chargeId={screen.chargeId} />; break
     case 'scan': view = <ScanScreen />; break
-    case 'receipt': view = <ReceiptScreen txnId={screen.txnId} />; break
+    case 'receipt': view = <ReceiptScreen key={screen.txnId} txnId={screen.txnId} fresh={screen.fresh} />; break
     case 'bank': view = <BankScreen />; break
     case 'approvals': view = <ApprovalsScreen />; break
     case 'auction': view = <AuctionScreen />; break
@@ -135,12 +136,15 @@ export function App() {
   }
   if (s && s.phase === 'LOBBY' && inGame.has(screen.name)) view = <LobbyScreen />
 
+  // Telas de tarefa sobem como folha branca sobre o fundo escuro; as abas ficam no fundo escuro.
+  const sheet = s?.phase === 'PLAYING' && inGame.has(screen.name) && !['panel', 'statement', 'estate', 'settings'].includes(screen.name)
   return (
     <>
       {desk && s?.phase === 'PLAYING' && inGame.has(screen.name)
         ? <DeskShell wide={wide}><main key={screen.name + app.stack.length}>{view}</main></DeskShell>
-        : <main key={screen.name + app.stack.length}>{view}</main>}
+        : <main key={screen.name + app.stack.length} className={sheet ? 'as-sheet' : undefined}>{view}</main>}
       <AuctionAlert />
+      <AskSheet />
       {app.toast && <div className="toast" role="status" aria-live="polite">{app.toast}</div>}
     </>
   )

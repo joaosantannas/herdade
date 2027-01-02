@@ -4,8 +4,9 @@ import { useStore } from '../app/store'
 import { type BankOp, type Deed, type GameState, type Ownership, activePlayers, nameOf, ownership, ownedBy } from '../game/model'
 import * as R from '../game/rules'
 import { ICheck, IChevron, IClose, IDoc, IDown, IGavel, IStatement, ISwap, IUp, IBank } from '../ui/icons'
-import { Bar, Dot, HoldButton, KeyValue, MoneyInput, TextInput, TopBar, money, signed } from '../ui/kit'
+import { Bar, Dot, KeyValue, MoneyInput, TextInput, TopBar, money, signed } from '../ui/kit'
 import { pendingApprovalsFor } from './Panel'
+import { Avatar, MoneyPad, SwipeConfirm, vivid } from '../ui/visual'
 import { LuckCardView, deckLeft } from '../ui/LuckCard'
 
 const kindName = { SORTE: 'Sorte', REVES: 'Revés', SORTE_OU_REVES: 'Sorte ou Revés' } as const
@@ -144,7 +145,7 @@ function OpRow({ icon, title, sub, expanded, onClick }: { icon: React.ReactNode;
     <button className="row" onClick={onClick} aria-expanded={expanded}>
       {icon}
       <span className="fill"><span className="body" style={{ display: 'block', fontWeight: 500 }}>{title}</span><span className="caption">{sub}</span></span>
-      {expanded ? <IDown size={18} color="#8E978F" /> : <IChevron />}
+      {expanded ? <IDown size={18} color="var(--ink-muted)" /> : <IChevron />}
     </button>
   )
 }
@@ -241,11 +242,11 @@ function OtherValue({ onSend }: { onSend: (pay: boolean, amount: number, reason:
   const [reason, setReason] = useState('')
   return (
     <div style={{ ...pickerStyle, padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.625rem' }}>
-      <div style={{ display: 'flex', gap: '0.5rem' }}>
+      <div className="seg" style={{ alignSelf: 'center' }}>
         <button className={'chip' + (pay ? ' sel' : '')} onClick={() => setPay(true)}>Pagar ao banco</button>
         <button className={'chip' + (!pay ? ' sel' : '')} onClick={() => setPay(false)}>Receber do banco</button>
       </div>
-      <MoneyInput label="Valor" value={amount} onChange={setAmount} />
+      <MoneyPad label="Valor" value={amount} onChange={setAmount} />
       <TextInput label="Motivo" value={reason} onChange={(v) => setReason(v.slice(0, 60))} />
       <button className="btn-gold" disabled={amount <= 0} onClick={() => onSend(pay, amount, reason.trim() || (pay ? 'Pagamento ao banco' : 'Recebimento do banco'))}>Enviar pedido</button>
     </div>
@@ -377,7 +378,7 @@ export function BuildScreen({ deedId }: { deedId?: string }) {
       <div className="panel" style={{ marginTop: '0.5rem' }}>
         {d.levels!.map((l, i) => (
           <div key={l.name} className={'row' + (i === o.level + 1 ? ' selected' : '')}>
-            <span className="monogram" style={{ width: '1.625rem', height: '1.625rem', fontSize: '0.8125rem', fontFamily: 'var(--sans)', borderColor: i <= o.level ? 'var(--gold)' : 'var(--line)', color: i <= o.level ? 'var(--gold)' : 'var(--ink-muted)' }}>{i <= o.level ? '✓' : i}</span>
+            <span className="monogram" style={{ width: '1.625rem', height: '1.625rem', fontSize: '0.8125rem', fontFamily: 'var(--sans)', borderRadius: '50%', background: i <= o.level ? 'var(--green)' : 'var(--surface)', color: i <= o.level ? '#fff' : 'var(--ink-muted)' }}>{i <= o.level ? '✓' : i}</span>
             <span className="fill body">{l.name} {i === o.level && <span className="caption">· atual</span>}{i === o.level + 1 && <span className="caption" style={{ color: 'var(--gold)' }}>· próxima</span>}</span>
             <span className="body num">{money(l.rent)}</span>
           </div>
@@ -440,7 +441,8 @@ export function BuyConfirmScreen({ deedId, free }: { deedId: string; free: boole
   const mineInGroup = inGroup.filter((x) => ownership(s, x.id)?.ownerId === app.myId).length
   const taken = ownership(s, deedId)
   const after = me.balance - d.price
-  const ink = inkOn(g.color)
+  const tone = vivid(g.color)
+  const ink = inkOn(tone)
   const completes = d.kind === 'PROPERTY' && mineInGroup + 1 === inGroup.length
   const confirm = () => {
     app.dispatch({ t: 'requestBank', op: { t: 'buy', deedId, viaFreeBuySpace: free } })
@@ -454,16 +456,15 @@ export function BuyConfirmScreen({ deedId, free }: { deedId: string; free: boole
         <button className="iconbtn" aria-label="Fechar" onClick={() => app.back()}><IClose size={18} /></button>
       </header>
 
-      <div style={{ marginTop: '1.5rem', minHeight: '13.25rem', background: g.color, color: ink, borderRadius: 14, border: '1px solid var(--hairline-gold)', position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-        <div style={{ height: '0.5rem', background: 'var(--gold)' }} />
+      <div style={{ marginTop: '1.5rem', minHeight: '13.25rem', background: tone, color: ink, borderRadius: 28, boxShadow: `0 18px 40px -18px ${tone}`, position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         <div style={{ flex: 1, padding: '1rem 1.375rem 1.375rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span className="overline" style={{ color: ink }}>Título de propriedade</span>
-            <div className="monogram" style={{ width: '1.875rem', height: '1.875rem', fontSize: '1.0625rem', borderColor: ink, color: ink }}>H</div>
+            <div className="monogram" style={{ width: '1.875rem', height: '1.875rem', fontSize: '1.0625rem', background: ink, color: tone }}>H</div>
           </div>
           <DeedFacts s={s} d={d} ink={ink} />
           <div>
-            <div style={{ fontFamily: 'var(--display)', fontSize: '2.125rem', lineHeight: '38px' }}>{d.name}</div>
+            <div style={{ fontFamily: 'var(--display)', fontSize: '1.75rem', fontWeight: 600, letterSpacing: '-0.03em', lineHeight: '2.125rem' }}>{d.name}</div>
             <div style={{ marginTop: '0.25rem', fontSize: '0.8125rem', fontWeight: 500 }}>{d.kind === 'COMPANY' ? 'Companhia' : `Grupo ${g.name.toLowerCase()} · ${inGroup.length} propriedades`}</div>
           </div>
         </div>
@@ -482,11 +483,10 @@ export function BuyConfirmScreen({ deedId, free }: { deedId: string; free: boole
       {after < 0 && <p className="caption neg" style={{ marginTop: '0.75rem' }}>Seu saldo não cobre o preço. Hipoteque ou negocie antes de comprar.</p>}
       {taken && <p className="caption neg" style={{ marginTop: '0.75rem' }}>Esta propriedade já tem dono: {nameOf(s, taken.ownerId)}.</p>}
 
-      <div className="grow" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', minHeight: '10rem', paddingTop: '2rem' }}>
+      <div className="grow" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', padding: '1.75rem 0 1rem' }}>
         {after >= 0 && !taken ? (
           <>
-            <HoldButton label={`Segure para confirmar a compra de ${d.name} por ${money(d.price)}`} onConfirm={() => { playConfirm(); confirm() }} />
-            <div className="body" style={{ fontWeight: 500 }}>Segure para confirmar</div>
+            <SwipeConfirm label={`Confirmar a compra de ${d.name} por ${money(d.price)}`} text="Deslize para comprar" end={<Avatar s={s} id={null} size={2.25} />} onConfirm={() => { playConfirm(); confirm() }} />
             <div className="caption">{s.config.sandbox ? 'Na mesa de teste, você mesmo aprova' : me.isBanker ? 'Outro jogador aprova' : 'O banqueiro aprova'} antes de a compra valer.</div>
           </>
         ) : null}
@@ -505,7 +505,7 @@ export function inkOn(hex: string) {
   const L = lum(hex)
   const dark = (L + 0.05) / (lum('#0E1512') + 0.05)
   const light = (lum('#F2EDE3') + 0.05) / (L + 0.05)
-  return dark >= light ? '#0E1512' : '#F2EDE3'
+  return dark >= light ? '#111214' : '#FFFFFF'
 }
 
 function sentMsg(s: GameState, isBanker: boolean) {

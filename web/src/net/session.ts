@@ -221,6 +221,9 @@ export class HostSession extends Base {
     if (err) this.onError(err)
   }
 
+  /** Só na demonstração: um jogador simulado age na mesa de teste. */
+  actAs(playerId: string, a: Action) { return this.state?.config.sandbox ? this.apply(playerId, a) : 'Só na mesa de teste' }
+
   undo() {
     const prev = this.history.pop()
     if (!prev || !this.state) return false

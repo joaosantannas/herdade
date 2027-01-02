@@ -4,8 +4,9 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { store } from '../app/store'
 import { type GameState, type Txn, nameOf } from '../game/model'
 import { IBack, IChevron } from './icons'
+import { Avatar } from './visual'
 
-export const PLAYER_COLORS = ['var(--gold)', '#6FA8DC', '#E3A35A', '#C58BD6', '#7CC7A0', '#E8958A']
+export const PLAYER_COLORS = ['#FFE01B', '#1EF0C3', '#1B9EF7', '#FF7AB6', '#FF8A3D', '#A98BFF']
 export const playerColor = (i: number) => PLAYER_COLORS[i % PLAYER_COLORS.length]
 
 const fmt = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
@@ -39,7 +40,7 @@ export function Overline({ children, style }: { children: ReactNode; style?: Rea
 }
 
 export function Chevron() {
-  return <IChevron size={18} color="#A3A89F" />
+  return <IChevron size={18} color="var(--ink-muted)" />
 }
 
 /** Linha do extrato e das últimas operações. */
@@ -56,12 +57,13 @@ export function TxnLine({ s, t, me }: { s: GameState; t: Txn; me: string }) {
   if (t.via === 'qr') sub += ' · QR code'
   return (
     <button className="op-line" onClick={() => store.go({ name: 'receipt', txnId: t.id })}>
+      <Avatar s={s} id={other} mark={incoming ? '#1EC24A' : undefined} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <div className="body">{title}</div>
         <div className="caption">{sub}</div>
       </div>
       <span className={'body num ' + (incoming ? 'pos' : 'neg')} style={{ fontWeight: 500, whiteSpace: 'nowrap' }}>
-        {incoming ? '↓ + ' : '↑ − '}{money(t.amount)}
+        {incoming ? '+ ' : '− '}{money(t.amount)}
       </span>
     </button>
   )
@@ -135,7 +137,7 @@ export function HoldButton({ onConfirm, label, duration = 1000 }: { onConfirm: (
       onContextMenu={(e) => e.preventDefault()}
     >
       <svg className="ring" width="84" height="84" viewBox="0 0 84 84" aria-hidden="true">
-        <circle cx="42" cy="42" r="41" fill="none" stroke="#CDAE68" strokeWidth="2" strokeDasharray={c} strokeDashoffset={c * (1 - p)} />
+        <circle cx="42" cy="42" r="41" fill="none" stroke="var(--gold)" strokeWidth="2" strokeDasharray={c} strokeDashoffset={c * (1 - p)} />
       </svg>
       <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
         <circle cx="12" cy="12" r="3" /><circle cx="12" cy="12" r="7" />

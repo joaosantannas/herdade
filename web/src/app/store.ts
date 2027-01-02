@@ -4,6 +4,7 @@ import type { CustomSpec } from '../game/custom'
 import { useSyncExternalStore } from 'react'
 import type { Action } from '../game/engine'
 import { defaultConfig, type GameConfig, type GameState } from '../game/model'
+import { startDemo } from './demo'
 import { ClientSession, HostSession } from '../net/session'
 
 export type Screen =
@@ -16,10 +17,10 @@ export type Screen =
   | { name: 'lobby' }
   | { name: 'cards' }
   | { name: 'panel' }
-  | { name: 'charge' }
+  | { name: 'charge'; deedId?: string; payerId?: string }
   | { name: 'pay'; chargeId: string }
   | { name: 'scan' }
-  | { name: 'receipt'; txnId: string }
+  | { name: 'receipt'; txnId: string; fresh?: boolean }
   | { name: 'bank' }
   | { name: 'approvals' }
   | { name: 'auction' }
@@ -89,6 +90,7 @@ class AppStore {
   private tick = 0
   private listeners = new Set<() => void>()
   private toastTimer: ReturnType<typeof setTimeout> | null = null
+  private demoStop: (() => void) | null | undefined = null
   private unsub: (() => void) | null = null
 
   constructor() {
@@ -108,6 +110,11 @@ class AppStore {
   replace(s: Screen) { this.stack = [s]; this.emit() }
   back() { if (this.stack.length > 1) { this.stack = this.stack.slice(0, -1); this.emit() } }
 
+  /** Pergunta aberta na tela (sair da mesa, apagar dados…). */
+  question: { text: string; done: (v: boolean) => void } | null = null
+  ask(text: string) { this.question?.done(false); return new Promise<boolean>((done) => { this.question = { text, done }; this.emit() }) }
+  answer(v: boolean) { const q = this.question; this.question = null; this.emit(); q?.done(v) }
+
   say(msg: string) {
     this.toast = msg
     if (this.toastTimer) clearTimeout(this.toastTimer)
@@ -120,9 +127,11 @@ class AppStore {
   // ---------- mesa ----------
   private attach(s: HostSession | ClientSession) {
     this.unsub?.()
+    this.demoStop?.()
     this.session = s
     this.unsub = s.subscribe(() => { this.checkAudit(); this.emit() })
     this.checkAudit()
+    if (import.meta.env.VITE_DEMO) this.demoStop = startDemo(s)
     this.emit()
   }
 
@@ -137,7 +146,7 @@ class AppStore {
     this.leave(false)
     const session = new HostSession(this.myId, this.myName || 'Você', (m) => this.say(m), { ...defaultConfig(), sandbox: true })
     this.attach(session)
-    session.dispatch({ t: 'start' })
+    if (!import.meta.env.VITE_DEMO) session.dispatch({ t: 'start' })
     this.replace({ name: 'panel' })
   }
 

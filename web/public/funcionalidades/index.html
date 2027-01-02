@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#000000" />
-<script>try{var t=localStorage.getItem("herdade.theme");if(t==="light"||(t!=="dark"&&matchMedia("(prefers-color-scheme: light)").matches)){document.documentElement.setAttribute("data-theme","light");document.querySelector('meta[name="theme-color"]').setAttribute("content","#F6F2E9")}}catch(e){}</script>
+<meta name="theme-color" content="#131416" />
+<script>try{var t=localStorage.getItem("herdade.theme");if(t==="light"||(t==="auto"&&matchMedia("(prefers-color-scheme: light)").matches)){document.documentElement.setAttribute("data-theme","light");document.querySelector('meta[name="theme-color"]').setAttribute("content","#EDEDF0")}}catch(e){}</script>
 <title>Funcionalidades do Herdade · banco digital para jogos de tabuleiro</title>
 <meta name="description" content="Tudo o que o Herdade faz: cobranças por cartão NFC, QR code ou lista, aprovação pela mesa, compra e construção de imóveis, negociação, leilão, dados digitais, baralho de cartas de sorte e telão. Grátis, sem cadastro e sem anúncios." />
 <link rel="canonical" href="https://joaosantannas.github.io/herdade/funcionalidades/" />
-<link rel="icon" href="/herdade/icon-48.png" sizes="48x48" type="image/png" />
-<link rel="icon" href="/herdade/icon.svg" type="image/svg+xml" />
-<link rel="apple-touch-icon" href="/herdade/icon-192.png" />
-<link rel="alternate" type="text/plain" href="/herdade/llms-full.txt" title="Descrição completa para assistentes de IA" />
+<link rel="icon" href="../icon-48.png" sizes="48x48" type="image/png" />
+<link rel="icon" href="../icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="../icon-192.png" />
+<link rel="alternate" type="text/plain" href="../llms-full.txt" title="Descrição completa para assistentes de IA" />
 <meta property="og:site_name" content="Herdade" />
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="pt_BR" />
@@ -30,83 +30,63 @@
 {"@type":"Question","name":"Onde ficam guardados os dados da partida?","acceptedAnswer":{"@type":"Answer","text":"No aparelho de quem abriu a mesa. O Herdade não tem servidor próprio nem banco de dados, não usa cookies nem ferramentas de estatística ou publicidade."}}
 ]}]}</script>
 <style>
-@font-face { font-family: 'Cormorant Garamond'; font-weight: 500; font-display: swap; src: url('/herdade/fonts/cormorant_garamond_medium.woff2') format('woff2'); }
-@font-face { font-family: 'Cormorant Garamond'; font-weight: 600; font-display: swap; src: url('/herdade/fonts/cormorant_garamond_semibold.woff2') format('woff2'); }
-@font-face { font-family: 'Inter'; font-weight: 400; font-display: swap; src: url('/herdade/fonts/inter_regular.woff2') format('woff2'); }
-@font-face { font-family: 'Inter'; font-weight: 500; font-display: swap; src: url('/herdade/fonts/inter_medium.woff2') format('woff2'); }
-@font-face { font-family: 'Inter'; font-weight: 600; font-display: swap; src: url('/herdade/fonts/inter_semibold.woff2') format('woff2'); }
-:root {
-  --surface: #000000; --surface-raised: #17211D; --surface-sunken: #090E0C;
-  --ink: #F2EDE3; --ink-muted: #B6BBB1; --line: #26322D; --line-strong: #5B665F;
-  --hairline-gold: rgba(205, 174, 104, 0.45); --gold: #CDAE68; --gold-hover: #E3CB91; --gold-soft: #2A2619; --on-gold: #0E1512;
-  --emerald: #24594A; --on-emerald: #F2EDE3;
-  --display: 'Cormorant Garamond', Georgia, serif; --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  color-scheme: dark;
-}
-:root[data-theme="light"] {
-  --surface: #F6F2E9; --surface-raised: #FFFDF8; --surface-sunken: #EDE6D6;
-  --ink: #1A231F; --ink-muted: #5C635E; --line: #E0D8C6; --line-strong: #B9AF99;
-  --hairline-gold: rgba(140, 107, 42, 0.45); --gold: #8C6B2A; --gold-hover: #6F5420; --gold-soft: #F0E4C4; --on-gold: #FFFDF8;
-  --on-emerald: #FFFDF8; color-scheme: light;
-}
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--surface); color: var(--ink); font-family: var(--sans); font-size: 1rem; line-height: 1.6; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
-a { color: var(--gold); text-underline-offset: 3px; }
-a:hover { color: var(--gold-hover); }
-.wrap { max-width: 46rem; margin: 0 auto; padding: 0 1.5rem; }
-header.top { display: flex; align-items: center; justify-content: space-between; padding: 1.5rem 0; }
-.brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--ink); }
-.mono { width: 2.5rem; height: 2.5rem; border: 1px solid var(--hairline-gold); border-radius: 2px; display: grid; place-items: center; font-family: var(--display); font-weight: 500; font-size: 1.5rem; color: var(--gold); }
-.brand span { font-family: var(--display); font-size: 1.375rem; font-weight: 600; }
-.overline { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-muted); }
-.hero { padding: 2.5rem 0 2rem; border-bottom: 1px solid var(--hairline-gold); }
-h1 { font-family: var(--display); font-weight: 500; font-size: clamp(2.5rem, 8vw, 3.75rem); line-height: 1.05; margin: 0.75rem 0 1rem; letter-spacing: -0.01em; }
-h2 { font-family: var(--display); font-weight: 500; font-size: 2rem; line-height: 1.15; margin: 0 0 1rem; }
-h3 { font-size: 1rem; font-weight: 600; margin: 0 0 0.25rem; }
-.lead { font-size: 1.125rem; color: var(--ink-muted); margin: 0; max-width: 38rem; }
-.facts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
-.facts li { border: 1px solid var(--line-strong); border-radius: 999px; padding: 0.25rem 0.875rem; font-size: 0.875rem; color: var(--ink); }
-.cta { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: 0 1.75rem; margin-top: 1.75rem; border-radius: 6px; background: var(--gold); color: var(--on-gold); font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
-.cta:hover { color: var(--on-gold); background: var(--gold-hover); }
-section { padding: 2.5rem 0; border-bottom: 1px solid var(--line); }
-section:last-of-type { border-bottom: 0; }
-ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 1rem; }
-ol.steps li { counter-increment: s; display: grid; grid-template-columns: 2.25rem 1fr; gap: 0.75rem; align-items: baseline; }
-ol.steps li::before { content: counter(s); font-family: var(--display); font-size: 1.75rem; color: var(--gold); line-height: 1; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 0.75rem; }
-.card { background: var(--surface-raised); border: 1px solid var(--line); border-radius: 6px; padding: 1.125rem 1.25rem; }
-.card p { margin: 0; color: var(--ink-muted); font-size: 0.9375rem; }
-table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
-th, td { text-align: left; padding: 0.75rem 0.75rem 0.75rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { font-weight: 600; white-space: nowrap; }
-td { color: var(--ink-muted); }
-dl { margin: 0; }
-dt { font-weight: 600; margin-top: 1.25rem; }
-dt:first-child { margin-top: 0; }
-dd { margin: 0.25rem 0 0; color: var(--ink-muted); }
-p { margin: 0 0 0.75rem; }
-footer { padding: 2rem 0 3rem; border-top: 1px solid var(--hairline-gold); font-size: 0.875rem; color: var(--ink-muted); }
-footer p { margin: 0.25rem 0; }
-@media (prefers-contrast: more) { :root { --ink-muted: #D6D9D2; --line: #5B665F; } :root[data-theme="light"] { --ink-muted: #3E4440; --line: #B9AF99; } }
+@font-face { font-family: 'Inter'; font-weight: 400; font-display: swap; src: url('../fonts/inter_regular.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 500; font-display: swap; src: url('../fonts/inter_medium.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 600; font-display: swap; src: url('../fonts/inter_semibold.woff2') format('woff2'); }
+:root { --bg: #131416; --on: #fff; --soft: #A3A6AE; --chip: #222428; --pill: #fff; --onpill: #131416; --glow: rgba(38,116,138,.6); color-scheme: dark; }
+:root[data-theme="light"] { --bg: #EDEDF0; --on: #17181A; --soft: #5F626A; --chip: #fff; --pill: #17181A; --onpill: #fff; --glow: rgba(27,158,247,.22); color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); scroll-behavior: smooth; }
+body { margin: 0; background: radial-gradient(34rem 30rem at 105% 0, var(--glow), transparent 70%) no-repeat, var(--bg); color: var(--on); font: 1rem/1.55 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+a { color: inherit; text-underline-offset: 3px; } :focus-visible { outline: 2px solid #1B9EF7; outline-offset: 3px; }
+.wrap { max-width: 68rem; margin: 0 auto; }
+header.top, .hero, section, footer { padding-left: max(1.25rem, env(safe-area-inset-left)); padding-right: max(1.25rem, env(safe-area-inset-right)); }
+header.top { display: flex; align-items: center; justify-content: space-between; padding-top: calc(1rem + env(safe-area-inset-top)); }
+.brand { display: flex; align-items: center; gap: .625rem; text-decoration: none; font-weight: 600; font-size: 1.125rem; }
+.mono { width: 2.5rem; height: 2.5rem; border-radius: 32%; background: var(--pill); color: var(--onpill); display: grid; place-items: center; font-weight: 600; }
+.top > a:last-child, .cta { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.125rem; border-radius: 999px; background: var(--pill); color: var(--onpill); font-weight: 600; text-decoration: none; }
+.cta { min-height: 3.5rem; padding: 0 1.75rem; margin-top: 1.5rem; }
+h1, h2 { font-weight: 600; letter-spacing: -.04em; line-height: 1.08; text-wrap: balance; } h1 { font-size: clamp(2.375rem, 9vw, 4rem); margin: 0 0 1rem; } h2 { font-size: clamp(1.75rem, 6vw, 2.5rem); margin: 0 0 1.5rem; } h3 { font-size: 1.0625rem; font-weight: 600; margin: 0 0 .25rem; letter-spacing: -.01em; }
+p { margin: 0; } .lead { font-size: 1.0625rem; color: var(--soft); max-width: 36rem; }
+.hero { padding-top: 1.5rem; padding-bottom: 3rem; }
+.facts { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; } .facts li { border-radius: 999px; padding: .375rem .875rem; font-size: .875rem; font-weight: 500; background: var(--chip); }
+.fan { position: relative; height: 20rem; margin-bottom: 1.5rem; }
+.fan div { position: absolute; left: 50%; top: 50%; width: 15.5rem; height: 9.5rem; margin: -4.75rem 0 0 -7.75rem; padding: 1.125rem 1.25rem; border-radius: 1.5rem; display: flex; justify-content: space-between; color: #17181A; font-size: .9375rem; font-weight: 600; overflow: hidden; box-shadow: 0 24px 44px -20px rgba(0,0,0,.7); }
+.fan div::after { content: ''; position: absolute; right: -3rem; bottom: -5rem; width: 12rem; height: 12rem; border-radius: 50%; background: rgba(255,255,255,.2); }
+.fan div:nth-child(1) { background: #1B9EF7; transform: translate(1.75rem, 4.25rem) rotate(13deg); } .fan div:nth-child(2) { background: #1EF0C3; transform: translate(.5rem, .25rem) rotate(1deg); } .fan div:nth-child(3) { background: #FFE01B; transform: translate(-1.25rem, -4.25rem) rotate(-11deg); }
+section { padding-top: 3rem; padding-bottom: 3rem; }
+#como-funciona, #onde-funciona { background: #fff; color: #1B1C1F; border-radius: 2.25rem; --soft: #696C74; }
+ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 1.5rem; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 2.75rem 1fr; gap: 1rem; } ol.steps li::before { content: counter(s); width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #17181A; color: #fff; display: grid; place-items: center; font-weight: 600; }
+.steps p, td, dd { color: var(--soft); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: .625rem; }
+.card { background: var(--chip); border-radius: 1.5rem; padding: 1.25rem; } .card p { color: var(--soft); font-size: .9375rem; }
+.card:nth-child(6n+1) { background: #FFE01B; } .card:nth-child(6n+3) { background: #1EF0C3; } .card:nth-child(6n+5) { background: #1B9EF7; } .card:nth-child(odd), .card:nth-child(odd) p { color: #10161C; }
+table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: .875rem .75rem .875rem 0; border-bottom: 1px solid #E6E7EA; vertical-align: top; } tr:last-child > * { border-bottom: 0; } th { font-weight: 600; }
+dl { margin: 0; } dt { font-weight: 600; margin-top: 1.5rem; } dt:first-child { margin-top: 0; } dd { margin: .25rem 0 0; max-width: 44rem; }
+footer { padding-top: 1.5rem; padding-bottom: calc(2.5rem + env(safe-area-inset-bottom)); font-size: .875rem; color: var(--soft); } footer a { display: inline-block; padding: .375rem 0; }
+@media (min-width: 56rem) { .hero { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 2rem; } .fan { order: 2; margin: 0; } section { padding-left: 2.5rem; padding-right: 2.5rem; } ol.steps { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="top">
-  <a class="brand" href="/herdade/"><div class="mono" aria-hidden="true">H</div><span>Herdade</span></a>
-  <a href="/herdade/">Abrir o app</a>
+  <a class="brand" href="../"><div class="mono" aria-hidden="true">H</div><span>Herdade</span></a>
+  <a href="../">Abrir o app</a>
 </header>
 
 <main>
 <div class="hero">
-  <div class="overline">Funcionalidades</div>
+  <div class="fan" aria-hidden="true"><div><span>Herdade</span><span>•••• 3413</span></div><div><span>Herdade</span><span>•••• 5123</span></div><div><span>Herdade</span><span>•••• 7642</span></div></div>
+  <div>
   <h1>O banco da sua mesa, no celular</h1>
   <p class="lead">O Herdade é um banco digital para jogos de tabuleiro presenciais de compra e venda de imóveis. O tabuleiro, os dados e as cartas continuam na mesa; o Herdade cuida do dinheiro. Cada jogador vê o próprio saldo no celular e cobra, paga, negocia e constrói sem notas de papel.</p>
   <ul class="facts" aria-label="Resumo">
     <li>Grátis</li><li>Sem cadastro</li><li>Sem anúncios</li><li>Até 6 jogadores</li><li>Funciona no navegador</li><li>Instalável como app</li>
   </ul>
-  <a class="cta" href="/herdade/">Começar a jogar</a>
+  <a class="cta" href="../">Começar a jogar</a>
+  </div>
 </div>
 
 <section id="como-funciona" aria-labelledby="h-como">
@@ -122,7 +102,7 @@ footer p { margin: 0.25rem 0; }
 <section id="o-que-faz" aria-labelledby="h-faz">
   <h2 id="h-faz">O que dá para fazer</h2>
   <div class="grid">
-    <div class="card"><h3>Cobrar e pagar</h3><p>Aluguéis, companhias e qualquer valor entre jogadores, por cartão NFC, QR code ou escolhendo quem paga numa lista. Quem paga sempre confirma no próprio aparelho, segurando o botão.</p></div>
+    <div class="card"><h3>Cobrar e pagar</h3><p>Aluguéis, companhias e qualquer valor entre jogadores, por cartão NFC, QR code ou escolhendo quem paga numa lista. Quem paga sempre confirma no próprio aparelho, deslizando o dedo.</p></div>
     <div class="card"><h3>Banco com aprovação</h3><p>Pró-labore, hipotecas, cartas de sorte e outros valores viram pedidos. Por padrão qualquer outro jogador aprova; dá para deixar só com o banqueiro.</p></div>
     <div class="card"><h3>Imobiliária</h3><p>Compra de títulos com a carta da propriedade e os custos antes de confirmar. Hipoteca e quitação de hipoteca.</p></div>
     <div class="card"><h3>Construtora</h3><p>Casas, hotéis e shoppings, com estoque ilimitado, igual ao da caixa (32 casas e 12 hotéis) ou personalizado.</p></div>
@@ -164,16 +144,16 @@ footer p { margin: 0.25rem 0; }
     <dt>Os celulares precisam estar no mesmo Wi-Fi?</dt><dd>Não. Todos precisam de internet, pelo Wi-Fi ou pelos dados do celular, mas não precisam estar na mesma rede. Os aparelhos se conectam direto entre si.</dd>
     <dt>Os cartões por aproximação funcionam no iPhone?</dt><dd>Não. Os cartões NFC funcionam só no Chrome do Android. No iPhone, no iPad e no computador, as cobranças são por QR code ou pela lista.</dd>
     <dt>E se o banqueiro fechar o site sem querer?</dt><dd>Basta abrir de novo: a partida continua de onde parou.</dd>
-    <dt>Onde ficam os dados da partida?</dt><dd>No aparelho de quem abriu a mesa. O Herdade não tem servidor próprio nem banco de dados e não usa cookies nem ferramentas de estatística ou publicidade. <a href="/herdade/">Aviso de privacidade completo no app</a>, na engrenagem da tela inicial.</dd>
+    <dt>Onde ficam os dados da partida?</dt><dd>No aparelho de quem abriu a mesa. O Herdade não tem servidor próprio nem banco de dados e não usa cookies nem ferramentas de estatística ou publicidade. <a href="../">Aviso de privacidade completo no app</a>, na engrenagem da tela inicial.</dd>
     <dt>Serve para qual jogo?</dt><dd>Para qualquer jogo de tabuleiro de compra e venda de imóveis com dinheiro de papel. O Herdade não é afiliado a nenhum fabricante de jogos.</dd>
   </dl>
-  <a class="cta" href="/herdade/">Começar a jogar</a>
+  <a class="cta" href="../">Começar a jogar</a>
 </section>
 </main>
 
 <footer>
   <p>Herdade · © 2026 João Santanna</p>
-  <p><a href="https://www.instagram.com/jogueherdade/" rel="noopener">@jogueherdade</a> · <a href="https://github.com/joaosantannas/herdade" rel="noopener">Código no GitHub</a> · <a href="/herdade/llms-full.txt">Descrição para assistentes de IA</a></p>
+  <p><a href="https://www.instagram.com/jogueherdade/" rel="noopener">@jogueherdade</a> · <a href="https://github.com/joaosantannas/herdade" rel="noopener">Código no GitHub</a> · <a href="../llms-full.txt">Descrição para assistentes de IA</a></p>
 </footer>
 </div>
 </body>

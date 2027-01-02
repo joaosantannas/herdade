@@ -2,7 +2,10 @@ import { useState } from 'react'
 import { useStore } from '../app/store'
 import { type Ownership, ownedBy } from '../game/model'
 import * as R from '../game/rules'
-import { Chevron, HoldButton, KeyValue, Monogram, TopBar, money } from '../ui/kit'
+import { IBuild, IDoc, IDown } from '../ui/icons'
+import { BigMoney, vivid } from '../ui/visual'
+import { inkOn } from './Bank'
+import { HoldButton, KeyValue, Monogram, TopBar, money } from '../ui/kit'
 import { DeedCard } from './DeedCard'
 import { Tabs } from './Panel'
 
@@ -37,22 +40,29 @@ export function EstateScreen() {
     if (showGroup) sub = d.kind === 'COMPANY' ? `Companhia · dados × ${money(d.diceMultipliers![Math.min(mineInG, d.diceMultipliers!.length) - 1])}` : `${g.name} · ${mineInG} de ${inG}`
     else sub = `${o.level === 0 ? 'Terreno' : d.levels![o.level].name === 'Casa' ? '1 casa' : d.levels![o.level].name} · aluguel ${money(R.rent(s, d.id))}`
     if (o.mortgaged) sub += ' · hipotecada'
+    const tone = vivid(g.color)
+    const canBuild = d.kind === 'PROPERTY' && !me.bankrupt
     return (
-      <button key={o.deedId} className="op-line" onClick={() => setCard(o.deedId)} aria-label={`${d.name}: abrir carta de propriedade`} style={{ width: '100%', background: 'none', border: 0, borderBottom: '1px solid var(--line)', color: 'inherit', textAlign: 'left' }}>
-        <span style={{ flex: 1, minWidth: 0 }}><span className="body" style={{ display: 'block' }}>{d.name}</span><span className={'caption' + (o.mortgaged ? ' neg' : '')}>{sub}</span></span>
-        <span className="body num">{money(d.price)}</span>
-        <Chevron />
-      </button>
+      <div key={o.deedId} className={'deed' + (o.mortgaged ? ' mort' : '')} style={{ ['--tone' as string]: tone, color: inkOn(tone) }}>
+        <button className="deed-main" onClick={() => setCard(o.deedId)} aria-label={`${d.name}: abrir carta de propriedade`}>
+          <span className="deed-top"><b>{d.name}</b><span className="num">{money(d.price)}</span></span>
+          <span className="deed-sub">{sub}</span>
+        </button>
+        <span className="deed-acts">
+          <button aria-label={`Ver título de ${d.name}`} title="Ver título" onClick={() => setCard(o.deedId)}><IDoc size={18} /></button>
+          {canBuild && <button aria-label={`Construir em ${d.name}`} title="Construir" onClick={() => app.go({ name: 'build', deedId: o.deedId })}><IBuild size={18} /></button>}
+          {!o.mortgaged && !me.bankrupt && <button aria-label={`Cobrar aluguel de ${d.name}`} title="Cobrar aluguel" onClick={() => app.go({ name: 'charge', deedId: o.deedId })}><IDown size={18} /></button>}
+        </span>
+      </div>
     )
   }
 
   return (
     <div className="screen with-tabs">
-      <TopBar title="Patrimônio" back={false} />
-      <div className="overline" style={{ marginTop: '1.5rem' }}>Imóveis e construções</div>
-      <div className="balance-md" style={{ marginTop: '0.25rem' }}>{money(estate)}</div>
+      <div className="tab-head"><h1 className="h1 tab-title">Patrimônio</h1>{!me.bankrupt && <button className="pill" onClick={() => app.go({ name: 'realty' })}>Comprar imóvel</button>}</div>
+      <div className="overline" style={{ marginTop: '1.25rem' }}>Imóveis e construções</div>
+      <div className="balance-md"><BigMoney v={estate} /></div>
       <div className="caption">{summary.join(' · ')}</div>
-      <div className="hairline-gold" style={{ marginTop: '1.25rem' }} />
       {owned.length === 0 && <p className="caption" style={{ marginTop: '1.25rem' }}>Você ainda não tem propriedades.</p>}
       {sections.map((g) => {
         const list = byGroup.get(g.id)!.sort((a, b) => R.deed(s, a.deedId).position - R.deed(s, b.deedId).position)

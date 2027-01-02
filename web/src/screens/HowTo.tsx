@@ -46,7 +46,7 @@ export function HowToScreen() {
           <ol>
             <li>Na sala de espera, o banqueiro toca em <strong>Gravar cartões</strong>, escolhe um jogador e encosta o cartão dele nas costas do celular até vibrar. Repete para cada um.</li>
             <li>Na partida, quem cobra toca em <strong>Cobrar</strong>, digita o valor e encosta o cartão de quem vai pagar.</li>
-            <li>Quem paga confirma no próprio celular, segurando o botão. Só então o dinheiro sai.</li>
+            <li>Quem paga confirma no próprio celular, deslizando o dedo. Só então o dinheiro sai.</li>
           </ol>
           <p>Sem NFC (no iPhone, por exemplo)? A cobrança mostra um <strong>QR code</strong>: quem paga toca em Pagar e aponta a câmera. Também dá para escolher quem paga numa lista.</p>
         </Step>

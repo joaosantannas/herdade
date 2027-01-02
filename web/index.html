@@ -4,16 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="text-scale" content="scale" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#000000" />
-    <script>try{var t=localStorage.getItem("herdade.theme");if(t==="light"||(t!=="dark"&&matchMedia("(prefers-color-scheme: light)").matches)){document.documentElement.setAttribute("data-theme","light");document.querySelector('meta[name="theme-color"]').setAttribute("content","#F6F2E9")}}catch(e){}</script>
+    <meta name="theme-color" content="#131416" />
+    <script>try{var t=localStorage.getItem("herdade.theme");if(t==="light"||(t==="auto"&&matchMedia("(prefers-color-scheme: light)").matches)){document.documentElement.setAttribute("data-theme","light");document.querySelector('meta[name="theme-color"]').setAttribute("content","#EDEDF0")}}catch(e){}</script>
     <meta name="google-site-verification" content="WnTDFVTUlHZU3n6zswxzkHTl9NTpb2rH2eVbvV7oJLI" />
     <meta name="description" content="Controle o dinheiro da partida pelo celular: cobranças, aluguéis, hipotecas, leilões e cartões por aproximação, sem notas de papel." />
-    <link rel="alternate" type="text/plain" href="/herdade/llms.txt" title="llms.txt" />
+    <link rel="alternate" type="text/plain" href="%BASE_URL%llms.txt" title="llms.txt" />
     <link rel="canonical" href="https://joaosantannas.github.io/herdade/" />
-    <link rel="icon" href="/herdade/icon-48.png" sizes="48x48" type="image/png" />
-    <link rel="icon" href="/herdade/icon-96.png" sizes="96x96" type="image/png" />
-    <link rel="icon" href="/herdade/icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/herdade/icon-192.png" />
+    <link rel="icon" href="%BASE_URL%icon-48.png" sizes="48x48" type="image/png" />
+    <link rel="icon" href="%BASE_URL%icon-96.png" sizes="96x96" type="image/png" />
+    <link rel="icon" href="%BASE_URL%icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="%BASE_URL%icon-192.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Herdade" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -29,7 +29,7 @@
   </head>
   <body>
     <div id="root"></div>
-    <noscript><p>O Herdade é um banco digital gratuito para jogos de tabuleiro presenciais e precisa de JavaScript para funcionar. Veja <a href="/herdade/funcionalidades/">tudo o que ele faz</a>.</p></noscript>
+    <noscript><p>O Herdade é um banco digital gratuito para jogos de tabuleiro presenciais e precisa de JavaScript para funcionar. Veja <a href="%BASE_URL%funcionalidades/">tudo o que ele faz</a>.</p></noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
