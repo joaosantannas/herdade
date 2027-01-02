@@ -1,0 +1,67 @@
+# Herdade: contexto para o Claude
+
+Herdade é um banco digital (PWA) para jogos de tabuleiro presenciais de compra e venda de imóveis. O tabuleiro, os dados e as cartas ficam na mesa; o app cuida do dinheiro. Site: https://joaosantannas.github.io/herdade/
+
+Dono do projeto: João Pedro Santanna de Souza (GitHub `joaosantannas`, Instagram @jogueherdade). Escreve em português do Brasil, fuso America/Sao_Paulo. Responda sempre em português.
+
+## Regras de trabalho (do João, valem sempre)
+
+- **Identidade visual:** siga ao máximo a identidade já criada. Antes de qualquer modificação nela, pergunte e avise. Ele quer participar da elaboração e da escolha das soluções: apresente opções com prós e contras em vez de decidir sozinho.
+- **Avise de todos os erros** encontrados, inclusive os que não forem do pedido atual.
+- **Sons:** apresente as opções com áudio (Web Audio num exemplo tocável) antes de ele escolher.
+- **Sem nome de jogos** no título, na descrição, no Google, no marketing ou em páginas públicas. Em capturas de divulgação, um tabuleiro com nome de jogo vira "Tabuleiro clássico". No código e nos dados internos os nomes podem continuar.
+- **Depois de publicar**, mande capturas do resultado (tema escuro e claro quando for visual) e um resumo curto do que mudou e das escolhas feitas sem consulta.
+
+## Versões
+
+- Major atual: 2. Toda mudança publicada sobe a versão: funcionalidade ou regra nova = minor (2.43.0 → 2.44.0); visual ou correção = patch (2.43.1 → 2.43.2).
+- Atualize `web/package.json` e as duas linhas de versão de `web/package-lock.json`.
+- No `CHANGELOG.md`, insira a nova linha **na linha 7** (logo abaixo do cabeçalho da tabela): `| X.Y.Z | DD/MM/AAAA | descrição |`.
+- Quando a lista de funcionalidades mudar, atualize também o `README.md`, `web/public/llms.txt`, `web/public/llms-full.txt` e `web/public/funcionalidades/index.html`.
+
+## Estrutura
+
+- `web/`: o site (Vite 5 + React 18 + TypeScript, vite-plugin-pwa com base `/herdade/`, plugin-legacy). É o produto atual.
+- `app/`: o antigo app Android em Kotlin. Não mexer sem pedido.
+- `web/src/game/`: motor de regras puro. `engine.ts` (reducer: estado, jogador, ação → novo estado), `model.ts` (tipos e `defaultConfig`), `rules.ts`, `data/` (tabuleiros e as 118 cartas de sorte em `biJunior.ts`). Testes em `engine.test.ts`.
+- `web/src/net/session.ts`: conexão PeerJS/WebRTC. O banqueiro é o host e roda o motor; os outros enviam ações. O host troca `rand` por números seguros em rolagens e sorteios.
+- `web/src/screens/`: telas (Panel, Bank, Money, Deals, Auction, Estate, Setup, Tv, Desk, HowTo, Privacy, BoardEditor, DeedCard).
+- `web/src/ui/`: componentes (`kit.tsx`, `icons.tsx`, `LuckCard.tsx`, `JailHold.tsx`, `Dice.tsx`…). `web/src/app/`: store, sons (`sound.ts`), tema, tamanho do texto.
+- `web/src/styles.css`: todos os estilos e tokens (variáveis CSS do tema escuro e do claro).
+- `web/public/`: fontes, imagens da tela inicial, ícones, `sitemap.xml`, `llms.txt`, `llms-full.txt` e a página estática `funcionalidades/` (HTML simples, lida por buscadores e IAs sem JavaScript).
+
+## Comandos (em `web/`)
+
+- `npm ci`, `npm run dev`, `npm run build` (inclui `tsc --noEmit`), `npx vite preview --port 4173`.
+- `npx vitest run` e `npx tsc --noEmit -p .` antes de publicar.
+- Teste com vários aparelhos: um PeerServer local (`peer` na porta 9000) e o site aberto com `?peer=127.0.0.1:9000`. Na tela inicial, "Começar a jogar" › "Experimentar" abre a mesa de teste sem outros jogadores.
+
+## Publicar
+
+- Push na `main` com mudanças em `web/**` roda `.github/workflows/site.yml`: `npm test`, build e publicação na branch `gh-pages` (GitHub Pages). Confira se o workflow terminou com sucesso.
+- Commits curtos em português, começando pela versão: `2.43.2: Detenção abaixo das últimas operações`.
+- O `apk.yml` só roda para mudanças fora de `web/`.
+
+## Identidade visual (Design System "Herdade")
+
+Referência completa no artifact Design System: https://claude.ai/artifact/P32Qpaz7nAXV9VurDRcsWk (telas de referência: https://claude.ai/artifact/7EFxAVKcdD15Jb4c772Nzn). Os valores em uso estão no topo de `web/src/styles.css`.
+
+- **Tema Noite (escuro, padrão):** fundo `#000000`, superfície `#17211D`, tinta `#F2EDE3`, tinta suave `#B6BBB1`, linha `#26322D`, ouro `#CDAE68`, esmeralda `#24594A`, positivo `#7CC7A0`, negativo `#E8958A`.
+- **Tema claro:** fundo `#F6F2E9`, superfície `#FFFDF8`, tinta `#1A231F`, ouro `#8C6B2A`, esmeralda `#24594A`.
+- **Tipografia:** Cormorant Garamond (títulos, saldos, números grandes) e Inter (texto e interface), servidas de `web/public/fonts`. Algarismos de largura fixa (`tabular-nums`) em todo o app.
+- **Princípios:** linhas finas (hairlines) em vez de sombras; um fio dourado marca momentos de cerimônia (saldo, confirmação); cantos de 2, 6 e 14 px; botão principal dourado; esmeralda para ações de jogo como Detenção.
+- **Voz:** formal e calma, frases curtas, sem pontos de exclamação.
+- **Confirmações importantes** usam "segure para confirmar" (compra, pagamento, Detenção 2,5 s).
+- **Acessibilidade:** respeitar o tamanho de letra do aparelho (opção de 75% a 130%), reduzir movimento, mais contraste e alvos de toque grandes.
+- **Computador:** a partir de ~1440 px de largura, o painel fica à direita e a aba aberta à esquerda.
+
+## Decisões já tomadas (não reverter sem pedido)
+
+- Sons: sino **B3** quando a compra é aprovada e ao terminar de segurar para confirmar compra e pagamento; **P1 (Mensagem)** quando chega proposta. Avisos de leilão têm som próprio. Todos respeitam a opção de som desligado.
+- "Encerrar minha vez" é uma aba dourada presa no alto da barra inferior (celular) e só aparece na sua vez.
+- "Ir para a Detenção" fica abaixo de "Últimas operações" no painel.
+- Aprovação de pedidos: por padrão qualquer jogador aprova, menos quem pediu (opção para só o banqueiro). Cartas de sorte também passam por aprovação.
+- Operações próprias (comprar, construir, hipotecar, pró-labore, tirar carta) só na sua vez; pagar cobranças, aceitar propostas e dar lances valem a qualquer hora.
+- Leilão em vez, com tela própria: cada um, na ordem, cobre o lance ou desiste; vence quem sobrar.
+- Cobrar mostra Cartão, QR code e Lista lado a lado.
+- A tela inicial é a porta de entrada do app; não criar uma página de apresentação antes dela nem mudar o endereço `/herdade/`.
