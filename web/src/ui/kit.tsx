@@ -1,10 +1,11 @@
 import { createPortal } from 'react-dom'
 // Peças comuns das telas, com as medidas do design.
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { store } from '../app/store'
 import { type GameState, type Txn, nameOf } from '../game/model'
 import { IBack, IChevron } from './icons'
 import { Avatar } from './visual'
+import { dragHandlers, slideOut } from './drag'
 
 export const PLAYER_COLORS = ['#FFE01B', '#1EF0C3', '#1B9EF7', '#FF7AB6', '#FF8A3D', '#A98BFF']
 export const playerColor = (i: number) => PLAYER_COLORS[i % PLAYER_COLORS.length]
@@ -147,10 +148,20 @@ export function HoldButton({ onConfirm, label, duration = 1000 }: { onConfirm: (
 }
 
 export function Sheet({ children, onClose }: { children: ReactNode; onClose: () => void }) {
+  const sheet = useRef<HTMLDivElement>(null)
+  const back = useRef<HTMLDivElement>(null)
+  const closeRef = useRef(onClose); closeRef.current = onClose
+  // Fechar por fora (fundo, gesto de voltar, arrastar a alça) desliza a folha para baixo antes de sumir.
+  const leave = () => slideOut(sheet.current, () => closeRef.current(), back.current)
+  useEffect(() => store.pushBackLayer(leave), [])
+  const drag = useMemo(() => dragHandlers(sheet, () => closeRef.current(), back), [])
   // Vai direto para o fim da página, para ficar por cima de tudo (no computador, o menu lateral cria outra camada).
   return createPortal(
-    <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>{children}</div>
+    <div className="sheet-backdrop" ref={back} onClick={leave}>
+      <div className="sheet" ref={sheet} role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+        <div className="grab" aria-hidden="true" {...drag} />
+        {children}
+      </div>
     </div>,
     document.body,
   )

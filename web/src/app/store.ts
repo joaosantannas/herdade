@@ -108,6 +108,10 @@ class AppStore {
   // ---------- navegação ----------
   go(s: Screen) { this.stack = [...this.stack, s]; this.emit() }
   replace(s: Screen) { this.stack = [s]; this.emit() }
+  /** Camadas abertas por cima da tela (folhas, carta aberta): o voltar do celular fecha a de cima primeiro. */
+  private backLayers: (() => void)[] = []
+  pushBackLayer(close: () => void) { this.backLayers.push(close); return () => { this.backLayers = this.backLayers.filter((f) => f !== close) } }
+  closeTopLayer() { const f = this.backLayers[this.backLayers.length - 1]; if (!f) return false; f(); return true }
   back() { if (this.stack.length > 1) { this.stack = this.stack.slice(0, -1); this.emit() } }
 
   /** Pergunta aberta na tela (sair da mesa, apagar dados…). */

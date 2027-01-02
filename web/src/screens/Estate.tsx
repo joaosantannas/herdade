@@ -7,6 +7,7 @@ import { BigMoney, vivid } from '../ui/visual'
 import { inkOn } from './Bank'
 import { HoldButton, KeyValue, Monogram, TopBar, money } from '../ui/kit'
 import { DeedCard } from './DeedCard'
+import { Deck, type DeckItem, DeckModes, useDeckMode } from '../ui/DeckView'
 import { Tabs } from './Panel'
 
 /** 10 · Patrimônio */
@@ -25,37 +26,61 @@ export function EstateScreen() {
   if (me.habeasCorpus) summary.push(`${me.habeasCorpus} Habeas Corpus`)
   if (me.compraLivre) summary.push(`${me.compraLivre} Compra livre`)
 
-  // Grupos com 2+ títulos aparecem como seção própria; o resto vai em "Outros".
-  const byGroup = new Map<string, Ownership[]>()
-  for (const o of owned) { const g = R.deed(s, o.deedId).groupId; byGroup.set(g, [...(byGroup.get(g) ?? []), o]) }
-  const sections = R.board(s).groups.filter((g) => (byGroup.get(g.id)?.length ?? 0) >= 2 && R.deed(s, byGroup.get(g.id)![0].deedId).kind === 'PROPERTY')
-  const others = owned.filter((o) => !sections.some((g) => g.id === R.deed(s, o.deedId).groupId)).sort((a, b) => R.deed(s, a.deedId).position - R.deed(s, b.deedId).position)
+  const [mode, setMode] = useDeckMode()
+  const [open, setOpen] = useState<string | null>(null)
+  const sorted = [...owned].sort((a, b) => R.deed(s, a.deedId).position - R.deed(s, b.deedId).position)
+  const level = (o: Ownership) => { const d = R.deed(s, o.deedId); return d.kind !== 'PROPERTY' ? 'Companhia' : o.level === 0 ? 'Terreno' : d.levels![o.level].name === 'Casa' ? '1 casa' : d.levels![o.level].name }
+  const inGroup = (o: Ownership) => { const g = R.deed(s, o.deedId).groupId; return [owned.filter((x) => R.deed(s, x.deedId).groupId === g).length, R.deedsInGroup(s, g).length] }
 
-  const line = (o: Ownership, showGroup: boolean) => {
+  const items: DeckItem[] = sorted.map((o) => {
     const d = R.deed(s, o.deedId)
     const g = R.group(s, d.groupId)
-    const inG = R.deedsInGroup(s, g.id).length
-    const mineInG = (byGroup.get(g.id) ?? []).length
-    let sub: string
-    if (showGroup) sub = d.kind === 'COMPANY' ? `Companhia · dados × ${money(d.diceMultipliers![Math.min(mineInG, d.diceMultipliers!.length) - 1])}` : `${g.name} · ${mineInG} de ${inG}`
-    else sub = `${o.level === 0 ? 'Terreno' : d.levels![o.level].name === 'Casa' ? '1 casa' : d.levels![o.level].name} · aluguel ${money(R.rent(s, d.id))}`
-    if (o.mortgaged) sub += ' · hipotecada'
     const tone = vivid(g.color)
+    const [mine, total] = inGroup(o)
+    return {
+      id: o.deedId,
+      label: `${d.name}, ${money(d.price)}${o.mortgaged ? ', hipotecada' : ''}: abrir`,
+      face: (
+        <div className={'pcard' + (o.mortgaged ? ' mort' : '')} style={{ ['--tone' as string]: tone, color: inkOn(tone) }}>
+          <span className="pcard-top"><b>{d.name}</b><span className="num">{money(d.price)}</span></span>
+          <span className="pcard-sub">{d.kind === 'COMPANY' ? 'Companhia' : g.name} · {mine} de {total}</span>
+          <span className="pcard-bottom">
+            <span>{level(o)}{d.kind === 'PROPERTY' ? ` · aluguel ${money(R.rent(s, d.id))}` : ''}</span>
+            {o.mortgaged ? <span className="pcard-tag">Hipotecada</span> : <span className="pcard-pos num">nº {String(d.position).padStart(2, '0')}</span>}
+          </span>
+        </div>
+      ),
+    }
+  })
+
+  const detail = (() => {
+    const o = owned.find((x) => x.deedId === open)
+    if (!o) return null
+    const d = R.deed(s, o.deedId)
+    const g = R.group(s, d.groupId)
+    const [mine, total] = inGroup(o)
+    const full = R.ownsFullGroup(s, app.myId, g.id)
     const canBuild = d.kind === 'PROPERTY' && !me.bankrupt
     return (
-      <div key={o.deedId} className={'deed' + (o.mortgaged ? ' mort' : '')} style={{ ['--tone' as string]: tone, color: inkOn(tone) }}>
-        <button className="deed-main" onClick={() => setCard(o.deedId)} aria-label={`${d.name}: abrir carta de propriedade`}>
-          <span className="deed-top"><b>{d.name}</b><span className="num">{money(d.price)}</span></span>
-          <span className="deed-sub">{sub}</span>
-        </button>
-        <span className="deed-acts">
-          <button aria-label={`Ver título de ${d.name}`} title="Ver título" onClick={() => setCard(o.deedId)}><IDoc size={18} /></button>
-          {canBuild && <button aria-label={`Construir em ${d.name}`} title="Construir" onClick={() => app.go({ name: 'build', deedId: o.deedId })}><IBuild size={18} /></button>}
-          {!o.mortgaged && !me.bankrupt && <button aria-label={`Cobrar aluguel de ${d.name}`} title="Cobrar aluguel" onClick={() => app.go({ name: 'charge', deedId: o.deedId })}><IDown size={18} /></button>}
-        </span>
-      </div>
+      <>
+        <div className="deck-acts">
+          <button onClick={() => setCard(o.deedId)}><span><IDoc size={20} /></span>Ver título</button>
+          {canBuild && <button onClick={() => app.go({ name: 'build', deedId: o.deedId })}><span><IBuild size={20} /></span>Construir</button>}
+          {!o.mortgaged && !me.bankrupt && <button onClick={() => app.go({ name: 'charge', deedId: o.deedId })}><span><IDown size={20} /></span>Cobrar aluguel</button>}
+        </div>
+        <div className="deck-info">
+          <KeyValue k="Grupo" v={d.kind === 'COMPANY' ? `Companhias · ${mine} de ${total}` : `${g.name} · ${full ? 'grupo completo' : `${mine} de ${total}`}`} />
+          <KeyValue k="Situação" v={level(o)} />
+          {d.kind === 'PROPERTY' ? <KeyValue k="Aluguel agora" v={money(R.rent(s, d.id))} /> : <KeyValue k="Aluguel" v={`dados × ${money(d.diceMultipliers![Math.min(mine, d.diceMultipliers!.length) - 1])}`} />}
+          <KeyValue k="Valor de tabela" v={money(d.price)} />
+          {R.buildingValue(s, o) > 0 && <KeyValue k="Construções" v={money(R.buildingValue(s, o))} />}
+          {s.config.mortgageEnabled && <KeyValue k="Hipoteca" v={o.mortgaged ? `Hipotecada · quitar por ${money(R.mortgagePayoff(s, d))}` : `Recebe ${money(R.mortgageReceive(s, d))}`} />}
+        </div>
+        {full && canBuild && <button className="link" style={{ marginTop: '0.75rem' }} onClick={() => app.go({ name: 'build', deedId: o.deedId })}>Construir no grupo {g.name.toLowerCase()} →</button>}
+        <button className="btn-secondary" style={{ marginTop: '1.25rem' }} onClick={() => setOpen(null)}>Voltar às cartas</button>
+      </>
     )
-  }
+  })()
 
   return (
     <div className="screen with-tabs">
@@ -64,27 +89,14 @@ export function EstateScreen() {
       <div className="balance-md"><BigMoney v={estate} /></div>
       <div className="caption">{summary.join(' · ')}</div>
       {owned.length === 0 && <p className="caption" style={{ marginTop: '1.25rem' }}>Você ainda não tem propriedades.</p>}
-      {sections.map((g) => {
-        const list = byGroup.get(g.id)!.sort((a, b) => R.deed(s, a.deedId).position - R.deed(s, b.deedId).position)
-        const total = R.deedsInGroup(s, g.id).length
-        const full = R.ownsFullGroup(s, app.myId, g.id)
-        return (
-          <section key={g.id} style={{ marginTop: '1.5rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <span className="dot" style={{ background: g.color }} />
-              <span className="overline">{g.name}{full ? '' : ` · ${list.length} de ${total}`}</span>
-              {full && <span className="seal" style={{ marginLeft: 'auto' }}>Grupo completo</span>}
-            </div>
-            {list.map((o) => line(o, false))}
-            {full && <button className="link" style={{ marginTop: '0.625rem' }} onClick={() => app.go({ name: 'build', deedId: list[0].deedId })}>Construir no grupo {g.name.toLowerCase()} →</button>}
-          </section>
-        )
-      })}
-      {others.length > 0 && (
-        <section style={{ marginTop: '1.5rem' }}>
-          <div className="overline">Outros</div>
-          {others.map((o) => line(o, true))}
-        </section>
+      {owned.length > 0 && (
+        <>
+          <div className="deck-head" style={{ visibility: open ? 'hidden' : undefined }}>
+            <span className="overline">{owned.length} {owned.length === 1 ? 'carta' : 'cartas'}</span>
+            <DeckModes mode={mode} onChange={setMode} />
+          </div>
+          <Deck items={items} mode={mode} open={open} onOpen={setOpen} detail={detail} />
+        </>
       )}
       {card && <DeedCard deedId={card} onClose={() => setCard(null)} />}
       <Tabs current="estate" />

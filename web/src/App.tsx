@@ -2,8 +2,9 @@ import { HowToScreen } from './screens/HowTo'
 import { AuctionAlert, AuctionScreen } from './screens/Auction'
 import { TvJoinScreen, TvScreen, isTv } from './screens/Tv'
 import { BoardEditorScreen } from './screens/BoardEditor'
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { AskSheet } from './ui/visual'
+import { dragHandlers } from './ui/drag'
 import { playApproved, playNotice } from './app/sound'
 import { useDesk, useWide } from './app/media'
 import { store, useStore } from './app/store'
@@ -56,9 +57,20 @@ export function App() {
     if (!resumed && store.screen.name === 'home' && isTv() && !skip) app.replace({ name: 'tvJoin' })
     // Botão voltar do Android/navegador volta uma tela dentro do app.
     history.pushState({ herdade: 1 }, '')
+    // Nunca sai do app sem querer: fecha a folha aberta, volta uma tela, volta ao painel a partir das outras abas
+    // e, no painel ou na tela inicial, pede um segundo gesto em até 2 segundos para sair.
+    let leaveAt = 0
     const onPop = () => {
-      if (store.stack.length > 1) { store.back(); history.pushState({ herdade: 1 }, '') }
-      else history.back()
+      const stay = () => history.pushState({ herdade: 1 }, '')
+      if (store.closeTopLayer()) return stay()
+      if (store.stack.length > 1) { store.back(); return stay() }
+      const st = store.state
+      const name = store.screen.name
+      if (st?.phase === 'PLAYING' && ['statement', 'estate', 'settings'].includes(name)) { store.replace({ name: 'panel' }); return stay() }
+      if (Date.now() - leaveAt < 2000) { history.back(); return }
+      leaveAt = Date.now()
+      store.say('Volte de novo para sair do Herdade')
+      stay()
     }
     addEventListener('popstate', onPop)
   }, [])
@@ -142,10 +154,19 @@ export function App() {
     <>
       {desk && s?.phase === 'PLAYING' && inGame.has(screen.name)
         ? <DeskShell wide={wide}><main key={screen.name + app.stack.length}>{view}</main></DeskShell>
-        : <main key={screen.name + app.stack.length} className={sheet ? 'as-sheet' : undefined}>{view}</main>}
+        : <main key={screen.name + app.stack.length} className={sheet ? 'as-sheet' : undefined}>{sheet && <SheetGrab />}{view}</main>}
       <AuctionAlert />
       <AskSheet />
       {app.toast && <div className="toast" role="status" aria-live="polite">{app.toast}</div>}
     </>
   )
+}
+
+/** Alça das telas de tarefa: arrastar para baixo fecha a folha e volta para a tela de trás. */
+function SheetGrab() {
+  const target = useRef<HTMLElement | null>(null)
+  const grab = useRef<HTMLDivElement>(null)
+  useEffect(() => { target.current = grab.current?.parentElement?.querySelector(':scope > .screen') ?? null }, [])
+  const drag = useMemo(() => dragHandlers(target, () => store.back()), [])
+  return <div className="grab sheet-grab" ref={grab} aria-hidden="true" {...drag} />
 }

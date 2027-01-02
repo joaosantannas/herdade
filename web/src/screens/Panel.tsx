@@ -106,7 +106,7 @@ export function PanelScreen() {
   const others = s.players.filter((p) => p.id !== app.myId)
   const [person, setPerson] = useState<string | null>(null)
   const mineDeeds = ownedBy(s, app.myId)
-  const tones = [...new Set([...mineDeeds.map((o) => vivid(R.group(s, R.deed(s, o.deedId).groupId).color)), '#FFE01B', '#1EF0C3', '#1B9EF7'])].slice(0, 3)
+  const tones = [...new Set(mineDeeds.map((o) => vivid(R.group(s, R.deed(s, o.deedId).groupId).color)))].slice(0, 3)
   const payNow = () => { const c = s.charges.find((x) => x.status === 'OPEN' && x.payerId === app.myId); app.go(c ? { name: 'pay', chargeId: c.id } : { name: 'scan' }) }
   const openForMe = s.charges.filter((c) => c.status === 'OPEN' && c.payerId === app.myId)
 
@@ -133,14 +133,14 @@ export function PanelScreen() {
           <button className="pill big" onClick={payNow}><span><IUp size={16} strokeWidth={2.4} /></span>Pagar{openForMe.length > 0 && <i className="badge-dot" />}</button>
           <button className="pill big dark" onClick={() => app.go({ name: 'charge' })}>Cobrar</button>
         </div>}
-        {!s.config.moneyOnly && <button className="peek" aria-label="Ver meus imóveis" onClick={() => app.replace({ name: 'estate' })}>{tones.map((c, i) => <i key={c} style={{ background: c, left: `${i * 1.05}rem` }} />)}</button>}
+        {!s.config.moneyOnly && mineDeeds.length > 0 && <button className="peek" aria-label="Ver meus imóveis" onClick={() => app.replace({ name: 'estate' })}>{tones.map((c, i) => <i key={c} style={{ background: c, left: `${i * 1.05}rem` }} />)}</button>}
       </section>
       {!s.config.moneyOnly && <button className="worth" onClick={() => app.replace({ name: 'estate' })}>
         <span><small>Patrimônio total</small><b className="num">{money(R.patrimony(s, app.myId))}</b><small>{mineDeeds.length} {mineDeeds.length === 1 ? 'propriedade' : 'propriedades'}</small></span>
         <span className="bubbles" aria-hidden="true">{(others.length ? others : [me]).slice(0, 5).map((p, i) => <span key={p.id} className={'b' + i}><Avatar s={s} id={p.id} size={[2.5, 2, 1.75, 1.5, 1.5][i]} /></span>)}</span>
       </button>}
 
-      <div style={{ padding: '0 1.5rem' }}>
+      <div style={{ padding: '0 1.25rem' }}>
         {app.auditAlerts.length > 0 && (
           <div className="alert danger audit-alert" role="alert" style={{ marginBottom: '0.75rem', cursor: 'default', alignItems: 'flex-start' }}>
             <div style={{ flex: 1 }}>

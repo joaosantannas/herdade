@@ -74,7 +74,7 @@ O app sorteia uma carta que ainda não saiu na partida, e o efeito vale depois d
 Ir para a Detenção (segurando o botão por 2,5 segundos), sair pagando ou com dupla, recuperação judicial e falência, com leilão dos bens.
 
 ### Extrato e Patrimônio
-Cada operação registrada, com filtros (tudo, entradas, saídas, negócios) e Desfazer para o banqueiro. Patrimônio com imóveis, construções e hipotecas.
+Cada operação registrada, com filtros (tudo, entradas, saídas, negócios) e Desfazer para o banqueiro. Patrimônio com as propriedades em cartas coloridas, em cinco modos de ver (pilha, carteira, leque, espalhadas e lista), e o detalhe de cada uma: aluguel, construções e hipoteca.
 
 ### Telão
 No computador ou numa smart TV, mostra placar, gráfico da partida e imóveis para a mesa toda.
