@@ -17,7 +17,7 @@ let pref: ThemePref = (() => {
 export function applyTheme() {
   const light = pref === 'light' || (pref === 'auto' && !!media?.matches)
   document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark')
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#EDEDF0' : '#131416')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#F2F2F7' : '#000000')
 }
 export function setTheme(v: ThemePref) {
   pref = v

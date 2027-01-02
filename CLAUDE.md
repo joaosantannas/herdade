@@ -42,15 +42,17 @@ Dono do projeto: João Pedro Santanna de Souza (GitHub `joaosantannas`, Instagra
 - Commits curtos em português, começando pela versão: `2.43.2: Detenção abaixo das últimas operações`.
 - O `apk.yml` só roda para mudanças fora de `web/`.
 
-## Identidade visual (visual novo, 2.44.0)
+## Identidade visual (visual iOS, 2.46.0)
 
-Desde a 2.44.0 o app usa um visual novo, definido em `web/src/visual.css` (carregado depois de `styles.css`, que guarda a base e o visual antigo "Noite"). Componentes novos em `web/src/ui/visual.tsx` (AskSheet, SwipeConfirm…). O Design System antigo fica como histórico: https://claude.ai/artifact/P32Qpaz7nAXV9VurDRcsWk
+Desde a 2.46.0 o app segue as Human Interface Guidelines da Apple, a pedido do João ("visual iOS completo"). As regras ficam em `web/src/apple.css`, carregado depois de `visual.css` (visual novo da 2.44.0) e de `styles.css` (base e visual antigo "Noite"). Para mudar a aparência, prefira editar `apple.css`.
 
-- **Escuro (padrão):** fundo grafite `#131416`, superfície `#222428`, tinta `#FFFFFF`, tinta suave `#A3A6AE`, brilho azul-petróleo no canto. **Claro:** fundo `#EDEDF0`, superfície `#FFFFFF`, tinta `#17181A`. O tema padrão é o escuro (o automático é opção).
-- **Cores de destaque:** amarelo `#FFE01B`, menta `#1EF0C3`, azul `#1B9EF7`; positivo `#3DDC73`, negativo `#FF8276`.
-- **Folhas brancas:** telas de tarefa (cobrar, pagar, banco, leilão…) sobem como folha branca sobre o fundo escuro (`.as-sheet`); painel, extrato, patrimônio e ajustes ficam no fundo escuro.
-- **Tipografia:** só Inter (títulos em peso 600, espaçamento negativo), algarismos de largura fixa (`tabular-nums`).
-- **Forma:** botões em pílula, cantos de 12, 20 e 32 px, botão principal branco no escuro e grafite no claro, cartões de cores vivas.
+- **Cores do sistema iOS.** Escuro (padrão): fundo `#000000`, superfície `#1C1C1E`, elevada `#2C2C2E`, tinta branca, tinta suave `rgba(235,235,245,.6)`, separador `rgba(84,84,88,.65)`. Claro: fundo `#F2F2F7`, superfície `#FFFFFF`, tinta preta, tinta suave `rgba(60,60,67,.6)`.
+- **Cor de destaque (tint):** azul do sistema `#0A84FF` no escuro e `#007AFF` no claro (variáveis `--tint` e `--gold`). Verde `#30D158`/`#34C759`, vermelho `#FF453A`/`#FF3B30`, amarelo `#FFD60A`/`#FFCC00` (Encerrar minha vez). As cartas de propriedade continuam nas cores vivas dos grupos.
+- **Folhas** seguem o tema: escuras (`#1C1C1E`) no escuro e cinza-claro agrupado no claro, com alça de 36 × 5 e cantos de 12 a 14 px.
+- **Tipografia:** fonte do sistema (`-apple-system`, SF Pro no iPhone e no Mac; Roboto no Android; Inter como reserva). Título grande 34 px em negrito, título 22, corpo 17, subtítulo 15, nota 13; cabeçalhos de seção em caixa alta, 13 px, cinza. Algarismos de largura fixa.
+- **Barra de abas** de lado a lado, translúcida (desfoque), com ícone e nome; a aba ativa fica azul. **Títulos grandes que encolhem:** ao rolar Extrato, Patrimônio e Ajustes, o título passa para uma barra translúcida no topo (`CompactTitle` em `App.tsx`).
+- **Botões:** preenchido azul (50 px, cantos 12), cinza com texto azul, cápsulas pequenas; ao tocar, ficam mais claros (sem encolher). **Voltar** das folhas: seta e texto "Voltar" em azul, título centrado.
+- **Listas agrupadas** com linhas de 44 px e separadores finos recuados; controles segmentados e interruptores (51 × 31, verde) do iOS.
 - **Confirmações:** "deslize para confirmar" (SwipeConfirm) em comprar, cobrar e pagar; Detenção e falência continuam com "segure para confirmar".
 - **Voz:** formal e calma, frases curtas, sem pontos de exclamação.
 - **Acessibilidade:** respeitar o tamanho de letra do aparelho (75% a 130%), reduzir movimento, mais contraste e alvos de toque grandes.

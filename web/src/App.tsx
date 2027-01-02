@@ -2,7 +2,7 @@ import { HowToScreen } from './screens/HowTo'
 import { AuctionAlert, AuctionScreen } from './screens/Auction'
 import { TvJoinScreen, TvScreen, isTv } from './screens/Tv'
 import { BoardEditorScreen } from './screens/BoardEditor'
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AskSheet } from './ui/visual'
 import { dragHandlers, slideOut } from './ui/drag'
 import { playApproved, playNotice } from './app/sound'
@@ -145,6 +145,7 @@ export function App() {
           {sheet && app.peek && app.stack.length > 1 && <div className="behind" aria-hidden="true" {...{ inert: '' }}><div style={{ transform: `translateY(${-(scrolls.current[app.stack.length - 2] ?? 0)}px)` }}>{behindView(app.stack[app.stack.length - 2])}</div></div>}
           <main key={screen.name + app.stack.length} className={sheet ? 'as-sheet' : undefined}>{sheet && <SheetGrab />}{view}</main>
         </>}
+      {!desk && s?.phase === 'PLAYING' && !sheet && <CompactTitle key={screen.name} />}
       <AuctionAlert />
       <AskSheet />
       {app.toast && <div className="toast" role="status" aria-live="polite">{app.toast}</div>}
@@ -211,4 +212,20 @@ function viewFor(screen: Screen): JSX.Element {
 function behindView(screen: Screen) {
   const tab = ['panel', 'statement', 'estate', 'settings'].includes(screen.name)
   return tab ? viewFor(screen) : <div className="as-sheet">{viewFor(screen)}</div>
+}
+
+/** Título grande que encolhe (iOS): ao rolar para além do título da aba, ele aparece pequeno na barra de cima. */
+function CompactTitle() {
+  const [title, setTitle] = useState('')
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    const h = document.querySelector<HTMLElement>('main .tab-title')
+    if (!h) return
+    setTitle(h.textContent ?? '')
+    const io = new IntersectionObserver(([e]) => { const hidden = !e.isIntersecting && e.boundingClientRect.top < 60; setOn(hidden); h.classList.toggle('shrunk', hidden) }, { rootMargin: '-44px 0px 0px 0px', threshold: 0 })
+    io.observe(h)
+    return () => { io.disconnect(); h.classList.remove('shrunk') }
+  }, [])
+  if (!title) return null
+  return <div className={'nav-compact' + (on ? ' on' : '')} aria-hidden={!on}>{title}</div>
 }
